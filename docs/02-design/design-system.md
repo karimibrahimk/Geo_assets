@@ -36,7 +36,7 @@ business**). This document holds the GeoAssets values; the skill holds the patte
 | Organised density: compact type, KPI tiles, short labels | Big headings, wide empty margins, marketing copy |
 | One teal primary, gold used rarely (focus of attention) | Purple gradients, neon, several competing accents |
 | 1 px borders, soft tinted shadows on floating layers only | Heavy shadows, old Bootstrap look |
-| Category icons inside status shapes; status always also as text | Colour-only status |
+| Status shapes (● ◆ ■); status always also as text (category icon inside = CR-01, Future Enhancement) | Colour-only status |
 | Functional motion (breathing pins at street zoom, fades) | Decorative motion everywhere |
 
 ## 1. Colour tokens

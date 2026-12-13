@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.1 (for review) |
+| Version | 1.0 — approved with the design (G2, DEC-43); errata 1.0.1 (design verification) |
 | Date | 2026-12-13 |
 | Input | `approved-business-spec.md` v1.2 (G1) |
 | Skill | `product-designer` |

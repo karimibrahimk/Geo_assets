@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 1.0 — **approved (G2, DEC-43)**; CR-01 / CR-02 kept apart as Future Enhancements (DEC-44, DEC-45) |
+| Version | 1.0.1 — **approved (G2, DEC-43)**; CR-01 / CR-02 kept apart as Future Enhancements (DEC-44, DEC-45); errata 1.0.1 aligns SCR-02 / SCR-03 text with the approved v0.4 prototype (`design-verification.md` D-08) — no behaviour change |
 | Date | 2026-12-13 |
 | Input | `approved-business-spec.md` v1.2, `user-flows.md` |
 | Prototype | `prototype/index.html` (open in a browser; internet needed for map tiles) · online: https://karimibrahimk.github.io/Geo_assets/docs/02-design/prototype/index.html (GitHub Pages, branch `main`) |
@@ -82,7 +82,8 @@ These are design choices inside the approved scope — none changes business beh
 
 ### SCR-02 — Application shell · Admin, Viewer
 - **Desktop:** top bar — product name, *Assets*, *Dashboard*, *Categories* (Admin), *Users* (Admin), language
-  switch, user menu (name, role, Sign out).
+  switch, user menu (name, role, Sign out). **Exception (DD-12):** the map screen (SCR-03) has no top bar; the same
+  entries open from the menu button in its title card as a drawer.
 - **Mobile:** top bar (name, language, sign out) + bottom bar *Assets* · *Dashboard* · *More* (Admin only — opens a
   page with *Categories* and *Users*).
 - **States:** normal · no connection banner "A connection is required. Your form is kept." (FR-060 AC3) ·
@@ -93,13 +94,16 @@ These are design choices inside the approved scope — none changes business beh
 - **Layout (v0.4, DD-10 + DD-12):** canvas page with the app menu in a drawer; spatial pattern — see design-system §4 and the `geo-ui-house-style` skill. The bullets below list the content of the floating
   panels; the status filter lives in the KPI tiles on this screen and in a select on the list view.
 - **Regions:**
-  - **Search & filter bar:** text (number or name), category, status, registration date from / to, "Clear",
-    result count. Shared with SCR-04. On mobile only the search field is open; the other filters open with a
-    "Filters (n)" button that shows how many are active.
+  - **Filters panel (floating, foldable — DD-12):** search (number or name), then an accordion with one row per
+    filter — category, status, registration date from / to — each showing its current value; title "Filters (n)"
+    with the number of active filters; "Clear all filters"; result count. Same filters and results as SCR-04.
+    On mobile the panel sits under the map.
   - **Map:** opens on Saudi Arabia; active assets only; grouped with counts when dense; status symbols (DD-05).
   - **Legend:** 3 statuses with symbol + label.
-  - **Summary panel** on selection: number, name, category, status, image thumbnail, registration date,
-    "Details", and (Admin) "Edit" / "Delete". Side panel on desktop, bottom sheet on mobile.
+  - **Selected-asset card** (bottom of the map, ~300 px; under the map on mobile): number, name, category, status,
+    image thumbnail, registration date, "Details", and (Admin) "Edit" / "Delete".
+  - **KPI tiles:** total + one per status (FR-040…042 values for the current search); a status tile toggles that
+    status filter.
   - **"Add asset"** button (Admin).
   - **Map / List** switch.
 - **States:** loading (skeleton + spinner on map) · no assets at all "No assets registered yet" (+ "Add asset" for
@@ -209,7 +213,7 @@ tests, not messages.
 |---|---|---|
 | Every user-facing FR on a screen; other FRs `n/a` + verification | PASS | §3 |
 | Every BR the user can violate has a visible message | PASS | §2 messages, §4; scenario screenshot |
-| Every screen: empty, loading, error, no-permission; AR + EN; mobile + desktop | PASS (loading via "slow" toggle; error states specified, shown in prototype for no-access / offline / session ended) | screenshots |
+| Every screen: empty, loading, error, no-permission; AR + EN; mobile + desktop | PASS for empty, loading ("slow" toggle), no-access, offline, session ended; load / server error states are specified only — built in T-28 (design-verification D-07) | screenshots |
 | NFR-013 basics: labels, visible focus, contrast (measured), status not by color alone, keyboard order | PASS for labels / focus / contrast / symbols; full keyboard and screen-reader pass is a QA test (Phase 05) | design-system §1, §5 |
 | No business behaviour added | PASS — layout choices only; the two business ideas (CR-01, CR-02) went to the BO and are Future Enhancements, shown only in a separate view (§1a) | §1, §1a |
 | Visual check at 390 px and 1280 px | PASS after fixes (4 layout defects found and fixed: map height, mobile overflow, mobile filters, admin tables on mobile) | screenshots |

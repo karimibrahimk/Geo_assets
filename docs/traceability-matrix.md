@@ -3,7 +3,7 @@
 > **Single source of truth for status and progress.** How it is used (statuses, done rules, bugs, change requests,
 > release readiness): `docs/methodology.md` §3–§5. Bugs live as GitHub Issues (`bug` label) and are referenced here by `#n`.
 > Updated at every phase gate and whenever a task, test or bug changes state.
-> State: **G2 approved (DEC-43) — Phase 03 Engineering Planning in progress; no implementation before its explicit approval** (2026-12-13).
+> State: **G2 approved (DEC-43) — Phase 03 Engineering Planning ready for review (G3); no implementation before explicit approval** (2026-12-13).
 
 ## A. Feature tracker
 
@@ -12,13 +12,13 @@ A feature is `Done` only when the Definition of Done (methodology §3.2) holds.
 
 | Feature | Status | MUST FRs | Rules | Tasks done / total | Mandatory TC passed / total | Open bugs | Progress | Verified |
 |---|---|---|---|---|---|---|---|---|
-| F-01 Sign-in & users | Designed (G2 approved) | 9 | BR-01…05, 19 | – | – | – | – | – |
-| F-02 Assets | Designed (G2 approved) | 9 | BR-06…10, 12, 17, 19 | – | – | – | – | – |
-| F-03 Categories | Designed (G2 approved) | 5 | BR-14, 15, 19 | – | – | – | – | – |
-| F-04 Map | Designed (G2 approved) | 7 (+1 COULD) | BR-07, 11…13, 16 | – | – | – | – | – |
-| F-05 Dashboard | Designed (G2 approved) | 3 | BR-09, 12 | – | – | – | – | – |
-| F-06 Bilingual | Designed (G2 approved) | 2 | BR-07, 17, 18 | – | – | – | – | – |
-| F-07 Responsive | Designed (G2 approved) | 1 | — | – | – | – | – | – |
+| F-01 Sign-in & users | Planned (G3 pending) | 9 | BR-01…05, 19 | 0 / 6 | – | – | – | – |
+| F-02 Assets | Planned (G3 pending) | 9 | BR-06…10, 12, 17, 19 | 0 / 7 | – | – | – | – |
+| F-03 Categories | Planned (G3 pending) | 5 | BR-14, 15, 19 | 0 / 3 | – | – | – | – |
+| F-04 Map | Planned (G3 pending) | 7 (+1 COULD) | BR-07, 11…13, 16 | 0 / 7 | – | – | – | – |
+| F-05 Dashboard | Planned (G3 pending) | 3 | BR-09, 12 | 0 / 1 | – | – | – | – |
+| F-06 Bilingual | Planned (G3 pending) | 2 | BR-07, 17, 18 | 0 / 3 | – | – | – | – |
+| F-07 Responsive | Planned (G3 pending) | 1 | — | 0 / 3 | – | – | – | – |
 
 ## B. Requirement chain
 
@@ -27,64 +27,64 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 
 | FR | Class | Rules | DEC | SCR | ADR | Tasks | TC | Result | Bugs | REL |
 |---|---|---|---|---|---|---|---|---|---|---|
-| FR-001 | MUST | BR-02, 05 | DEC-01, 20, 21 | SCR-01 | | | | NOT RUN | | |
-| FR-002 | MUST | BR-01 | — (brief) | SCR-02 | | | | NOT RUN | | |
-| FR-003 | MUST | BR-01, 02 | DEC-02 | SCR-02, all; AC4 n/a (API test) | | | | NOT RUN | | |
-| FR-004 | MUST | BR-05, 19 | DEC-01, 20, 21, 41 | SCR-09 | | | | NOT RUN | | |
-| FR-005 | MUST | BR-02, 03, 05, 19 | DEC-20, 22, 41 | SCR-09; AC2 n/a (API test) | | | | NOT RUN | | |
-| FR-006 | MUST | BR-02, 03, 04 | DEC-01, 22 | SCR-09, SCR-01 | | | | NOT RUN | | |
-| FR-007 | MUST | BR-03, 05 | DEC-21, 40 | SCR-09, SCR-01 | | | | NOT RUN | | |
-| FR-008 | MUST | BR-04 | DEC-01 | SCR-01 (absence) | | | | NOT RUN | | |
-| FR-009 | MUST | BR-04 | DEC-22 | SCR-09 (absence) + API test | | | | NOT RUN | | |
-| FR-010 | MUST | BR-06, 08, 10, 11, 13, 17, 19 | DEC-03, 06, 30, 31 | SCR-06 | | | | NOT RUN | | |
-| FR-011 | MUST | BR-06…09, 11, 13, 19 | DEC-11, 30, 31 | SCR-06 | | | | NOT RUN | | |
-| FR-012 | MUST | BR-06, 12 | DEC-12 | SCR-05, SCR-03 | | | | NOT RUN | | |
-| FR-013 | MUST | BR-01, 12 | — (brief) | SCR-05 | | | | NOT RUN | | |
-| FR-014 | MUST | BR-09 | DEC-11 | SCR-06; AC2 n/a (API test) | | | | NOT RUN | | |
-| FR-015 | MUST | BR-10 | DEC-06 | SCR-06, SCR-05 | | | | NOT RUN | | |
-| FR-016 | MUST | BR-12 | DEC-14 | SCR-04 | | | | NOT RUN | | |
-| FR-017 | MUST | BR-06 | DEC-04 | n/a (server; read-only on SCR-05/06) | | | | NOT RUN | | |
-| FR-018 | MUST | BR-07 | DEC-07, 08 | n/a (server; read-only on SCR-05/06) | | | | NOT RUN | | |
-| FR-020 | MUST | BR-14, 19 | DEC-05, 24, 41 | SCR-08 | | | | NOT RUN | | |
-| FR-021 | MUST | BR-08 | DEC-06 | SCR-06 | | | | NOT RUN | | |
-| FR-022 | MUST | BR-14, 19 | DEC-13, 24, 41 | SCR-08 | | | | NOT RUN | | |
-| FR-023 | MUST | BR-15 | DEC-13, 29 | SCR-08 | | | | NOT RUN | | |
-| FR-024 | MUST | BR-14 | DEC-13, 16 | n/a (seed; visible on SCR-08) | | | | NOT RUN | | |
-| FR-030 | MUST | BR-11 | DEC-09 | SCR-06 | | | | NOT RUN | | |
-| FR-031 | MUST | BR-12 | — (brief) | SCR-03 | | | | NOT RUN | | |
-| FR-032 | MUST | BR-09 | DEC-38 | SCR-03, 04, 05 | | | | NOT RUN | | |
-| FR-033 | MUST | BR-01 | — (brief) | SCR-03 | | | | NOT RUN | | |
-| FR-034 | MUST | BR-07, 12, 16 | DEC-14, 25, 39 | SCR-03, SCR-04 | | | | NOT RUN | | |
-| FR-035 | MUST | BR-12, 13 | DEC-10, 23 | SCR-06 (dialog) | | | | NOT RUN | | |
-| FR-036 | MUST | BR-11 | DEC-09 | SCR-06; AC3 n/a (API test) | | | | NOT RUN | | |
-| FR-037 | COULD | BR-11 | DEC-26 | SCR-06 | | | | NOT RUN | | |
-| FR-040 | MUST | BR-01, 12 | DEC-02 | SCR-07 | | | | NOT RUN | | |
-| FR-041 | MUST | BR-12 | — (brief) | SCR-07 | | | | NOT RUN | | |
-| FR-042 | MUST | BR-09, 12 | — (brief) | SCR-07 | | | | NOT RUN | | |
+| FR-001 | MUST | BR-02, 05 | DEC-01, 20, 21 | SCR-01 | 0007 | T-04 | | NOT RUN | | |
+| FR-002 | MUST | BR-01 | — (brief) | SCR-02 | — | T-03, T-06, T-10 | | NOT RUN | | |
+| FR-003 | MUST | BR-01, 02 | DEC-02 | SCR-02, all; AC4 n/a (API test) | 0005, 0007, 0012 | T-03, T-05, T-13 | | NOT RUN | | |
+| FR-004 | MUST | BR-05, 19 | DEC-01, 20, 21, 41 | SCR-09 | — | T-06 | | NOT RUN | | |
+| FR-005 | MUST | BR-02, 03, 05, 19 | DEC-20, 22, 41 | SCR-09; AC2 n/a (API test) | 0007 | T-05, T-07 | | NOT RUN | | |
+| FR-006 | MUST | BR-02, 03, 04 | DEC-01, 22 | SCR-09, SCR-01 | 0007 | T-05, T-08 | | NOT RUN | | |
+| FR-007 | MUST | BR-03, 05 | DEC-21, 40 | SCR-09, SCR-01 | 0007 | T-04, T-09 | | NOT RUN | | |
+| FR-008 | MUST | BR-04 | DEC-01 | SCR-01 (absence) | 0007 | T-04 | | NOT RUN | | |
+| FR-009 | MUST | BR-04 | DEC-22 | SCR-09 (absence) + API test | — | T-08 | | NOT RUN | | |
+| FR-010 | MUST | BR-06, 08, 10, 11, 13, 17, 19 | DEC-03, 06, 30, 31 | SCR-06 | 0008, 0015 | T-16 | | NOT RUN | | |
+| FR-011 | MUST | BR-06…09, 11, 13, 19 | DEC-11, 30, 31 | SCR-06 | 0010 (pending BO) | T-20 | | NOT RUN | | |
+| FR-012 | MUST | BR-06, 12 | DEC-12 | SCR-05, SCR-03 | — | T-18 | | NOT RUN | | |
+| FR-013 | MUST | BR-01, 12 | — (brief) | SCR-05 | — | T-15 | | NOT RUN | | |
+| FR-014 | MUST | BR-09 | DEC-11 | SCR-06; AC2 n/a (API test) | 0008, 0015 | T-16 | | NOT RUN | | |
+| FR-015 | MUST | BR-10 | DEC-06 | SCR-06, SCR-05 | 0009 | T-21 | | NOT RUN | | |
+| FR-016 | MUST | BR-12 | DEC-14 | SCR-04 | 0012, 0013 | T-22, T-34 | | NOT RUN | | |
+| FR-017 | MUST | BR-06 | DEC-04 | n/a (server; read-only on SCR-05/06) | 0008, 0015 | T-16 | | NOT RUN | | |
+| FR-018 | MUST | BR-07 | DEC-07, 08 | n/a (server; read-only on SCR-05/06) | 0008, 0015 | T-16, T-27 | | NOT RUN | | |
+| FR-020 | MUST | BR-14, 19 | DEC-05, 24, 41 | SCR-08 | — | T-10 | | NOT RUN | | |
+| FR-021 | MUST | BR-08 | DEC-06 | SCR-06 | 0008, 0015 | T-16 | | NOT RUN | | |
+| FR-022 | MUST | BR-14, 19 | DEC-13, 24, 41 | SCR-08 | — | T-11 | | NOT RUN | | |
+| FR-023 | MUST | BR-15 | DEC-13, 29 | SCR-08 | — | T-12 | | NOT RUN | | |
+| FR-024 | MUST | BR-14 | DEC-13, 16 | n/a (seed; visible on SCR-08) | 0004, 0008 | T-02, T-10 | | NOT RUN | | |
+| FR-030 | MUST | BR-11 | DEC-09 | SCR-06 | 0005, 0006 | T-17 | | NOT RUN | | |
+| FR-031 | MUST | BR-12 | — (brief) | SCR-03 | 0005, 0012, 0013 | T-13, T-34 | | NOT RUN | | |
+| FR-032 | MUST | BR-09 | DEC-38 | SCR-03, 04, 05 | 0005, 0012 | T-13, T-30 | | NOT RUN | | |
+| FR-033 | MUST | BR-01 | — (brief) | SCR-03 | — | T-14 | | NOT RUN | | |
+| FR-034 | MUST | BR-07, 12, 16 | DEC-14, 25, 39 | SCR-03, SCR-04 | 0012 | T-23, T-24, T-25 | | NOT RUN | | |
+| FR-035 | MUST | BR-12, 13 | DEC-10, 23 | SCR-06 (dialog) | 0004 | T-19 | | NOT RUN | | |
+| FR-036 | MUST | BR-11 | DEC-09 | SCR-06; AC3 n/a (API test) | 0006 | T-17 | | NOT RUN | | |
+| FR-037 | COULD | BR-11 | DEC-26 | SCR-06 | — | T-36 | | NOT RUN | | |
+| FR-040 | MUST | BR-01, 12 | DEC-02 | SCR-07 | — | T-26 | | NOT RUN | | |
+| FR-041 | MUST | BR-12 | — (brief) | SCR-07 | — | T-26 | | NOT RUN | | |
+| FR-042 | MUST | BR-09, 12 | — (brief) | SCR-07 | — | T-26 | | NOT RUN | | |
 | FR-043 | Dropped | — | DEC-27 → FE-14 | | | | | — | | |
-| FR-050 | MUST | BR-17, 18 | DEC-05, 17 | all | | | | NOT RUN | | |
-| FR-051 | MUST | BR-07 | DEC-08 | SCR-04, SCR-05 | | | | NOT RUN | | |
-| FR-060 | MUST | — | DEC-18, 35 | all | | | | NOT RUN | | |
+| FR-050 | MUST | BR-17, 18 | DEC-05, 17 | all | 0015 | T-03, T-33 | | NOT RUN | | |
+| FR-051 | MUST | BR-07 | DEC-08 | SCR-04, SCR-05 | 0015 | T-27 | | NOT RUN | | |
+| FR-060 | MUST | — | DEC-18, 35 | all | — | T-28, T-29 | | NOT RUN | | |
 
 ## C. Non-functional requirements
 
-| NFR | Class | DEC | ADR | TC | Result |
+| NFR | Class | DEC | ADR | Tasks / TC | Result |
 |---|---|---|---|---|---|
-| NFR-001 Initial volume (50 users, 10,000 assets) | Core | DEC-36, 37, 42 | | | NOT RUN |
-| NFR-002 Page load ≤ 3 s | Core | DEC-32, 34 | | | NOT RUN |
-| NFR-003 Server-side authorization | Core | DEC-22 | | | NOT RUN |
-| NFR-004 Data protection | Core | DEC-21 | | | NOT RUN |
-| NFR-005 Simple UX | Core | — | | | NOT RUN |
-| NFR-006 KSA map coverage | Core | DEC-19 | | | NOT RUN |
-| NFR-007 Browsers | Core | DEC-35 | | | NOT RUN |
-| NFR-008 Logs | Core | DEC-15 | | | NOT RUN |
-| NFR-009 Demo data | Core | DEC-16 | | | NOT RUN |
-| NFR-010 No unapproved cost | Core | DEC-19 | | | NOT RUN |
-| NFR-011 Runnable deliverable | Core | DEC-19 | | | NOT RUN |
-| NFR-012 No silent lost update | Needs study | DEC-28 | | | — |
-| NFR-013 Accessibility basics | Core | DEC-38 | | | NOT RUN |
-| NFR-014 Search / filter ≤ 2 s | Core | DEC-33, 34 | | | NOT RUN |
-| NFR-015 Scalability to 250 users / 50,000 assets without redesign (measured, documented) | Core | DEC-42 | | | NOT RUN |
+| NFR-001 Initial volume (50 users, 10,000 assets) | Core | DEC-36, 37, 42 | 0004, 0008, 0012, 0013 | T-02, T-34 | NOT RUN |
+| NFR-002 Page load ≤ 3 s | Core | DEC-32, 34 | 0012, 0013 | T-34 | NOT RUN |
+| NFR-003 Server-side authorization | Core | DEC-22 | 0007, 0009 | T-05, T-32 | NOT RUN |
+| NFR-004 Data protection | Core | DEC-21 | 0007, 0009 | T-32 | NOT RUN |
+| NFR-005 Simple UX | Core | — | 0002 | T-03 | NOT RUN |
+| NFR-006 KSA map coverage | Core | DEC-19 | 0005, 0012 | T-13, T-38 | NOT RUN |
+| NFR-007 Browsers | Core | DEC-35 | 0013 | T-29 | NOT RUN |
+| NFR-008 Logs | Core | DEC-15 | 0011 | T-31 | NOT RUN |
+| NFR-009 Demo data | Core | DEC-16 | 0004, 0008, 0014 | T-02 | NOT RUN |
+| NFR-010 No unapproved cost | Core | DEC-19 | 0005 | T-38 | NOT RUN |
+| NFR-011 Runnable deliverable | Core | DEC-19 | 0001, 0002, 0003, 0013, 0014 | T-01, T-35 | NOT RUN |
+| NFR-012 No silent lost update | Needs study | DEC-28 | 0010 (proposed → BO) | T-37 | — |
+| NFR-013 Accessibility basics | Core | DEC-38 | 0013, 0015 | T-30 | NOT RUN |
+| NFR-014 Search / filter ≤ 2 s | Core | DEC-33, 34 | 0012, 0013 | T-34 | NOT RUN |
+| NFR-015 Scalability to 250 users / 50,000 assets without redesign (measured, documented) | Core | DEC-42 | 0001, 0004, 0012, 0013 | T-34 | NOT RUN |
 
 ## D. Change requests
 

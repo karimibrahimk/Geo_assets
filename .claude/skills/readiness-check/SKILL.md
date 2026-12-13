@@ -16,7 +16,7 @@ Origin: BMAD `readiness-check`, simplified to "no orphans" (see `docs/methodolog
 | 4 | Every user-facing FR has a screen; every other FR is `n/a` with a stated verification |
 | 5 | Every FR / NFR is covered by an ADR or a named component |
 | 6 | Every MUST FR and every BR is covered by at least one task |
-| 7 | Every task links F, FR, AC and has a verification |
+| 7 | Every task links F, FR, AC — or, for a non-functional task, the NFR and ADR it serves — and has a verification |
 | 8 | Every accepted ADR lists considered options with cost |
 | 9 | Tech spec sections that apply are filled, no TODO |
 

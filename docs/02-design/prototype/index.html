@@ -177,6 +177,7 @@ main{flex:1;min-height:0;overflow:auto}
 .pin.MAINT{--c:var(--st-maint)}.pin.MAINT::before{inset:3px;transform:rotate(45deg);border-radius:5px}
 .pin.OUT{--c:var(--st-out)}.pin.OUT::before{inset:2px;border-radius:6px}
 .pin .bi{position:relative}
+dd img,.selcard img{max-width:100%;height:auto;border-radius:8px}
 .pin.plain{width:22px;height:22px}.pin.plain.on{width:32px;height:32px}
 .pin::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--c);opacity:0;pointer-events:none}
 .near .pin{animation:breath 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
@@ -399,7 +400,7 @@ const T = {
   lastAdmin:"يجب وجود مدير نظام نشط واحد على الأقل.", deactQ:n=>`إيقاف ${n}؟ لن يتمكن من تسجيل الدخول.`,
   pwReset:"تم تعيين كلمة المرور الجديدة.", noAccess:"ليس لديك صلاحية الوصول إلى هذه الصفحة.", home:"العودة للرئيسية",
   loading:"جارٍ التحميل…", pcp:"لوحة النموذج", pcpRole:"تسجيل الدخول كـ", pcpEmpty:"بدون بيانات", pcpOffline:"بدون اتصال", pcpSlow:"تحميل بطيء", pcpSession:"إنهاء الجلسة (إيقاف الحساب)",
-  lang:"English", theme:"تبديل المظهر", satellite:"صورة فضائية", streets:"خريطة الشوارع", homeView:"عرض المملكة", menu:"القائمة", layers:"الطبقات", basemap:"خريطة الأساس", darkMap:"شوارع داكنة", noBase:"بدون خريطة", tilesFailed:"تعذّر تحميل خريطة الأساس، تم التحويل إلى «بدون خريطة».", retry:"إعادة المحاولة", clearAll:"مسح كل الفلاتر", icon:"أيقونة الخريطة", iconProp:"تحسين مستقبلي (CR-01) — خارج نطاق التنفيذ الحالي", multiProp:"تحسين مستقبلي (CR-02): اختيار أكثر من قيمة — خارج نطاق التنفيذ الحالي", nSel:n=>`${n} مختارة`, pcpProps:"عرض التحسينات المستقبلية (CR-01، CR-02)", propsNote:" · وضع عرض التحسينات المستقبلية (CR-01، CR-02): غير معتمدة للتنفيذ الحالي.", mapOf:"أصول المرافق", subOf:(n,c)=>`${n} أصل نشط في ${c} مدن`, onMap:n=>`أصل مطابق`, signTitle:"حصر أصول المرافق على الخريطة", signSub:"سجّل الأصول، وتابع حالتها، وتجنّب التكرار.", welcome:"مرحبًا بك", coords:"الإحداثيات", numFmt:"(شكل الرقم يُحدد في مرحلة الـ Planning)"},
+  lang:"English", theme:"تبديل المظهر", satellite:"صورة فضائية", streets:"خريطة الشوارع", homeView:"عرض المملكة", menu:"القائمة", layers:"الطبقات", basemap:"خريطة الأساس", darkMap:"شوارع داكنة", noBase:"بدون خريطة", tilesFailed:"تعذّر تحميل خريطة الأساس، تم التحويل إلى «بدون خريطة».", retry:"إعادة المحاولة", clearAll:"مسح كل الفلاتر", icon:"أيقونة الخريطة", iconProp:"تحسين مستقبلي (CR-01) — خارج نطاق التنفيذ الحالي", multiProp:"تحسين مستقبلي (CR-02): اختيار أكثر من قيمة — خارج نطاق التنفيذ الحالي", nSel:n=>`${n} مختارة`, pcpProps:"عرض التحسينات المستقبلية (CR-01، CR-02)", propsNote:" · وضع عرض التحسينات المستقبلية (CR-01، CR-02): غير معتمدة للتنفيذ الحالي.", mapOf:"أصول المرافق", subOf:(n)=>`${n} أصل نشط`, onMap:n=>`أصل مطابق`, signTitle:"حصر أصول المرافق على الخريطة", signSub:"سجّل الأصول، وتابع حالتها، وتجنّب التكرار.", welcome:"مرحبًا بك", coords:"الإحداثيات", numFmt:"(شكل الرقم يُحدد في مرحلة الـ Planning)"},
  en:{proto:"Prototype for review — demo data. The map is for illustration only; the map technology is chosen in the Planning phase.",
   app:"GeoAssets", assets:"Assets", dashboard:"Dashboard", categories:"Categories", users:"Users", more:"More",
   signout:"Sign out", signin:"Sign in", username:"Username", password:"Password", show:"Show",
@@ -435,7 +436,7 @@ const T = {
   lastAdmin:"At least one active Admin is required.", deactQ:n=>`Deactivate ${n}? They will not be able to sign in.`,
   pwReset:"New password set.", noAccess:"You do not have access to this page.", home:"Back to home",
   loading:"Loading…", pcp:"Prototype panel", pcpRole:"Signed in as", pcpEmpty:"No data", pcpOffline:"Offline", pcpSlow:"Slow loading", pcpSession:"End session (deactivate account)",
-  lang:"العربية", theme:"Switch appearance", satellite:"Satellite", streets:"Streets", homeView:"Whole kingdom", menu:"Menu", layers:"Layers", basemap:"Basemap", darkMap:"Dark streets", noBase:"No basemap", tilesFailed:"The basemap could not load; switched to “No basemap”.", retry:"Retry", clearAll:"Clear all filters", icon:"Map icon", iconProp:"Future enhancement (CR-01) — not in the current scope", multiProp:"Future enhancement (CR-02): pick several values — not in the current scope", nSel:n=>`${n} selected`, pcpProps:"Show future enhancements (CR-01, CR-02)", propsNote:" · Future-enhancements view (CR-01, CR-02): not approved for the current build.", mapOf:"Utility assets", subOf:(n,c)=>`${n} active assets in ${c} cities`, onMap:n=>`matching assets`, signTitle:"Field assets inventory on the map", signSub:"Register assets, follow their condition, avoid duplicates.", welcome:"Welcome back", coords:"Coordinates", numFmt:"(number format decided in the Planning phase)"}
+  lang:"العربية", theme:"Switch appearance", satellite:"Satellite", streets:"Streets", homeView:"Whole kingdom", menu:"Menu", layers:"Layers", basemap:"Basemap", darkMap:"Dark streets", noBase:"No basemap", tilesFailed:"The basemap could not load; switched to “No basemap”.", retry:"Retry", clearAll:"Clear all filters", icon:"Map icon", iconProp:"Future enhancement (CR-01) — not in the current scope", multiProp:"Future enhancement (CR-02): pick several values — not in the current scope", nSel:n=>`${n} selected`, pcpProps:"Show future enhancements (CR-01, CR-02)", propsNote:" · Future-enhancements view (CR-01, CR-02): not approved for the current build.", mapOf:"Utility assets", subOf:(n)=>`${n} active assets`, onMap:n=>`matching assets`, signTitle:"Field assets inventory on the map", signSub:"Register assets, follow their condition, avoid duplicates.", welcome:"Welcome back", coords:"Coordinates", numFmt:"(number format decided in the Planning phase)"}
 };
 let lang = localStorage.getItem("ga-lang") || "ar";           // BR-18: Arabic default, remembered on device
 let theme = localStorage.getItem("ga-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); // DD-07
@@ -635,7 +636,7 @@ function pinEl(a, on){ const el = document.createElement("div"); el.innerHTML = 
 function donutEl(p){ // team pattern: cluster ring split by status share
   const n = p.point_count, s = n < 10 ? 38 : n < 100 ? 46 : 56, c = s/2, r = c-5, C = 2*Math.PI*r; let off = 0;
   const seg = [[p.g,"--st-good"],[p.m,"--st-maint"],[p.o,"--st-out"]].map(([v,col]) => { const l = C*v/n, x = `<circle r="${r}" cx="${c}" cy="${c}" fill="none" style="stroke:var(${col})" stroke-width="6" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-off}" transform="rotate(-90 ${c} ${c})"/>`; off += l; return x; }).join("");
-  const el = document.createElement("div"); el.className = "clu"; el.setAttribute("role","button"); el.tabIndex = 0; el.setAttribute("aria-label", `${n} — ${t("details")}`);
+  const el = document.createElement("div"); el.className = "clu"; el.setAttribute("role","button"); el.tabIndex = 0; el.setAttribute("aria-label", `${n}: ${[["GOOD",p.g],["MAINT",p.m],["OUT",p.o]].map(([k,v])=>t("st")[k]+" "+(v||0)).join(lang==="ar"?"، ":", ")}`); el.title = el.getAttribute("aria-label");
   el.innerHTML = `<svg width="${s}" height="${s}" aria-hidden="true"><circle r="${r+3}" cx="${c}" cy="${c}" style="fill:var(--surface)"/>${seg}<text x="${c}" y="${c}" dominant-baseline="central" text-anchor="middle" font-size="${n<1000?12:11}" font-weight="800" style="fill:var(--text);font-family:Tajawal,sans-serif">${n}</text></svg>`;
   return el; }
 function resetMarkers(){ Object.values(onScreen).forEach(m => m.remove()); mkCache = {}; onScreen = {}; }
@@ -1010,7 +1011,7 @@ function renderForm(id){
   pickMap.on("style.load", () => { if (pickMap.getSource("others")) return;
     pickMap.addSource("others", {type:"geojson", data: geo(visibleAssets().filter(x=>!a||x.id!==a.id))});
     pickMap.addLayer({id:"others", type:"circle", source:"others", paint:{"circle-radius":["interpolate",["linear"],["zoom"],10,2.5,16,6],
-      "circle-color":["match",["get","st"],"GOOD",cssVar("--st-good"),"MAINT",cssVar("--st-maint"),cssVar("--st-out")], "circle-stroke-width":1, "circle-stroke-color":cssVar("--surface")}}); });
+      "circle-color":cssVar("--text-2"), "circle-stroke-width":1, "circle-stroke-color":cssVar("--surface")}}); });
   const setPoint = (lat,lng) => { draft.lat=lat; draft.lng=lng; if(pickMarker) pickMarker.setLngLat([lng,lat]); else { pickMarker = new maplibregl.Marker({draggable:true, color: cssVar("--primary")}).setLngLat([lng,lat]).addTo(pickMap);
       pickMarker.on("dragend", () => { const p = pickMarker.getLngLat(); setPoint(p.lat,p.lng); }); }
     document.getElementById("coords").textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`; document.getElementById("e-loc").textContent=""; };
@@ -1166,7 +1167,7 @@ function route(){
   if(map){ resetMarkers(); map.remove(); map=null; } extraMaps.forEach(m=>m.remove()); extraMaps=[]; pickMap=null; pickMarker=null;
   const h = location.hash || "#/signin";
   if(!me){ if(h!=="#/signin") location.hash="#/signin"; return renderSignin(); }
-  if(h!=="#/signin" && !guard()) return;
+  if(h!=="#/signin" && !proto.offline && !guard()) return;
   const go = () => {
     let m;
     if(h==="#/assets") renderAssets("map");
