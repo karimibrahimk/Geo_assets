@@ -2,100 +2,113 @@
 
 | | |
 |---|---|
-| Version | 0.2 (light + dark, icons, motion) |
+| Version | 0.3 (team house style) |
 | Date | 2026-12-13 |
 | Covers | NFR-005 (simple UX), NFR-013 (accessibility basics), FR-032 (status not by color alone), FR-050 (AR/EN, RTL/LTR) |
+| Source | Common factors of the team's earlier GIS products (iscope / garden dashboard, building_fix, mosque_manage) — §0 |
 
-## 0. Visual direction (v0.2)
-Three directions were built with the `variant` skill on the Assets map screen (Bulletin — quiet, Datasheet — framed,
-Control room — dark). The team asked for **both light and dark**, category icons on the map and motion. Result: the
-quiet direction for **light**, the control-room direction for **dark**, one deep-teal brand accent, Readex Pro for
-titles and numbers, IBM Plex Sans Arabic for text, Bootstrap Icons (MIT licence) everywhere.
+## 0. Where this comes from
 
-## 1. Colors
+v0.1 / v0.2 were invented from generic principles and were rejected as "far from our designs". v0.3 starts from
+what the team's three recent GIS products share (read from their design docs and CSS, not copied):
 
-Contrast measured with the WCAG formula (script in the session log); text pairs must be ≥ 4.5:1, UI boundaries ≥ 3:1.
+| Common factor | Applied here |
+|---|---|
+| One token set with the same names, light + dark via `[data-theme="dark"]`, no hard-coded colours | §1 |
+| Palette from the product identity: one confident primary, a rare gold accent, neutrals tinted toward the primary | §1 |
+| Soft, wide, primary-tinted shadows, only on floating layers | §3 |
+| Radius trio 10 / 16 / 22 | §3 |
+| Arabic-first font (Tajawal), compact sizes, tabular numbers, organised high density | §2 |
+| The map is the hero: vector + satellite basemaps, status-ring clusters, restyled controls, tiny attribution | §5 |
+| Written screen patterns (spatial, executive, register) | §4 |
+| Functional motion 120–250 ms, reduced-motion respected | §6 |
+| A written direction with "yes / no" | below |
 
-| Token | Value | Use | Contrast |
+**Direction — "calm operations map".** A modern municipal operations tool, not a portal.
+
+| Yes | No |
+|---|---|
+| The map fills the screen; information floats on it | Classic page with a small map in a box |
+| Organised density: compact type, KPI tiles, short labels | Big headings, wide empty margins, marketing copy |
+| One teal primary, gold used rarely (focus of attention) | Purple gradients, neon, several competing accents |
+| 1 px borders, soft tinted shadows on floating layers only | Heavy shadows, old Bootstrap look |
+| Category icons inside status shapes; status always also as text | Colour-only status |
+| Functional motion (breathing pins at street zoom, fades) | Decorative motion everywhere |
+
+## 1. Colour tokens
+
+Contrast measured with the WCAG formula (session script). Text ≥ 4.5:1; field borders and status shapes ≥ 3:1.
+
+| Token | Light | Dark | Use |
 |---|---|---|---|
-| `--c-primary` | `#0F6E5C` | Buttons, links, active nav, focus ring | 6.2:1 on white; white text on it 6.2:1 |
-| `--c-text` | `#1D2330` | Body text | 15.7:1 |
-| `--c-muted` | `#5B6475` | Secondary text, hints, counters | 6.0:1 |
-| `--c-border` | `#8A93A3` | Input borders (on white surfaces) | 3.1:1 |
-| `--c-line` | `#E2E5EB` | Dividers only (decorative) | — |
-| `--c-bg` | `#F5F6F8` | Page background | — |
-| `--c-surface` | `#FFFFFF` | Cards, panels, dialogs | — |
-| `--c-danger` | `#B42318` | Error text, destructive buttons | 6.6:1 |
+| `--bg` | `#F2F6F6` | `#061517` | App background |
+| `--surface` | `#FFFFFF` | `#0B2225` | Panels, cards, tables |
+| `--surface-2` | `#E7F0F0` | `#11302F` | Table head, hover, inactive segments |
+| `--border` | `#D2E2E2` | `#1E4245` | Dividers (decorative) |
+| `--field-border` | `#7E9496` (3.2:1) | `#5F7F82` (3.8:1) | Input boundaries (NFR-013) |
+| `--text` | `#0C2A2D` (15.2:1) | `#E4F2F1` (14.4:1) | Main text |
+| `--text-2` | `#46625F` (6.6:1) | `#9AB8B5` (7.8:1) | Secondary text |
+| `--primary` | `#0A6A6E` (6.4:1) | `#2CC4B0` (7.6:1) | Primary actions, active item |
+| `--on-primary` | `#FFFFFF` | `#022B26` | Text on primary |
+| `--primary-soft` | `#DCEFEE` | `#0F3A38` | Selected background |
+| `--accent` / `--accent-soft` | `#8A5A00` / `#FFF1C9` | `#FEC10E` / `#3A2E08` | Rare emphasis (selected asset ring, "proposal" tags) |
+| `--info` | `#005FA3` | `#7DB4F0` | Info |
+| `--danger` / `--danger-soft` | `#C1372B` / `#FCE8E6` | `#F58A7F` / `#3A1715` | Errors, destructive actions |
 
-### Dark theme (measured on surface `#161B20`)
-| Token | Value | Contrast |
-|---|---|---|
-| `--c-bg` / `--c-surface` | `#0D1114` / `#161B20` | — |
-| `--c-text` | `#E9EDF1` | 14.7:1 |
-| `--c-muted` | `#9AA4AE` | 6.9:1 |
-| `--c-primary` | `#3CC2B4` (text on it `#061A18`, 8.2:1) | 7.9:1 |
-| `--c-border` | `#6B7580` | 3.7:1 |
-| status good / maintenance / out | `#3FB96B` / `#F0A030` / `#FF6B61` | 6.9 / 8.1 / 6.2:1 |
-Light-theme values above were re-measured for v0.2: text `#121821` 17.8:1, muted `#5A6472` 6.0:1, primary `#0B5D63` 7.6:1.
-
-### Asset status (FR-032, DD-05) — shape + color + label, never color alone
-| Status | Arabic | Symbol | Color | Contrast (white symbol border / label text) |
+### Asset status (team status colours; shape + colour + label — FR-032)
+| Status | Arabic | Shape | Light | Dark |
 |---|---|---|---|---|
-| Good condition | بحالة جيدة | ● circle | `#1E7F45` | 5.0:1 |
-| Needs maintenance | يحتاج إلى صيانة | ◆ diamond | `#B45309` | 5.0:1 |
-| Out of service | خارج الخدمة | ■ square | `#B42318` | 6.6:1 |
+| Good condition | بحالة جيدة | ● circle | `#2F8F4E` | `#6FD08C` |
+| Needs maintenance | يحتاج إلى صيانة | ◆ diamond | `#A86A00` | `#F0B04A` |
+| Out of service | خارج الخدمة | ■ square | `#C1372B` | `#F58A7F` |
 
-Map markers (v0.2): the status shape filled with the status color, the **category icon** inside (Bootstrap Icons — DD-08,
-CR-01), 2 px outline in the surface color, 30 px (40 px when selected). Clusters: a ring split by status share with
-the count in the centre. **Motion:** at street zoom (≥ 15) markers breathe (scale 1 → 1.12, 2.6 s, staggered) with a
-fading halo; the selected marker pulses; all motion stops under `prefers-reduced-motion`. The legend, list, details and dashboard always show the
-**label** next to the symbol.
+Status colours are used for **shapes, rings and bars** (≥ 3:1 in both themes). The status **label is always written in
+`--text`** — in light mode two status colours are below 4.5:1 as text (4.1 and 4.4), so they are never used for text.
 
 ## 2. Typography
-- **Fonts:** IBM Plex Sans Arabic for text, Readex Pro for titles and numbers (both SIL OFL, Arabic + Latin),
-  fallback `Segoe UI`, `Tahoma`, `sans-serif`. Icons: Bootstrap Icons 1.11 (MIT). Final hosting = Phase 03 decision.
-- **Scale (px):** 12 caption · 14 small / table · 16 body · 18 lead · 22 section title · 28 page title · 40 KPI.
-- **Line height:** 1.7 for Arabic body, 1.5 for Latin; headings 1.3.
-- **Numbers:** Western digits (0–9) in both languages for asset numbers, counts and dates (DD/MM/YYYY).
-  *Design choice, keeps numbers identical in AR and EN and in search; easy to switch if the BO prefers
-  Arabic-Indic digits.*
+- **Font:** Tajawal 400 / 500 / 700 / 800 (Arabic + Latin, SIL OFL), fallback `"Segoe UI", system-ui, sans-serif`.
+- **Compact scale (px):** 10 hint · 11 legend / small labels · 12 table / panel body · 13 panel title · 14 body ·
+  15 page title in canvas screens · 18 KPI value · 24–28 page title on normal pages.
+- Line height 1.6 (Arabic). No letter-spacing on Arabic.
+- **Numbers:** Western digits (DD-06), `font-variant-numeric: tabular-nums`, LTR-isolated.
 
-## 3. Layout and spacing
-- 4 px base; spacing steps 4 · 8 · 12 · 16 · 24 · 32.
-- Breakpoints: **mobile** < 768 px (single column, bottom bar, bottom sheets) · **desktop** ≥ 768 px (top bar,
-  side panel 360 px next to the map).
-- Radius: 8 px controls, 12 px cards / dialogs. Shadow only on floating elements (panels, dialogs, toasts).
-- **RTL / LTR:** layout uses logical properties (start / end), so it mirrors automatically; icons with direction
-  (back, next) mirror; the map, numbers and coordinates do not mirror.
+## 3. Shape and depth
+- Radius: `--radius-field` 10px (fields, buttons, small cards) · `--radius-card` 16px (panels, KPI tiles) ·
+  `--radius-dialog` 22px.
+- Shadows (only on floating layers):
+  - `--shadow-card`: `0 1px 2px -1px rgb(4 40 42/.10), 0 12px 28px -22px rgb(4 40 42/.45)`
+  - `--shadow-overlay`: `0 10px 30px -12px rgb(4 40 42/.35), 0 2px 8px -2px rgb(4 40 42/.18)`
+  - dark: same geometry in black at higher opacity.
+- Floating panels: `--surface` at 96 % with an 8 px backdrop blur, 1 px `--border`, `--shadow-overlay`.
 
-## 4. Components
-| Component | Notes |
-|---|---|
-| Top bar / bottom bar | DD-04; active item marked by color **and** underline / bold |
-| Search & filter bar | Text, category, status, date from–to, Clear, result count; one shared state for map and list (DD-01) |
-| Map | Cluster bubbles with count; status markers; legend; selection highlight |
-| Summary panel | Side panel (desktop) / bottom sheet (mobile) |
-| Table / cards | Table on desktop, cards on mobile; status as symbol + label |
-| Form field | Visible label above the field (never placeholder-only), hint, counter for limits, error text below in `--c-danger` with an icon, field linked to its error for screen readers |
-| Location picker | Map with crosshair point, read-only coordinates, optional "My location" |
-| Image field | Choose / take photo (browser), preview, replace, remove; type and size hint |
-| Dialog | Title, text, primary + secondary button; focus moves into the dialog and returns after; Esc closes |
-| Toast | Success messages (auto-hide), errors stay until dismissed |
-| Empty state | Short text + next action |
-| Banner | No connection, session ended |
-| KPI tile / bar chart | Dashboard; numbers always shown as text, chart is a visual aid |
+## 4. Screen patterns
+| Pattern | Screens | Composition |
+|---|---|---|
+| **Spatial** | SCR-03 Assets (map), SCR-06 location picker | Map fills the stage. Floating: top row = title card + KPI tiles (status tiles are filters); start = filters panel (foldable); centre-bottom = selected-asset card; end = map tools + legend. Below 1024 px the map is 58 vh and the panels stack under it. |
+| **Executive** | SCR-07 Dashboard | KPI row, then charts with exact numbers |
+| **Register** | SCR-04 list, SCR-08 categories, SCR-09 users | Filter bar, table (cards on phones), dialogs for edit |
+| **Form** | SCR-01, SCR-06 | One column of labelled fields + map card |
 
-## 5. Accessibility basics (NFR-013) — checklist applied to every screen
-- **Keyboard:** every action reachable with Tab / Enter / Space / Esc, in reading order (right-to-left in Arabic).
-  The map has a keyboard alternative: the list view and the search.
-- **Focus:** visible 2 px `--c-primary` outline with 2 px offset on every interactive element.
-- **Contrast:** values in §1.
-- **Labels:** every field has a visible label; icon-only buttons have an accessible name.
-- **Errors:** next to the field, in text, announced to screen readers; the first invalid field receives focus.
-- **Status:** symbol + label + color (§1).
-- **Language:** page `lang` and `dir` follow the chosen language.
+## 5. Map
+- Engine in the prototype: **MapLibre GL** (team standard). Final engine and providers = Phase 03 ADR (NFR-010).
+- Basemaps: **satellite** (default, Esri World Imagery in the prototype — licence / cost to be decided in the ADR,
+  DEC-19) and **streets** (OpenFreeMap vector: Liberty in light, Dark in dark). Switch in the map tools.
+- Markers: status shape filled with the status colour, **category icon** inside (Bootstrap Icons — DD-08, CR-01),
+  2 px ring in the surface colour; 30 px, 40 px with a gold ring when selected.
+- Clusters: ring split by status share (good / maintenance / out), count in the centre (team pattern).
+- Controls: grouped, 12 px radius, soft shadow; attribution 9 px.
+- RTL: the map canvas stays LTR (coordinates never mirror); the panels on top are RTL.
 
-## 6. Copy (AR / EN)
-Short, direct, says what to do next. Examples: "This field is required." / «هذا الحقل مطلوب.» ·
-"The location must be inside Saudi Arabia." / «يجب أن يكون الموقع داخل المملكة العربية السعودية.» ·
-"Similar assets nearby" / «أصول مشابهة قريبة». Full strings live in the prototype and move to the code in Phase 04.
+## 6. Motion
+- Page and panel entry: opacity / 6 px rise, 180–250 ms.
+- Markers "breathe" at street zoom (≥ 15): scale 1 → 1.12 with a fading halo, 2.6 s, staggered; selected marker pulses.
+- Everything stops under `prefers-reduced-motion`.
+
+## 7. Accessibility basics (NFR-013) — checklist per screen
+Keyboard path for every action (the list view is the keyboard alternative to the map) · visible 2 px focus ring in
+`--primary` · contrast per §1 · visible label on every field · error text next to the field, first invalid field
+focused · status = shape + label + colour · `lang` / `dir` follow the chosen language.
+
+## 8. Copy (AR / EN)
+Short, direct, says what to do next: «هذا الحقل مطلوب.» / "This field is required." ·
+«يجب أن يكون الموقع داخل المملكة العربية السعودية.» / "The location must be inside Saudi Arabia."

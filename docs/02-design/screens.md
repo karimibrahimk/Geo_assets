@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.2 (visual redesign, for review) |
+| Version | 0.3 (team house style, for review) |
 | Date | 2026-12-13 |
 | Input | `approved-business-spec.md` v1.2, `user-flows.md` |
 | Prototype | `prototype/index.html` (open in a browser; internet needed for map tiles) |
@@ -13,7 +13,7 @@ Every screen works in Arabic (RTL, default) and English (LTR), on phones (≈ 36
 
 ## 0. How to review
 
-1. Download the repo and open `docs/02-design/prototype/index.html` in a current browser (internet needed for the map).
+1. Download the repo and open `docs/02-design/prototype/index.html` in a current browser (internet needed for map tiles and fonts).
 2. Sign in as `admin1`, `admin2` or `viewer1` with any password (`viewer2` is deactivated — sign-in is refused).
    Shortcut links: `index.html?as=admin1`, `?as=viewer1&lang=en`, `?as=admin1&empty=1` (no data).
 3. The sun / moon button switches **light / dark**; `?theme=dark` opens directly in dark. The dark **Prototype panel** (bottom corner) switches role, shows the no-data, offline and slow-loading states,
@@ -23,8 +23,8 @@ Every screen works in Arabic (RTL, default) and English (LTR), on phones (≈ 36
    asset); deactivate the last Admin (refused).
 5. Screenshots of every screen and of these scenarios: `docs/02-design/screenshots/`.
 
-**Prototype limits (not design decisions):** date fields use the browser's native picker, whose display format follows the device (e.g. mm/dd/yyyy) — the build must show DD/MM/YYYY (BR-07) with a localised picker; Leaflet + OpenStreetMap only make the map clickable — the map technology is
-an ADR in Phase 03; the KSA border is an approximate outline (real boundary dataset in Phase 03); data lives in the
+**Prototype limits (not design decisions):** date fields use the browser's native picker, whose display format follows the device (e.g. mm/dd/yyyy) — the build must show DD/MM/YYYY (BR-07) with a localised picker; MapLibre GL with Esri World Imagery (satellite) and OpenFreeMap (streets) make the map real for review — engine, providers, licence and cost are
+an ADR in Phase 03 (DEC-19 / NFR-010); the KSA border is an approximate outline (real boundary dataset in Phase 03); data lives in the
 page and resets on reload; the asset number format `A-000123` is a placeholder (DEC-04); no real authentication.
 
 ## 1. Design decisions for review
@@ -40,6 +40,8 @@ page and resets on reload; the asset number format `A-000123` is a placeholder (
 | DD-07 | Light and dark appearance | **A** — both themes, switch in the top bar, remembered on the device, first visit follows the device setting · **B** — light only | **A** (requested by the team): dark suits long sessions and control-room screens; both themes meet the same contrast checks (design-system §1). No business data involved. |
 | DD-08 | Category icon on map markers | **A** — each marker shows its category icon (Bootstrap Icons) inside the status shape; Admin picks the icon per category · **B** — status shape only | **A** — makes the map readable at a glance. ⚠ Needs a new category attribute (icon), which is not in spec v1.2 → **CR-01, needs BO approval**. Until approved, the prototype marks it as a proposal. |
 | DD-09 | Motion on the map | Markers "breathe" (gentle scale + halo) when zoomed in to street level; the selected marker pulses; clusters show the status mix as a ring | Draws the eye to what is being inspected; switched off when the device asks for reduced motion (NFR-013). |
+| DD-10 | Assets screen layout (v0.3) | **A** — spatial pattern: map fills the screen, floating title card + 4 KPI tiles (total / good / maintenance / out — tiles act as status filters), foldable filters panel, map tools (zoom, satellite / streets, whole kingdom), selected-asset card at the bottom · **B** — side panel next to the map (v0.1/v0.2) | **A** — the team's established pattern for GIS products (house style, design-system §0); more information visible without losing the map. On phones the map comes first and the panels stack below. |
+| DD-11 | Default basemap | **A** — satellite, switch to streets · **B** — streets | **A** (team's choice); licence / cost of the imagery provider decided in Phase 03 before any commitment (DEC-19). |
 
 These are design choices inside the approved scope — none changes business behaviour.
 
@@ -64,6 +66,8 @@ These are design choices inside the approved scope — none changes business beh
 - **FRs:** FR-003, FR-050, FR-060.
 
 ### SCR-03 — Assets: map view (home) · Admin, Viewer
+- **Layout (v0.3, DD-10):** spatial pattern — see design-system §4. The bullets below list the content of the floating
+  panels; the status filter lives in the KPI tiles on this screen and in a select on the list view.
 - **Regions:**
   - **Search & filter bar:** text (number or name), category, status, registration date from / to, "Clear",
     result count. Shared with SCR-04. On mobile only the search field is open; the other filters open with a
@@ -186,4 +190,4 @@ tests, not messages.
 | No business behaviour added | PASS — all additions are layout choices DD-01…DD-06 | §1 |
 | Visual check at 390 px and 1280 px | PASS after fixes (4 layout defects found and fixed: map height, mobile overflow, mobile filters, admin tables on mobile) | screenshots |
 | Every screen reachable from the navigation on desktop and mobile | PASS after fix (Users was unreachable on mobile → "More" page) | mobile screenshot |
-| Rule checks in the prototype | 12/12 helper tests + 4 scripted scenarios PASS (search normalisation, KSA inside/outside, 10 m distance, username rule; nearby warning, outside KSA, blank fields, category delete refused) | session log (`ai-log.md`) |
+| Rule checks in the prototype (v0.3) | `prototype/review-check.js` (Playwright, real browser): 4 mobile no-scroll checks + 7 rule scenarios PASS (BR-03, BR-11, BR-13, BR-15, BR-16, BR-19, KPI status filter); 12/12 helper tests PASS; earlier: 12/12 helper tests + 4 scripted scenarios PASS (search normalisation, KSA inside/outside, 10 m distance, username rule; nearby warning, outside KSA, blank fields, category delete refused) | session log (`ai-log.md`) |

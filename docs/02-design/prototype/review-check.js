@@ -1,0 +1,47 @@
+// Review check for the prototype: screenshots (light/dark, desktop/mobile) + business-rule scenarios.
+// Run: node review-check.js <output-folder>   (needs Playwright; set PLAYWRIGHT_PATH if it is not resolvable)
+const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const BASE = require('url').pathToFileURL(require('path').join(__dirname, 'index.html')).href;
+const OUT = process.argv[2], log = [], ok = (c,m) => log.push((c?'PASS ':'FAIL ')+m);
+(async () => {
+  const b = await chromium.launch({ args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
+  async function open(q, vw=1440, vh=900, mobile=false){ const ctx = await b.newContext({viewport:{width:vw,height:vh}, isMobile:mobile, hasTouch:mobile});
+    const p = await ctx.newPage(); p.on('pageerror', e => log.push('PAGEERROR '+q+' '+e.message)); await p.goto(BASE+q); await p.waitForTimeout(1200);
+    await p.waitForFunction(() => !window.map || (map.loaded && map.loaded()), null, {timeout:30000}).catch(()=>{}); await p.waitForTimeout(1200); return p; }
+  const shot = async (p, n) => p.screenshot({path: OUT+'/'+n+'.png'});
+  const focusPole = async p => { await p.evaluate(() => map.jumpTo({center:[46.6855,24.7005], zoom:16})); await p.waitForFunction(() => map.loaded(), null, {timeout:30000}).catch(()=>{}); await p.waitForTimeout(1200);
+    await p.evaluate(() => select(assets.find(x => x.number==='A-000411'))); await p.waitForTimeout(700); };
+  let p;
+  p = await open('?theme=light'); await shot(p,'01-signin-light-ar');
+  p = await open('?theme=dark&lang=en'); await shot(p,'01-signin-dark-en');
+  p = await open('?as=admin1&theme=light#/assets'); await shot(p,'03-assets-map-light-ar'); await focusPole(p); await shot(p,'03-assets-map-street-zoom-light-ar');
+  p = await open('?as=admin1&theme=dark&lang=en#/assets'); await focusPole(p); await shot(p,'03-assets-map-street-zoom-dark-en');
+  await p.click('#bStr'); await p.waitForTimeout(6000); await shot(p,'03-assets-map-streets-dark-en');
+  p = await open('?as=admin1&theme=light&empty=1#/assets'); await shot(p,'03-assets-empty-light-ar');
+  p = await open('?as=viewer1&theme=light&lang=en#/assets/list'); await shot(p,'04-list-viewer-light-en');
+  p = await open('?as=admin1&theme=dark#/new'); await p.waitForTimeout(5000); await shot(p,'06-form-dark-ar');
+  p = await open('?as=admin1&theme=light#/dashboard'); await shot(p,'07-dashboard-light-ar');
+  p = await open('?as=admin1&theme=dark&lang=en#/dashboard'); await shot(p,'07-dashboard-dark-en');
+  p = await open('?as=admin1&theme=dark&lang=en#/categories'); await p.click('[data-ren="1"]'); await p.waitForTimeout(400); await shot(p,'08-category-icon-dialog-dark-en');
+  p = await open('?as=admin1&theme=light#/users'); await shot(p,'09-users-light-ar');
+  p = await open('?as=viewer1&theme=dark&lang=en#/categories'); await shot(p,'02-no-access-viewer-dark-en');
+  // mobile
+  for (const [q,n] of [['?as=viewer1&theme=light#/assets','m-assets-light-ar'],['?as=admin1&theme=dark#/assets/list','m-list-dark-ar'],['?as=admin1&theme=light&lang=en#/dashboard','m-dashboard-light-en'],['?as=admin1&theme=dark#/users','m-users-dark-ar']]) {
+    p = await open(q, 390, 844, true); ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, 'no horizontal scroll '+n); await shot(p, n); }
+  // rule scenarios on the real page
+  p = await open('?as=admin1&theme=light#/new'); await p.waitForTimeout(1500);
+  await p.fill('#iname','عمود إنارة جديد'); await p.selectOption('#icat','1'); await p.check('input[name=ist][value=GOOD]');
+  await p.evaluate(() => { draft.lat=24.70003; draft.lng=46.68502; }); await p.click('#af button[type=submit]'); await p.waitForTimeout(500);
+  ok(await p.evaluate(() => dlg.open && /3\.9/.test(dlg.textContent)), 'BR-13 nearby warning 3.9 m'); await shot(p,'scenario-nearby-warning-light-ar');
+  await p.click('#dlg [data-close]');
+  await p.evaluate(() => { draft.lat=30.04; draft.lng=31.24; }); await p.click('#af button[type=submit]'); await p.waitForTimeout(300);
+  ok(/المملكة/.test(await p.textContent('#e-loc')), 'BR-11 outside KSA rejected');
+  await p.fill('#iname','   '); await p.click('#af button[type=submit]'); ok(/مطلوب/.test(await p.textContent('#e-name')), 'BR-19 blank name rejected');
+  p = await open('?as=admin1&theme=light&lang=en#/categories'); await p.click('[data-del="2"]'); await p.waitForTimeout(300);
+  ok(/cannot be deleted/.test(await p.textContent('#dlg')), 'BR-15 category with archived asset not deletable');
+  p = await open('?as=admin1&theme=light#/assets');
+  ok(await p.evaluate(() => { F.q='انارة'; const a=filtered().length; F.q='إنارة'; const b2=filtered().length; F.q='مُضيء'; F.q=''; return a===b2 && a>0; }), 'BR-16 letter-variant search');
+  await p.click('#kpis .kt[data-st="OUT"]'); await p.waitForTimeout(800); ok(/42/.test(await p.textContent('#rc')), 'KPI tile filters status (42 out of service)');
+  p = await open('?as=admin1&theme=light#/users'); const self = await p.$('[data-act="admin1"]'); ok(!self, 'BR-03 no deactivate on own account');
+  console.log(log.join('\n')); await b.close();
+})().catch(e => { console.error('FAIL', e.message); process.exit(1); });
