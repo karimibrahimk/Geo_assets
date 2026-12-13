@@ -15,7 +15,7 @@
 | | FR-007 | MUST | DEC-01 | Q-21 | | | | | NOT TESTED | | |
 | | FR-008 | MUST | DEC-01 | | | | | | NOT TESTED | | |
 | F-02 Assets | FR-010 | MUST | DEC-03, DEC-06 | | | | | | NOT TESTED | | |
-| | FR-011 | MUST | DEC-04, DEC-07, DEC-11 | | | | | | NOT TESTED | | |
+| | FR-011 | MUST | DEC-04, DEC-07, DEC-11 | Q-28 | | | | | NOT TESTED | | |
 | | FR-012 | MUST | DEC-12 | | | | | | NOT TESTED | | |
 | | FR-013 | MUST | — (brief) | | | | | | NOT TESTED | | |
 | | FR-014 | MUST | DEC-11 | | | | | | NOT TESTED | | |
@@ -23,10 +23,10 @@
 | | FR-016 | MUST | DEC-14 | | | | | | NOT TESTED | | |
 | | FR-017 | MUST | DEC-04 | | | | | | NOT TESTED | | |
 | | FR-018 | MUST | DEC-07, DEC-08 | | | | | | NOT TESTED | | |
-| F-03 Categories | FR-020 | MUST | DEC-05 | Q-24 | | | | | NOT TESTED | | |
+| F-03 Categories | FR-020 | MUST | DEC-05 | Q-24, Q-29 | | | | | NOT TESTED | | |
 | | FR-021 | MUST | DEC-06 | | | | | | NOT TESTED | | |
 | | FR-022 | MUST | DEC-13 | | | | | | NOT TESTED | | |
-| | FR-023 | MUST | DEC-13 | | | | | | NOT TESTED | | |
+| | FR-023 | MUST | DEC-13 | Q-29 | | | | | NOT TESTED | | |
 | | FR-024 | MUST | DEC-13, DEC-16 | | | | | | NOT TESTED | | |
 | F-04 Map | FR-030 | MUST | DEC-09 | Q-26 | | | | | NOT TESTED | | |
 | | FR-031 | MUST | DEC-12 | | | | | | NOT TESTED | | |

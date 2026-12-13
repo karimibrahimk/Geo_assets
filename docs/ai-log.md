@@ -11,6 +11,7 @@ Feeds the final report (time, challenges, results). One row per working session 
 | 2026-12-13 | 01 BA | Interactive BO questionnaire (HTML, autosave, export to .md) | ~0.3h | Building form from questions-for-bo.md | Chose standalone HTML over online page: works for BO without any account |
 | 2026-12-13 | 01 BA | Added Step 5b (HTML questionnaire) + reusable template to `business-analyst` skill | ~0.2h | Turning a one-off artifact into a repeatable skill step | Improvement found while using the skill: the step was missing
 | 2026-12-13 | 01 BA | Round-1 answers received (19). Recorded DEC-01…DEC-19, 12 future enhancements, spec v1.0-RC1 (7 F, 36 FR, 11 NFR), round-2 questions (8) + HTML from the skill template | ~1.5h | Skill `business-analyst` run explicitly (Steps 6–7); turning answers into FR/AC; finding gaps created by the answers | BO changed 4 of our recommendations (image, location methods, status history, audit trail) — all smaller scope. Caught our own FR renumbering mistake and restored original IDs; added the ID-diff rule + Step 8 sign-off to the skill |
+| 2026-12-13 | 01 BA | Self-review of spec before sending round 2: added Q-28 (concurrent Admin edits), Q-29 (deactivate category), session-end sub-question in Q-22 | ~0.3h | Reviewing DECs for side-effects | Found and removed our own assumption in FR-006 ("open session stops") — now asked, not assumed |
 
 ## Gates
 | Gate | Date | Result | Evidence |

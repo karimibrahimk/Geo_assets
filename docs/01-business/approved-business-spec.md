@@ -4,7 +4,7 @@
 |---|---|
 | Version | **1.0-RC1** (release candidate) |
 | Date | 2026-12-13 |
-| Status | Waiting for: (1) answers to round-2 questions Q-20…Q-27, (2) BO sign-off of this document (Gate G1) |
+| Status | Waiting for: (1) answers to round-2 questions Q-20…Q-29, (2) BO sign-off of this document (Gate G1) |
 | Sources | `docs/00-brief/business-brief.md` · `docs/decisions.md` (DEC-01…DEC-19) |
 | Supersedes | `features.md` v0.1 (draft), the open items of `analysis.md` v0.1 |
 | Skill | `business-analyst` (Step 7) |
@@ -138,9 +138,9 @@ Demo categories: light poles (أعمدة الإنارة), trees (الأشجار)
 - AC2 Editable fields: **OPEN (Q-20)**
 
 **FR-006: MUST — An Admin can deactivate and reactivate a user account.** (DEC-01)
-- AC1 Given an active user, When an Admin deactivates them, Then the user can no longer sign in and their open session stops working.
+- AC1 Given an active user, When an Admin deactivates them, Then the user can no longer sign in.
 - AC2 Given a deactivated user, When an Admin reactivates them, Then the user can sign in again.
-- AC3 Protection of the last active Admin: **OPEN (Q-22)**
+- AC3 Protection of the last active Admin, and whether an open session ends immediately: **OPEN (Q-22)**
 
 **FR-007: MUST — Passwords can be set and reset.** (DEC-01)
 - Who sets / changes / resets passwords: **OPEN (Q-21)** — AC written after the answer.
@@ -161,6 +161,7 @@ Demo categories: light poles (أعمدة الإنارة), trees (الأشجار)
 - AC2 Given an asset, When it is edited, Then its number and registration date cannot be changed.
 - AC3 Given invalid data, When the Admin saves, Then the change is refused and the previous values remain.
 - AC4 Given a status change, When saved, Then only the new current status is kept (no history).
+- Two Admins editing the same asset at the same time: **OPEN (Q-28)**
 
 **FR-012: MUST — An Admin can delete (archive) an asset.** (brief §Asset Mgmt, DEC-12)
 - AC1 Given an asset, When the Admin chooses delete, Then they must confirm first.
@@ -212,7 +213,7 @@ Demo categories: light poles (أعمدة الإنارة), trees (الأشجار)
 **FR-023: MUST — A category linked to any asset (active or archived) cannot be deleted.** (DEC-13)
 - AC1 Given a category with at least one active or archived asset, When the Admin deletes it, Then deletion is refused with a message explaining why.
 - AC2 Given a category with no assets at all, When the Admin deletes it (after confirmation), Then it is removed.
-- Note (consequence): because archived assets cannot be restored or moved in v1, a category that ever had an asset stays forever.
+- Note (consequence): because archived assets cannot be restored or moved in v1, a category that ever had an asset stays forever. Proposed mitigation "deactivate category": **OPEN (Q-29)**
 
 **FR-024: MUST — The system starts with demo categories: light poles, trees, guide signs.** (DEC-13, DEC-16)
 - AC1 Given a fresh installation with demo data, When an Admin opens categories, Then these three exist in AR and EN and can be edited like any other.
@@ -341,12 +342,14 @@ FR-018/FR-051 (DEC-07/08), FR-023 (DEC-13), FR-036 (DEC-09), NFR-008…NFR-011 (
 |---|---|---|
 | Q-20 | User account fields | Yes |
 | Q-21 | Password set / change / reset | Yes |
-| Q-22 | Protect last active Admin | No |
+| Q-22 | Protect last active Admin; end session on deactivation | No |
 | Q-23 | Nearby warning on location edit | No |
 | Q-24 | Category name uniqueness | No |
 | Q-25 | Search matching rules | No |
 | Q-26 | GPS "my location" button (COULD) | Yes |
 | Q-27 | Dashboard drill-down (COULD) | Yes |
+| Q-28 | Concurrent edits by two Admins | No |
+| Q-29 | Deactivate a category instead of deleting | No |
 
 ## 8. Approval
 | Version | Date | By | Result |
