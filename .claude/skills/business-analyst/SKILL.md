@@ -32,7 +32,8 @@ Split the brief into its sections. For each section write: **Fact** (stated), **
 new rule), **Gap** (missing → future Q). Treat prose sentences like bullets: each statement must end up covered.
 
 ### Step 2 — Actors and permissions
-Permissions matrix (actor × action). A cell is `Yes`, `No` or `OPEN (Q-x)`. Only the brief or a DEC fills Yes/No.
+Permissions matrix (actor × action). A cell is `Yes`, `No` or `OPEN (Q-x)`. Only the brief or a DEC fills Yes/No;
+where the brief limits a role explicitly ("view … without editing"), actions outside that list are `No`.
 
 ### Step 3 — Domain model (business level, not database)
 Entities and fields exactly as the brief names them: meaning, required?, limits/format, source of value.
@@ -43,7 +44,8 @@ Anything not stated = `OPEN (Q-x)`.
    a big feature is managed through its FRs and later its tasks, not by inventing sub-features.
 2. **Business rules** `BR-01…`: every constraint or policy that is not itself a user action (uniqueness, limits,
    life cycle, permission rules, matching rules…). Write each rule **once** in a table with: source, the features
-   it affects, the FRs it applies to. A rule shared by several features stays one row.
+   it affects, the FRs it applies to. A rule shared by several features stays one row. A rule that is partly OPEN
+   states the known part (tested now) and `OPEN (Q-x)` for the rest (tested after the DEC).
 3. **Requirements**:
    ```
    FR-001: MUST — <one capability, user-visible or system-enforced, testable>   (source: brief §X | DEC-xx) — Rules: BR-…
@@ -57,11 +59,12 @@ Anything not stated = `OPEN (Q-x)`.
      becomes testable when the DEC arrives.
 4. **NFRs**: measurable. If the brief/DEC gives no number, the NFR states the topic and `OPEN (Q-x)` — never a
    number we invented. Run the **gap checklist** below before Step 5.
-5. **Coverage tables**: (a) brief statement → F/FR (nothing uncovered); (b) BR → the AC that test it (every BR
-   covered by at least one AC).
+5. **Coverage tables**: (a) brief statement → F/FR — identify each statement by brief section + short quote, no
+   separate IDs needed; (b) BR → the AC that test it (every BR covered by at least one AC).
 6. IDs never change number or meaning; dropped items keep their ID as `Dropped` + reason.
 
-**Gap checklist** — ask about each item the brief leaves open (this list caught what a first run missed):
+**Gap checklist** — for each item, either note where the brief answers it, or raise it in Step 5 (this list
+caught what a first run missed):
 - Field validation: required, min/max length, allowed characters, uniqueness, formats, blank-only values.
 - Performance targets (page load, search) and under what conditions they are measured.
 - Supported browsers / devices; offline needs.
@@ -93,6 +96,9 @@ Arabic (BO language), technical terms in English. Two types:
 ```
 Rules:
 - One **topic** per Q; tightly related sub-decisions of the same topic may be parts of one Q (keeps the pack short).
+  Non-blocking NFR gaps may share one Q with parts.
+- Numbers we suggest (limits, targets) appear only as options/recommendations in a Proposal — never in an FR,
+  AC or NFR before a DEC.
 - Number the Qs **after** ordering them by impact (blocking first), then back-fill the `OPEN (Q-x)` references.
 - Start with a summary table (ID, topic, type, blocks Design, our recommendation in one line).
 - No technical questions — those are ADRs in Phase 03.
@@ -134,7 +140,8 @@ A review with change requests = new spec version + new request. Phase 02 starts 
 ## Quality checklist
 - [ ] Every brief statement appears in the brief→FR coverage table.
 - [ ] Every BR is referenced by at least one FR and tested by at least one AC.
-- [ ] No FR/AC/NFR contains a number, rule or field not in the brief or a DEC (else `OPEN (Q-x)`).
+- [ ] No FR/AC/NFR contains a number, rule or field not in the brief or a DEC (else `OPEN (Q-x)`); the only
+      exception is a `COULD — PROPOSED` FR, which is our proposal until a DEC.
 - [ ] AC cover normal path + rules + edge cases; no padding, no design details.
 - [ ] Gap checklist run (validation, performance, browsers, accessibility, volume, data protection, life cycle, edge cases).
 - [ ] Each Q: type, context, affected FRs, blocks-Design flag; proposals: options + pros/cons + recommendation.

@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| Version | **1.1** (for BO sign-off) |
+| Version | **1.2** (for final BO approval) |
 | Date | 2026-12-13 |
-| Status | BO review 1 addressed. Waiting for: answers to Q-30, Q-31 (§10) + **BO sign-off (Gate G1)** |
-| Sources | `docs/00-brief/business-brief.md` · `docs/decisions.md` (DEC-01…DEC-40) |
-| Previous | 1.0 → 1.1: added Business Rules (§5), field limits, performance / browser / accessibility / volume NFRs, C-1 and C-2 confirmed, edge-case AC, AC no longer padded to a fixed count. Change list in §11. |
+| Status | Review 2 addressed; Q-30 and Q-31 decided. **No open items.** Waiting for: BO final review → **Gate G1** |
+| Sources | `docs/00-brief/business-brief.md` · `docs/decisions.md` (DEC-01…DEC-42) |
+| Previous | 1.1 → 1.2: user/category field limits, blank-value rule BR-19, scalability NFR-015 (DEC-41, DEC-42). Full history in §11. |
 | Skill | `business-analyst` |
 
 **How to read this document.**
@@ -23,7 +23,7 @@
 
 | Class | Meaning | Items |
 |---|---|---|
-| **Core** | Approved, must be delivered | All MUST FRs: FR-001…FR-036, FR-040…FR-042, FR-050, FR-051, FR-060; NFR-001…NFR-011, NFR-013, NFR-014 |
+| **Core** | Approved, must be delivered | All MUST FRs: FR-001…FR-036, FR-040…FR-042, FR-050, FR-051, FR-060; NFR-001…NFR-011, NFR-013…NFR-015 |
 | **Optional** | Allowed improvement; may be deferred without affecting core completion or design approval | FR-037 GPS "my location" (DEC-26) |
 | **Needs study** | Principle approved; solution needs engineering study (alternatives, cost, recommendation) and BO approval before it becomes a requirement | NFR-012 concurrent edits (DEC-28) |
 | **Future** | Valuable, not in v1 | FE-01…FE-15 in `future-enhancements.md` |
@@ -37,8 +37,8 @@ Also excluded (not proposals): self-registration (DEC-01), extra asset fields (D
 
 A simple web application for a public-utilities organization to **inventory field assets, record their data and
 location, and follow their current condition** (brief §Overview). Used inside Saudi Arabia, in Arabic and English, on
-desktop and mobile browsers. Initial target: 50 user accounts and 10,000 assets — a starting point, not a maximum
-(brief §General, DEC-36).
+desktop and mobile browsers. Initial volume: 50 user accounts and 10,000 assets; the core architecture must scale to
+250 accounts and 50,000 assets without redesign — neither figure is a maximum (brief §General, DEC-36, DEC-42).
 
 ---
 
@@ -64,7 +64,7 @@ desktop and mobile browsers. Initial target: 50 user accounts and 10,000 assets 
 | Field | Required | Limits / format | Rules |
 |---|---|---|---|
 | Asset number | System | Format = engineering decision | BR-06 |
-| Asset name | Yes | 1–100 characters, any language, may repeat | BR-08, BR-17 |
+| Asset name | Yes | 1–100 characters, any language, may repeat | BR-08, BR-17, BR-19 |
 | Category | Yes | Exactly one category | BR-08 |
 | Status | Yes | Good condition (بحالة جيدة) · Needs maintenance (يحتاج إلى صيانة) · Out of service (خارج الخدمة) | BR-09 |
 | Location | Yes | One point inside KSA | BR-11 |
@@ -77,16 +77,16 @@ Life cycle: **Active → Archived** (by "delete"), see BR-12. "Out of service" i
 ### 4.2 Category
 | Field | Required | Limits | Rules |
 |---|---|---|---|
-| Arabic name | Yes | Max length **OPEN (Q-30)** | BR-14 |
-| English name | Yes | Max length **OPEN (Q-30)** | BR-14 |
+| Arabic name | Yes | 1–50 characters | BR-14, BR-19 |
+| English name | Yes | 1–50 characters | BR-14, BR-19 |
 
 Demo data: light poles (أعمدة الإنارة), trees (الأشجار), guide signs (اللوحات الإرشادية) — not a fixed list (DEC-13).
 
 ### 4.3 User account
 | Field | Required | Limits | Rules |
 |---|---|---|---|
-| Username | Yes | Length and allowed characters **OPEN (Q-30)** | BR-05 |
-| Full name | Yes | Max length **OPEN (Q-30)** | — |
+| Username | Yes | 3–30 characters: Latin letters, digits, `.` `_` `-` | BR-05, BR-19 |
+| Full name | Yes | 1–100 characters, any language | BR-19 |
 | Role | Yes | Admin or Viewer | BR-01 |
 | Status | System | Active (on creation) or Deactivated | BR-03, BR-04 |
 | Password | Yes | Case-sensitive; strength policy and storage = engineering decision (DEC-21) | BR-05 |
@@ -103,20 +103,21 @@ No email and no mobile number are stored (DEC-20).
 | BR-02 | Every protected request is checked on the server against the user's **current** status and role; changes apply from the next protected request (no push). | brief §General, DEC-22 | F-01…F-05 | FR-001, FR-003, FR-005, FR-006, NFR-003 |
 | BR-03 | At least one active Admin at all times. An Admin cannot deactivate, change the role of, or reset the password of **their own** account. | DEC-22, DEC-40 | F-01 | FR-005, FR-006, FR-007 |
 | BR-04 | User accounts are never deleted — only deactivated / reactivated. No self-registration. | DEC-01, DEC-22 | F-01 | FR-006, FR-008, FR-009 |
-| BR-05 | Username is unique ignoring letter case and cannot be changed. Passwords are case-sensitive and set / reset only by an Admin. | DEC-20, DEC-21 | F-01 | FR-001, FR-004, FR-005, FR-007 |
+| BR-05 | Username: 3–30 characters (Latin letters, digits, `.` `_` `-`), unique ignoring letter case, cannot be changed. Passwords are case-sensitive and set / reset only by an Admin. | DEC-20, DEC-21, DEC-41 | F-01 | FR-001, FR-004, FR-005, FR-007 |
 | BR-06 | Asset number is generated by the system, unique across all assets including archived, never reused, never editable. | DEC-04 | F-02 | FR-010, FR-011, FR-012, FR-017 |
 | BR-07 | Registration date is set at creation and never changes. All dates: Gregorian, DD/MM/YYYY, Asia/Riyadh. | DEC-07, DEC-08 | F-02, F-04, F-06 | FR-018, FR-034, FR-051 |
-| BR-08 | Required asset fields: name, category, status, location. Name 1–100 characters; notes ≤ 1,000. A value made only of spaces counts as empty. | DEC-06, DEC-30, DEC-31 | F-02 | FR-010, FR-011, FR-021 |
+| BR-08 | Required asset fields: name, category, status, location. Name 1–100 characters; notes ≤ 1,000 (blank values: BR-19). | DEC-06, DEC-30, DEC-31 | F-02 | FR-010, FR-011, FR-021 |
 | BR-09 | Status is exactly one of 3 values; only the current value is kept. | brief, DEC-11 | F-02, F-04, F-05 | FR-014, FR-032, FR-042 |
 | BR-10 | Image is optional; at most one; JPG or PNG; ≤ 5 MB. | DEC-06 | F-02 | FR-015 |
 | BR-11 | Location is one point, picked on the map, inside Saudi Arabia; otherwise rejected with the reason. | DEC-09 | F-02, F-04 | FR-030, FR-036 |
 | BR-12 | "Delete" archives the asset: kept in storage, excluded from list, map, search, filter and dashboard, not restorable in v1, number stays reserved. | DEC-12 | F-02, F-04, F-05 | FR-012, FR-016, FR-031, FR-034, FR-035, FR-040…FR-042 |
 | BR-13 | Nearby check: on create, location change or category change; active assets of the same category within 10 m, excluding the asset itself; warning only — the Admin may save without a reason. | DEC-10, DEC-23 | F-04 | FR-035 |
-| BR-14 | Category needs an Arabic and an English name. Arabic name unique (exact text); English name unique ignoring letter case; checked on add and rename. Search tolerance does **not** apply here. | DEC-05, DEC-24, DEC-25 | F-03 | FR-020, FR-022 |
+| BR-14 | Category needs an Arabic and an English name, 1–50 characters each. Arabic name unique (exact text); English name unique ignoring letter case; checked on add and rename. Search tolerance does **not** apply here. | DEC-05, DEC-24, DEC-25, DEC-41 | F-03 | FR-020, FR-022 |
 | BR-15 | A category linked to any asset (active or archived) cannot be deleted. | DEC-13, DEC-29 | F-03 | FR-023 |
 | BR-16 | Search: partial match on number or name; English case-insensitive; Arabic أ/إ/آ/ا, ة/ه, ى/ي treated as equal; diacritics ignored. Affects matching only — stored and displayed text is unchanged. | DEC-25, DEC-39 | F-04 | FR-034 |
 | BR-17 | Asset names may repeat. Names and notes are stored and shown exactly as entered, never translated. | DEC-05, DEC-24 | F-02, F-06 | FR-010, FR-050 |
 | BR-18 | Interface language: Arabic by default; user's choice remembered on the device. | DEC-17 | F-06 | FR-050 |
+| BR-19 | Every mandatory field rejects empty values and values made only of spaces. | DEC-41 | F-01, F-02, F-03 | FR-004, FR-005, FR-010, FR-011, FR-020, FR-022 |
 
 ---
 
@@ -150,17 +151,20 @@ No email and no mobile number are stored (DEC-20).
 - AC3 Given a Viewer, When they open the address of a management page directly, Then access is refused.
 - AC4 Given a Viewer, When a change request is sent directly to the server, Then it is rejected.
 
-**FR-004: MUST — An Admin can create a user with username, full name, role and initial password.** (DEC-01, DEC-20, DEC-21) — Rules: BR-05
+**FR-004: MUST — An Admin can create a user with username, full name, role and initial password.** (DEC-01, DEC-20, DEC-21, DEC-41) — Rules: BR-05, BR-19
 - AC1 Given valid values, When the Admin saves, Then the account is created as Active and the user can sign in with that role.
 - AC2 Given a username that already exists in any letter case (`Ali` vs `ali`), When the Admin saves, Then creation is refused.
-- AC3 Given a missing or out-of-limit value (Q-30), When the Admin saves, Then creation is refused and the field is indicated.
+- AC3 Given a missing value, a value of only spaces, or a full name of 101 characters, When the Admin saves, Then creation is refused and the field is indicated.
 - AC4 Given the form, When shown, Then there is no email or mobile field.
+- AC5 Given a username of 3 or of 30 characters using Latin letters, digits, `.` `_` `-`, When saved, Then it is accepted.
+- AC6 Given a username of 2 or 31 characters, or containing any other character (Arabic letter, space, `@`), When saved, Then it is refused with the rule shown.
 
-**FR-005: MUST — An Admin can edit another user's full name and role; the username cannot be changed.** (DEC-20, DEC-22) — Rules: BR-02, BR-03, BR-05
+**FR-005: MUST — An Admin can edit another user's full name and role; the username cannot be changed.** (DEC-20, DEC-22) — Rules: BR-02, BR-03, BR-05, BR-19
 - AC1 Given another user, When the Admin changes the full name or role and saves, Then the change is stored.
 - AC2 Given a role change, When that user makes their next protected request, Then the new role's permissions apply.
 - AC3 Given any user, When edited, Then the username cannot be changed.
 - AC4 Given the Admin's own account, When they try to change their own role (UI or server), Then it is refused.
+- AC5 Given a full name that is empty, only spaces or 101 characters, When saved, Then the change is refused and the previous value remains.
 
 **FR-006: MUST — An Admin can deactivate and reactivate other users' accounts.** (DEC-01, DEC-22) — Rules: BR-02, BR-03, BR-04
 - AC1 Given another active user, When the Admin deactivates them, Then that user cannot sign in.
@@ -183,7 +187,7 @@ No email and no mobile number are stored (DEC-20).
 
 ### F-02 — Asset management
 
-**FR-010: MUST — An Admin can register an asset.** (brief §Asset Mgmt, DEC-03, DEC-06) — Rules: BR-06, BR-08, BR-10, BR-11, BR-13, BR-17
+**FR-010: MUST — An Admin can register an asset.** (brief §Asset Mgmt, DEC-03, DEC-06) — Rules: BR-06, BR-08, BR-10, BR-11, BR-13, BR-17, BR-19
 - AC1 Given name, category, status and location, When the Admin saves, Then the asset is created and appears in list, map and dashboard counts.
 - AC2 Given any required field empty, or a name of only spaces, When the Admin saves, Then nothing is saved and each problem field is indicated.
 - AC3 Given a name of 100 characters and notes of 1,000 characters, When saved, Then they are accepted; given 101 or 1,001, Then they are refused with the limit shown.
@@ -191,7 +195,7 @@ No email and no mobile number are stored (DEC-20).
 - AC5 Given the form, When shown, Then there is no input for asset number or registration date.
 - AC6 Given an asset name already used by another asset, When the Admin saves, Then it is accepted.
 
-**FR-011: MUST — An Admin can edit an asset's name, category, status, location, notes and image.** (brief §Asset Mgmt, DEC-11) — Rules: BR-06, BR-07, BR-08, BR-09, BR-11, BR-13
+**FR-011: MUST — An Admin can edit an asset's name, category, status, location, notes and image.** (brief §Asset Mgmt, DEC-11) — Rules: BR-06, BR-07, BR-08, BR-09, BR-11, BR-13, BR-19
 - AC1 Given an asset, When the Admin changes editable fields and saves, Then the new values show in list, map, details and dashboard.
 - AC2 Given an asset, When edited, Then its number and registration date cannot be changed (UI or server).
 - AC3 Given values breaking BR-08 or BR-11, When the Admin saves, Then the change is refused and the previous values remain.
@@ -234,20 +238,22 @@ No email and no mobile number are stored (DEC-20).
 
 ### F-03 — Category management
 
-**FR-020: MUST — An Admin can add a category with an Arabic and an English name.** (brief §Categories, DEC-05) — Rules: BR-14
+**FR-020: MUST — An Admin can add a category with an Arabic and an English name.** (brief §Categories, DEC-05, DEC-41) — Rules: BR-14, BR-19
 - AC1 Given two unused names, When the Admin saves, Then the category is available in the asset form, filters and dashboard.
 - AC2 Given a missing Arabic or English name, When saved, Then it is refused.
 - AC3 Given an Arabic name identical to an existing category's Arabic name, When saved, Then it is refused.
 - AC4 Given an English name equal to an existing one ignoring letter case (`Trees` vs `trees`), When saved, Then it is refused.
 - AC5 Given an Arabic name that differs from an existing one only in letter form (أ vs ا), When saved, Then it is accepted.
+- AC6 Given an Arabic or English name of 50 characters, When saved, Then it is accepted; given 51 characters or only spaces, Then it is refused with the rule shown.
 
 **FR-021: MUST — Every asset belongs to exactly one category.** (brief §Asset Mgmt, DEC-06) — Rules: BR-08
 - AC1 Given the asset form, When no category is chosen, Then the asset cannot be saved.
 
-**FR-022: MUST — An Admin can rename a category; uniqueness is re-checked and its assets stay linked.** (DEC-13, DEC-24) — Rules: BR-14
+**FR-022: MUST — An Admin can rename a category; uniqueness is re-checked and its assets stay linked.** (DEC-13, DEC-24, DEC-41) — Rules: BR-14, BR-19
 - AC1 Given a category with assets, When renamed, Then all its assets show the new name in the user's language.
 - AC2 Given a new name used by **another** category, When saved, Then the rename is refused.
 - AC3 Given a change of letter case only in the category's own English name (`trees` → `Trees`), When saved, Then it is accepted.
+- AC4 Given a new name of 51 characters or only spaces, When saved, Then the rename is refused.
 
 **FR-023: MUST — A category linked to any asset cannot be deleted.** (DEC-13, DEC-29) — Rules: BR-15
 - AC1 Given a category with at least one active or archived asset, When the Admin deletes it, Then deletion is refused with a message explaining why.
@@ -345,8 +351,8 @@ No email and no mobile number are stored (DEC-20).
 
 | ID | Requirement | Class | Source | Verified by |
 |---|---|---|---|---|
-| NFR-001 | Supports **at least** 50 user accounts and 10,000 assets (initial target, not a maximum). No requirement for all users to be online at once. Growth target: **OPEN (Q-31)** | Core | brief, DEC-36, DEC-37 | Test with seeded data at the target volume |
-| NFR-002 | Page load **≤ 3 s** under the approved test conditions | Core | DEC-32, DEC-34 | Conditions defined in Phase 03 (ADR); measured in QA |
+| NFR-001 | Supports the initial volume: 50 user accounts and 10,000 assets (not a maximum). No requirement for all users to be online at once. | Core | brief, DEC-36, DEC-37, DEC-42 | Test with seeded data at the initial volume |
+| NFR-002 | Page load **≤ 3 s** under the approved test conditions | Core | DEC-32, DEC-34, DEC-42 | Conditions defined in Phase 03 (ADR); measured in QA at the initial volume |
 | NFR-003 | Every protected request is authenticated and authorized on the server (BR-02) | Core | brief, DEC-22 | Permission tests per action, role, deactivation, role change |
 | NFR-004 | Data protection: passwords never stored or shown readable; data protected in transit; policy per Technical Spec | Core | brief, DEC-21 | Security review in QA |
 | NFR-005 | Simple UX: main tasks in few steps; AR/EN; RTL/LTR | Core | brief | Design walkthrough (Phase 02) |
@@ -358,7 +364,8 @@ No email and no mobile number are stored (DEC-20).
 | NFR-011 | Runnable and testable deliverable; no production-hosting constraints | Core | DEC-19 | Run guide (Phase 06) |
 | NFR-012 | No user's change is lost silently when two users edit the same record | **Needs study** | DEC-28 | Phase 03 ADR (alternatives, cost, recommendation) → BO approval → then a requirement with AC |
 | NFR-013 | Accessibility basics: keyboard use, visible focus, color contrast, field labels, clear error messages, status not by color alone. No formal certificate. | Core | DEC-38 | Design checklist (Phase 02) + QA checks |
-| NFR-014 | Search and filter results **≤ 2 s** under the approved test conditions | Core | DEC-33, DEC-34 | Measured in QA with target volume |
+| NFR-014 | Search and filter results **≤ 2 s** under the approved test conditions | Core | DEC-33, DEC-34 | Measured in QA at the initial volume |
+| NFR-015 | Scalability: the core architecture handles 250 accounts and 50,000 assets without redesign (not 250 concurrent users). NFR-002 / NFR-014 are mandatory at the initial volume; at this larger volume performance is measured and documented. No extra complexity only for scalability. | Core | DEC-42 | Phase 03 ADR shows no redesign is needed; QA measures and documents at 250 / 50,000 |
 
 ---
 
@@ -370,7 +377,7 @@ No email and no mobile number are stored (DEC-20).
 | BR-02 | FR-003 AC3–AC4 · FR-005 AC2 · FR-006 AC2 |
 | BR-03 | FR-005 AC4 · FR-006 AC4–AC5 · FR-007 AC2 |
 | BR-04 | FR-006 AC1–AC3 · FR-008 AC1 · FR-009 AC1 |
-| BR-05 | FR-001 AC2–AC3 · FR-004 AC2 · FR-005 AC3 · FR-007 AC1 |
+| BR-05 | FR-001 AC2–AC3 · FR-004 AC2, AC5–AC6 · FR-005 AC3 · FR-007 AC1 |
 | BR-06 | FR-010 AC5 · FR-011 AC2 · FR-012 AC3 · FR-017 AC1–AC2 |
 | BR-07 | FR-018 AC1–AC2 · FR-034 AC5 · FR-051 AC1 |
 | BR-08 | FR-010 AC2–AC3 · FR-011 AC3 · FR-021 AC1 |
@@ -379,11 +386,12 @@ No email and no mobile number are stored (DEC-20).
 | BR-11 | FR-030 AC1–AC3 · FR-036 AC1–AC3 |
 | BR-12 | FR-012 AC2–AC4 · FR-031 AC1 · FR-034 AC1 · FR-035 AC4 · FR-040 AC1 |
 | BR-13 | FR-035 AC1–AC5 |
-| BR-14 | FR-020 AC2–AC5 · FR-022 AC2–AC3 |
+| BR-14 | FR-020 AC2–AC6 · FR-022 AC2–AC4 |
 | BR-15 | FR-023 AC1–AC2 |
 | BR-16 | FR-034 AC1–AC4 |
 | BR-17 | FR-010 AC6 · FR-050 AC4 |
 | BR-18 | FR-050 AC1, AC3 |
+| BR-19 | FR-004 AC3 · FR-005 AC5 · FR-010 AC2 · FR-020 AC6 · FR-022 AC4 |
 
 ## 9. Coverage (brief → requirement)
 
@@ -406,18 +414,15 @@ No email and no mobile number are stored (DEC-20).
 | Web application; desktop + mobile | FR-060, NFR-007 |
 | Arabic + English | FR-050, FR-051 |
 | Used inside KSA | FR-036, NFR-006 |
-| 50 users, 10,000 assets | NFR-001, NFR-002, NFR-014 |
+| 50 users, 10,000 assets | NFR-001, NFR-002, NFR-014, NFR-015 |
 | Simple, easy UX | NFR-005, NFR-013 |
 | Data protection & permissions | FR-001…FR-009, NFR-003, NFR-004, NFR-008, NFR-012 |
 
 ---
 
-## 10. Open before sign-off
+## 10. Open items
 
-| ID | Topic | Our proposal (see `sign-off-request.md`) |
-|---|---|---|
-| Q-30 | Limits for username, full name, category names | Username 3–30 chars (Latin letters, digits, `.` `_` `-`); full name ≤ 100; category names ≤ 50 each |
-| Q-31 | Growth target beyond the initial volume | Design and test so that 5× the initial volume (250 accounts, 50,000 assets) works without redesign |
+None. Q-30 → DEC-41, Q-31 → DEC-42.
 
 ## 11. Change log
 
@@ -426,10 +431,12 @@ No email and no mobile number are stored (DEC-20).
 | 1.0-RC1 | 2026-12-13 | First consolidated spec | DEC-01…19 |
 | 1.0 | 2026-12-13 | Round-2 decisions, scope classes, C-1/C-2 raised | DEC-20…29 |
 | 1.1 | 2026-12-13 | Business Rules BR-01…18 with feature/FR mapping and AC coverage; field limits; NFR-002 refined (≤ 3 s), NFR-013 accessibility, NFR-014 search ≤ 2 s, NFR-007 browsers, NFR-001 volume wording; C-1/C-2 confirmed (FR-007 AC2, FR-034 AC4); edge-case AC (empty states, date range, file disguised as image, cancel on warning, own-case rename); AC count no longer fixed | Review-1, DEC-30…40 |
+| 1.2 | 2026-12-13 | Field limits for username / full name / category names; BR-19 blank values in all mandatory fields; FR-004 AC3, AC5, AC6; FR-005 AC5; FR-020 AC6; FR-022 AC4; NFR-001 wording; NFR-015 scalability; no open items | Review-2, DEC-41, DEC-42 |
 
 ## 12. Approval
 
 | Version | Date | By | Result |
 |---|---|---|---|
 | 1.0 | 2026-12-13 | Business Owner | Reviewed — changes requested (Review-1) |
-| 1.1 | 2026-12-13 | Business Owner | **Pending sign-off** (+ Q-30, Q-31) |
+| 1.1 | 2026-12-13 | Business Owner | Reviewed — Q-30, Q-31 decided; minor updates requested (Review-2) |
+| 1.2 | 2026-12-13 | Business Owner | **Pending final review → G1** |

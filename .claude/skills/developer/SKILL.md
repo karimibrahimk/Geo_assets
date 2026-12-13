@@ -14,7 +14,7 @@ G3 = PASS and the manager review done. Otherwise stop.
 1. Set the task `In progress` in `docs/03-planning/tasks.md`.
 2. **Red** — failing test from the task's AC. **Green** — smallest code that passes. **Refactor** — keep green.
 3. Run the full test suite with the commands from the tech spec (never guessed).
-4. Commit: `T-07: <outcome> (F-03, FR-012)`; for a bug fix: `BUG: <summary> — Fixes #<issue> (T-07)`.
+4. Commit: `T-07: <outcome> (F-03, FR-012)`; for a bug fix: `<summary> — Refs #<issue> (T-07)` and add label `fixed` — **never** `Fixes`/`Closes` (QA closes after retest).
 5. Task → `Done` only when its Definition of Done holds (`docs/methodology.md` §3.3). Update the matrix.
 Every 2–3 tasks run the app and check the slice end-to-end.
 

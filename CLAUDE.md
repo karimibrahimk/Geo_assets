@@ -14,7 +14,7 @@ Read `docs/00-brief/assignment-and-manager-guidance.md` before any work.
 | 02 Product Design | `product-designer` (optional local helpers: `better-*`, `variant`) | Every user-facing FR on a screen, others `n/a` + verification; BO/user approval (G2) |
 | 03 Planning | `tech-planner` → `readiness-check` | Readiness = PASS → **stop for manager review** (G3) |
 | 04 Implementation | `developer` (+ `run`, `simplify`, `code-review`) | Every task meets its Definition of Done, suite green (G4) |
-| 05 Testing | `qa-tester` (+ `security-review`) | All mandatory TCs executed and PASS (no NOT RUN / BLOCKED without BO waiver), no open P0/P1, NFRs measured (G5) |
+| 05 Testing | `qa-tester` (+ `security-review`) | Every mandatory TC of every in-scope MUST FR = PASS (NOT RUN / BLOCKED / FAIL never count; only a BO de-scope DEC removes an FR), no open P0/P1, NFRs measured (G5) |
 | 06 Release | `release-manager` | Readiness checklist holds; build artifacts per tech spec; release notes (G6) |
 
 A phase starts only when the previous phase's gate is met. Record the gate result in `docs/ai-log.md`.

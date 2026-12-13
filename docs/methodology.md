@@ -23,7 +23,7 @@
 | Task | `T-xx` | `03-planning/tasks.md` (F, FR, AC, BR) | 03 |
 | Implementation | commit `T-xx: …` | git history | 04 |
 | Test case → result | `TC-xxx` → PASS / FAIL / BLOCKED / NOT RUN | `05-testing/` | 05 |
-| Bug → fix → retest | GitHub Issue `#n` → commit `Fixes #n` → TC re-run | GitHub + matrix | 05 |
+| Bug → fix → retest → close | GitHub Issue `#n` → commit `Refs #n` → TC + regression re-run → QA closes | GitHub + matrix | 05 |
 | Release | `REL-n` = git tag `vX.Y.Z` | `06-release/` | 06 |
 
 `traceability-matrix.md` joins them: **A** feature tracker (status, progress), **B** FR chain, **C** NFRs, **D** CRs.
@@ -38,28 +38,35 @@
 - A large feature is not split into artificial sub-features: it is delivered through several vertical-slice tasks;
   its progress is the progress of those tasks.
 
-### 3.2 Feature statuses and Definition of Done
-`Specified` → `Designed` → `Planned` → `In progress` → `In test` → `Done` → (`Reopened` → `In progress` …)
+### 3.2 One verification rule for everything
+Only `PASS` (with evidence, on the current build) counts. `FAIL`, `BLOCKED` and `NOT RUN` all mean **not verified**.
+The same rule is used by the FR, the feature, the QA gate (G5) and release readiness — there is no other path:
+- **FR complete** = its tasks `Done` **and** every mandatory TC of its AC is `PASS`.
+- **Feature Done** = every MUST FR of the feature complete, every BR it uses covered by a passing TC, no open P0/P1
+  bug linked to it. Optional (COULD) FRs never block it.
+- **No waivers.** A mandatory test that cannot be run is not treated as passed. If a MUST FR cannot be verified in
+  time, the only way out is a **BO de-scope decision** (`DEC-xx` via `CR-xx`, §5): the FR leaves this release, is
+  listed in the release notes as not delivered, and stays open for the next one. Without that decision the feature
+  is not Done and G5 fails.
 
-A feature is **Done** when:
-1. all its MUST FRs have their tasks `Done`;
-2. every mandatory TC of those FRs is `PASS` on the current build (with evidence);
-3. every BR it uses is covered by a passing TC;
-4. no open P0/P1 issue is linked to it.
-Optional (COULD) FRs never block Done; they are reported separately.
+### 3.2a Feature statuses
+`Specified` → `Designed` → `Planned` → `In progress` → `In test` → `Done` → (`Reopened` → `In progress` …)
 
 ### 3.3 Task statuses and Definition of Done
 `To do` → `In progress` → `In review` → `Done` (or `Blocked` with reason).
 A task is **Done** when its AC-derived tests pass, the full suite is green, the commit references `T-xx`, and the
 matrix is updated. A task reopened by a bug goes back to `In progress`.
 
-### 3.4 Failed, blocked or not-run tests; reopening
-- `FAIL` → GitHub Issue (label `bug`, severity, F/T/TC) → fix with a reproducing test → commit `Fixes #n` →
-  TC re-run → `PASS` with new evidence.
-- `BLOCKED` / `NOT RUN` on a mandatory TC keeps the feature out of `Done` and fails the QA gate unless the BO
-  approves a recorded waiver.
-- A bug found on a `Done` feature sets it to `Reopened`; it returns to `Done` only after fix + retest of the failed
-  TC **and** the other TCs of the touched FRs (regression).
+### 3.4 Failed, blocked or not-run tests; bugs; reopening
+- `FAIL` → GitHub Issue (label `bug`, severity, F / T / TC in the body).
+- **Bug states:** `Open` → `Fixed – awaiting retest` (label `fixed`) → `Closed`; or back to `Open`.
+  - The fix commit uses `Refs #n` — **never** a closing keyword (`Fixes`, `Closes`), so a commit or merge cannot
+    close the bug.
+  - QA re-runs the failed TC **and** the other mandatory TCs of the touched FRs (regression). Only when all pass
+    does QA close the issue, with a comment linking the evidence. Any failure → label removed, issue stays open.
+- `BLOCKED` / `NOT RUN` on a mandatory TC: the FR is not complete (§3.2); the blocking reason is fixed or the BO
+  decides on scope.
+- A bug on a `Done` feature sets it to `Reopened`; it returns to `Done` only after the issue is closed as above.
 
 ### 3.5 Progress
 Two numbers per feature and in total: **Progress** = tasks done ÷ tasks; **Verified** = mandatory TCs passed ÷
@@ -67,20 +74,25 @@ mandatory TCs. A feature at 100 % progress but 70 % verified is not done — thi
 
 ## 4. GitHub and release readiness (simplest setup chosen)
 **Why this setup:** markdown in the repo stays the single source for status (reviewable, versioned, no extra tool);
-GitHub Issues are used **only for bugs**, because closing by commit (`Fixes #n`), reopening and history come for
-free. Issues for every task or a Projects board were rejected: two sources of truth to keep in sync for ~40 tasks.
+GitHub Issues are used **only for bugs**, because linking commits (`Refs #n`), labels, reopening and history come
+for free; closing stays a QA action after retest. Issues for every task or a Projects board were rejected: two sources of truth to keep in sync for ~40 tasks.
 
 | Convention | Example |
 |---|---|
 | Task commit | `T-07: archive asset hides it from map (F-02, FR-012)` |
 | Bug issue | `BUG: archived asset still counted on dashboard` — body: severity, F-05, T-21, TC-041 |
-| Bug fix commit | `Fix archived count — Fixes #12 (T-21)` |
+| Bug fix commit | `Fix archived count — Refs #12 (T-21)` (no closing keyword: QA closes after retest) |
 | Change request commit | `CR-01: …` |
 | Release | tag `v1.0.0` = `REL-1`, release notes list F and closed issues |
 
-**Release readiness** = the QA gate (all mandatory TCs PASS, none NOT RUN/BLOCKED without waiver, no open P0/P1,
-NFRs measured) + every Core feature `Done` + needs-study items resolved + clean repo + run guide verified
+**Release readiness** = the QA gate (every mandatory TC of every in-scope MUST FR `PASS`, no open P0/P1, NFRs
+measured; anything not verified is either fixed or formally de-scoped by the BO — §3.2) + every Core feature `Done` + needs-study items resolved + clean repo + run guide verified
 (`release-manager` skill).
+
+**Proving the mechanism works** (BO condition for accepting Markdown + Issues): at G4 and G5 a check confirms
+(1) every `FAIL` TC has an issue, (2) every closed issue has a passing retest linked, (3) every task and bug
+in git history carries a `T-xx` / `#n` reference, (4) matrix counts equal the files they summarise. Any mismatch is
+a process defect logged in `ai-log.md`.
 
 ## 5. Change management after sign-off
 
@@ -142,20 +154,53 @@ have been asked in round 1).
 **Measuring later:** each blind run records time, tool calls and tokens from the agent report; quality = number of
 BO review findings per phase and number of gaps the run missed vs. the union of runs.
 
+### 6.4a Re-run after the fixes (2026-12-13, BO Review-2 point 3)
+Same prompt, same inputs, new blind agent, skill version after Review-1 fixes.
+
+| Measure | Run 1 (before fixes) | Run 2 (after fixes) |
+|---|---|---|
+| Time / tool calls / tokens | ~4 min / 9 / ~71 k | ~5.6 min / 8 / ~80 k (more output: business rules) |
+| Features / BR / FR / NFR / Q | 8 / – / 28 / 7 / 19 | 7 / 12 / 21 / 8 / 19 (12 block Design) |
+| AC per FR | fixed 3–5 (padding reported) | min 1, max 5, avg 2.2 — **no padding** |
+
+| Problem found in run 1 | Run 2 |
+|---|---|
+| Fixed AC count forced filler and UI details | **Gone** (AC count follows need) |
+| No way to write AC for OPEN items | **Gone** |
+| NFR without a number undefined | **Gone** (NFRs left OPEN) |
+| Q numbering vs. ordering clash | **Gone** |
+| Proposal table without separator row | **Gone** |
+| No "blocks Design" format | **Gone** |
+| Performance / concurrency asked only by luck | **Gone** — gap checklist produced browsers/offline, growth/concurrency, performance, accessibility, data protection, date/time zone, field limits **and concurrent Admin edits** (which our own run found only in round 2) |
+| "One decision per Q" vs. short pack | **Partly** — still 19 Qs; rule now allows merging non-blocking NFR gaps |
+
+New, smaller unclear points from run 2 (partly-OPEN rules, numbers in proposals, COULD exception in the checklist,
+how to cite brief statements, where gap results go, explicit role limits, merging NFR Qs) were each fixed with one
+sentence in the existing steps — no new step, no new rule set.
+
+
 ### 6.5 Reusable vs. project-specific
 | Reusable in any project | GeoAssets-only |
 |---|---|
 | All 7 skill procedures, gates and checklists; ID scheme; Q/Proposal format; HTML questionnaire template; BR table; scope classes; change process; GitHub conventions; blind-run test | Brief, decisions, BR/FR content; paths marked **[project]** in skills; Arabic as BO language; KSA-specific rules |
 
-### 6.6 The 12 local UI/QA helper skills
+### 6.6 Running without the 12 local helper skills
 `better-*` (accessibility, colors, interface, layout, typography, ui, writing), `break`, `build-design`,
-`interface-review`, `state-machine`, `variant` — taken from earlier private projects; **origin and licence not
-confirmed**, so they are **not published** (`.gitignore`).
-- **Internal review:** can be shown on the developer's machine or shared privately if the owner's terms allow; they
-  are not part of the deliverable.
-- **Without them** the method still runs: they are *optional helpers* in Phases 02 and 05. The required checks are
-  inside our own skills (`product-designer` checklist incl. NFR-013 basics; `qa-tester` gate) and the built-in
-  `security-review`, `code-review`, `dataviz`.
+`interface-review`, `state-machine`, `variant` come from earlier private projects; **origin and licence are not
+confirmed**, so they are not published, not copied into deliverables and not required.
+
+| What a helper would add | Where the method gets it without the helper |
+|---|---|
+| RTL / responsive layout review | `product-designer` checklist (RTL + LTR, mobile + desktop per screen) |
+| Color palette and contrast | `product-designer` + NFR-013 (WCAG AA contrast) |
+| Accessibility review | NFR-013 basics in `product-designer` and `qa-tester` (keyboard, focus, labels, errors, not color alone) |
+| AR / EN interface copy | `product-designer` (message for every BR violation) + BO review of the prototype |
+| Screen variants and states | `product-designer` steps 3 and 5 (all states; 2 options when real alternatives exist) |
+| UI regression / stress review | `qa-tester` boundary, negative and browser tests + built-in `code-review` |
+
+Built-in Claude Code skills (`security-review`, `code-review`, `simplify`, `run`, `dataviz`) ship with the tool and
+need no redistribution. **Rule for any external material:** used only if its licence allows it; published only if
+we own it or the licence permits redistribution; otherwise referenced by name only.
 
 ## 7. Keeping the process lean
 - **A new document only if no existing one can hold it.** Review-1 answers went into the spec, this file, the matrix
@@ -164,3 +209,5 @@ confirmed**, so they are **not published** (`.gitignore`).
 - **A rule enters a skill only after a real defect** (logged in `ai-log.md`) — not "just in case".
 - **Rules that produce filler are removed** (fixed AC counts, mandatory screens for back-end FRs).
 - **Small follow-ups ride with the next message** (e.g. Q-30/Q-31 inside the sign-off request) instead of a new round.
+- **Skill retro at every gate** (one `ai-log.md` row): which rule caught a real problem, which produced nothing
+  useful. Useless rules are removed; a new rule needs a logged defect. Phase skills are re-read before first use.

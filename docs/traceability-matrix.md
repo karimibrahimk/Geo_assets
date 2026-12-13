@@ -3,7 +3,7 @@
 > **Single source of truth for status and progress.** How it is used (statuses, done rules, bugs, change requests,
 > release readiness): `docs/methodology.md` §3–§5. Bugs live as GitHub Issues (`bug` label) and are referenced here by `#n`.
 > Updated at every phase gate and whenever a task, test or bug changes state.
-> State: **Phase 01 — spec v1.1 waiting for BO sign-off** (2026-12-13).
+> State: **Phase 01 — spec v1.2, no open items, waiting for BO final review → G1** (2026-12-13).
 
 ## A. Feature tracker
 
@@ -12,9 +12,9 @@ A feature is `Done` only when the Definition of Done (methodology §3.2) holds.
 
 | Feature | Status | MUST FRs | Rules | Tasks done / total | Mandatory TC passed / total | Open bugs | Progress | Verified |
 |---|---|---|---|---|---|---|---|---|
-| F-01 Sign-in & users | Specified | 9 | BR-01…05 | – | – | – | – | – |
-| F-02 Assets | Specified | 9 | BR-06…10, 12, 17 | – | – | – | – | – |
-| F-03 Categories | Specified | 5 | BR-14, 15 | – | – | – | – | – |
+| F-01 Sign-in & users | Specified | 9 | BR-01…05, 19 | – | – | – | – | – |
+| F-02 Assets | Specified | 9 | BR-06…10, 12, 17, 19 | – | – | – | – | – |
+| F-03 Categories | Specified | 5 | BR-14, 15, 19 | – | – | – | – | – |
 | F-04 Map | Specified | 7 (+1 COULD) | BR-07, 11…13, 16 | – | – | – | – | – |
 | F-05 Dashboard | Specified | 3 | BR-09, 12 | – | – | – | – | – |
 | F-06 Bilingual | Specified | 2 | BR-07, 17, 18 | – | – | – | – | – |
@@ -30,14 +30,14 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 | FR-001 | MUST | BR-02, 05 | DEC-01, 20, 21 | | | | | NOT RUN | | |
 | FR-002 | MUST | BR-01 | — (brief) | | | | | NOT RUN | | |
 | FR-003 | MUST | BR-01, 02 | DEC-02 | | | | | NOT RUN | | |
-| FR-004 | MUST | BR-05 | DEC-01, 20, 21 | | | | | NOT RUN | | |
-| FR-005 | MUST | BR-02, 03, 05 | DEC-20, 22 | | | | | NOT RUN | | |
+| FR-004 | MUST | BR-05, 19 | DEC-01, 20, 21, 41 | | | | | NOT RUN | | |
+| FR-005 | MUST | BR-02, 03, 05, 19 | DEC-20, 22, 41 | | | | | NOT RUN | | |
 | FR-006 | MUST | BR-02, 03, 04 | DEC-01, 22 | | | | | NOT RUN | | |
 | FR-007 | MUST | BR-03, 05 | DEC-21, 40 | | | | | NOT RUN | | |
 | FR-008 | MUST | BR-04 | DEC-01 | | | | | NOT RUN | | |
 | FR-009 | MUST | BR-04 | DEC-22 | | | | | NOT RUN | | |
-| FR-010 | MUST | BR-06, 08, 10, 11, 13, 17 | DEC-03, 06, 30, 31 | | | | | NOT RUN | | |
-| FR-011 | MUST | BR-06…09, 11, 13 | DEC-11, 30, 31 | | | | | NOT RUN | | |
+| FR-010 | MUST | BR-06, 08, 10, 11, 13, 17, 19 | DEC-03, 06, 30, 31 | | | | | NOT RUN | | |
+| FR-011 | MUST | BR-06…09, 11, 13, 19 | DEC-11, 30, 31 | | | | | NOT RUN | | |
 | FR-012 | MUST | BR-06, 12 | DEC-12 | | | | | NOT RUN | | |
 | FR-013 | MUST | BR-01, 12 | — (brief) | | | | | NOT RUN | | |
 | FR-014 | MUST | BR-09 | DEC-11 | | | | | NOT RUN | | |
@@ -45,9 +45,9 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 | FR-016 | MUST | BR-12 | DEC-14 | | | | | NOT RUN | | |
 | FR-017 | MUST | BR-06 | DEC-04 | | | | | NOT RUN | | |
 | FR-018 | MUST | BR-07 | DEC-07, 08 | | | | | NOT RUN | | |
-| FR-020 | MUST | BR-14 | DEC-05, 24 | | | | | NOT RUN | | |
+| FR-020 | MUST | BR-14, 19 | DEC-05, 24, 41 | | | | | NOT RUN | | |
 | FR-021 | MUST | BR-08 | DEC-06 | | | | | NOT RUN | | |
-| FR-022 | MUST | BR-14 | DEC-13, 24 | | | | | NOT RUN | | |
+| FR-022 | MUST | BR-14, 19 | DEC-13, 24, 41 | | | | | NOT RUN | | |
 | FR-023 | MUST | BR-15 | DEC-13, 29 | | | | | NOT RUN | | |
 | FR-024 | MUST | BR-14 | DEC-13, 16 | | | | | NOT RUN | | |
 | FR-030 | MUST | BR-11 | DEC-09 | | | | | NOT RUN | | |
@@ -70,7 +70,7 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 
 | NFR | Class | DEC | ADR | TC | Result |
 |---|---|---|---|---|---|
-| NFR-001 Volume (≥ 50 users, ≥ 10,000 assets; growth Q-31) | Core | DEC-36, 37 | | | NOT RUN |
+| NFR-001 Initial volume (50 users, 10,000 assets) | Core | DEC-36, 37, 42 | | | NOT RUN |
 | NFR-002 Page load ≤ 3 s | Core | DEC-32, 34 | | | NOT RUN |
 | NFR-003 Server-side authorization | Core | DEC-22 | | | NOT RUN |
 | NFR-004 Data protection | Core | DEC-21 | | | NOT RUN |
@@ -84,6 +84,7 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 | NFR-012 No silent lost update | Needs study | DEC-28 | | | — |
 | NFR-013 Accessibility basics | Core | DEC-38 | | | NOT RUN |
 | NFR-014 Search / filter ≤ 2 s | Core | DEC-33, 34 | | | NOT RUN |
+| NFR-015 Scalability to 250 users / 50,000 assets without redesign (measured, documented) | Core | DEC-42 | | | NOT RUN |
 
 ## D. Change requests
 

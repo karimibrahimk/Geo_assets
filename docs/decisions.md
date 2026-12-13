@@ -3,7 +3,7 @@
 > Official record of every business decision taken by the Business Owner (BO).
 > A decision enters here **only** after the BO answers a `Q-xx`. Technical decisions are ADRs in `docs/adr/`.
 > DEC-01…DEC-29: number = the `Q-xx` it answers. From DEC-30: sequential, the "From" column names the source (review, C-x, Q-xx). "vs. our rec." shows whether the BO took our recommendation.
-> Evidence: `docs/01-business/bo-answers/2026-12-13-round-1.md` (DEC-01…19), `…/2026-12-13-round-2.md` (DEC-20…29), `…/2026-12-13-review-1.md` (DEC-30…40).
+> Evidence: `docs/01-business/bo-answers/2026-12-13-round-1.md` (DEC-01…19), `…/2026-12-13-round-2.md` (DEC-20…29), `…/2026-12-13-review-1.md` (DEC-30…40), `…/2026-12-13-review-2.md` (DEC-41, 42).
 > Scope classes used by the BO: **Core** (approved MUST) · **Optional** (COULD, allowed) · **Future** (FE-xx) · **Needs study** (engineering study + BO approval).
 
 ## Round 1 — 2026-12-13
@@ -76,3 +76,10 @@
 | DEC-38 | Review-1 | Accessibility | Basics required: keyboard use, visible focus, color contrast, field labels, error messages, status not conveyed by color alone. No formal conformance certificate required. | Core | NFR-013, FR-032 |
 | DEC-39 | C-1 | Diacritics in search | Confirmed: diacritics are **ignored** when matching («مُضيء» ↔ «مضيء») | Core | BR-16, FR-034 |
 | DEC-40 | C-2 | Own password | Confirmed: an Admin resets passwords of **other** users only; a forgotten Admin password is reset by another Admin | Core | BR-03, FR-007 |
+
+## Review 2 — 2026-12-13
+
+| ID | From | Topic | BO decision | Class | vs. our rec. | Affects |
+|---|---|---|---|---|---|---|
+| DEC-41 | Q-30 | Field limits | Username 3–30 characters: Latin letters, digits, `.` `_` `-`. Full name ≤ 100 characters, any language. Category Arabic and English names ≤ 50 characters each. Empty or spaces-only values are rejected in **all** mandatory fields. | Core | Accepted | BR-05, BR-14, BR-19, FR-004, FR-005, FR-020, FR-022 |
+| DEC-42 | Q-31 | Growth | Initial volume 50 accounts / 10,000 assets. The core architecture must scale to **250 accounts / 50,000 assets without redesign**. Not a maximum, and not 250 concurrent users. Mandatory performance targets (NFR-002, NFR-014) are measured at the **initial** volume; performance at the larger volume is **measured and documented** as a scalability check. No extra engineering complexity just for scalability. | Core | Accepted (+ clarifications) | NFR-001, NFR-015 |

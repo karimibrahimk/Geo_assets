@@ -9,16 +9,17 @@ Origin: Addy Osmani `shipping-and-launch`, trimmed: no feature flags, canary or 
 `docs/methodology.md` §6). Build artifacts and deployment follow the technical spec — nothing assumed here.
 
 ## Readiness (all must hold)
-- G5 passed (qa-tester exit gate).
+- G5 passed (qa-tester exit gate) — same verification rule as Feature Done (methodology §3.2).
 - Every Core feature `Done` in the feature tracker; Optional features either `Done` or listed as not included.
 - Every Needs-study item resolved (approved and delivered, or explicitly deferred by the BO).
+- Any MUST FR not delivered appears only through a BO de-scope decision and is listed in the release notes.
 - Repo clean: no secrets, no personal data, only files we have the right to publish.
 - Run guide works on a clean machine.
 
 ## Outputs (`docs/06-release/`)
 | File | Content |
 |---|---|
-| `release-notes-REL-<n>.md` | Version, date, commit/tag, features shipped (F → FR), optional items included or not, fixed bugs (#issues), known issues, Future Enhancements not included |
+| `release-notes-REL-<n>.md` | Version, date, commit/tag, features shipped (F → FR), optional items included or not, closed bugs (#issues, closed after retest), known issues, Future Enhancements not included |
 | `run-guide.md` | Prerequisites, install, configure, run, initial accounts as defined by the approved security design, troubleshooting |
 | Build artifacts | As defined in the tech spec (e.g. front-end and back-end builds if the architecture has both) |
 
