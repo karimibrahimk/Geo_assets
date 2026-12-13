@@ -6,8 +6,8 @@ and follow their condition. Built through a full AI-assisted SDLC (see `CLAUDE.m
 ## Status
 | Phase | Status | Main output |
 |---|---|---|
-| 01 Business Analysis | 🟡 Spec v1.2 — no open items, waiting for final BO review (G1) | [business spec](docs/01-business/approved-business-spec.md) · [sign-off request](docs/01-business/sign-off-request.md) · [decisions](docs/decisions.md) · [tracker](docs/traceability-matrix.md) · [methodology](docs/methodology.md) |
-| 02 Product Design | ⚪ Not started | — |
+| 01 Business Analysis | ✅ **Approved (G1)** — spec v1.2 | [business spec](docs/01-business/approved-business-spec.md) · [sign-off request](docs/01-business/sign-off-request.md) · [decisions](docs/decisions.md) · [tracker](docs/traceability-matrix.md) · [methodology](docs/methodology.md) |
+| 02 Product Design | 🟡 In progress | [docs/02-design/](docs/02-design/) |
 | 03 Planning | ⚪ Not started | — |
 | 04 Implementation | ⚪ Not started | — |
 | 05 Testing | ⚪ Not started | — |

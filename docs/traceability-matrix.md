@@ -3,7 +3,7 @@
 > **Single source of truth for status and progress.** How it is used (statuses, done rules, bugs, change requests,
 > release readiness): `docs/methodology.md` §3–§5. Bugs live as GitHub Issues (`bug` label) and are referenced here by `#n`.
 > Updated at every phase gate and whenever a task, test or bug changes state.
-> State: **Phase 01 — spec v1.2, no open items, waiting for BO final review → G1** (2026-12-13).
+> State: **G1 approved (spec v1.2) — Phase 02 Product Design in progress** (2026-12-13).
 
 ## A. Feature tracker
 

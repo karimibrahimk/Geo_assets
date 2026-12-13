@@ -20,11 +20,12 @@ Feeds the final report (time, challenges, results). One row per working session 
 | 2026-12-13 | 01 BA | BO Review-2: Q-30, Q-31 approved; 5 methodology points. Spec v1.2 (DEC-41/42, BR-19, NFR-015), no open items (script-checked) | ~0.7h | Applying decisions; consistency script | — |
 | 2026-12-13 | Method | Bug closing only after retest (`Refs #n`, QA closes); one verification rule for FR / feature / G5 / release, waivers removed; helper-skill replacement table; skill retro per gate | ~0.5h | Aligning methodology, CLAUDE.md and 3 skills | Removing "waiver" wording from 4 files found by grep, not by memory |
 | 2026-12-13 | Method | Blind re-run of business-analyst after fixes | ~5.6 min, ~80k tokens | Skill evaluation | All 6 run-1 defects gone, 1 partly; gap checklist now finds performance, browsers, growth, accessibility and concurrent edits; 7 small clarifications added as single sentences |
+| 2026-12-13 | 01 BA | **G1 approved.** Skill retro: kept — gap checklist, ID diff, BR→AC script, interpretations to confirm (each caught a real issue); changed — fixed AC count, screen-per-FR (produced filler); BO rule added: a preventive rule is not removed after one quiet run, value judged on risk, evidence and cost | — | Gate retro | Phase 01 totals: 42 DECs, 19 BRs, 36 MUST FRs, 15 NFRs, 15 FEs; 2 question rounds, 2 BO reviews |
 
 ## Gates
 | Gate | Date | Result | Evidence |
 |---|---|---|---|
-| G1 Business approved | — | Review-2: "very close"; spec v1.2 with no open items sent for final review | spec v1.2, sign-off-request.md |
+| G1 Business approved | 2026-12-13 | **APPROVED** — spec v1.2 (after 2 question rounds + 2 reviews) | bo-answers/2026-12-13-g1-approval.md |
 | G2 Design approved | — | — | — |
 | G3 Readiness (before manager review) | — | — | — |
 | G4 Implementation done | — | — | — |

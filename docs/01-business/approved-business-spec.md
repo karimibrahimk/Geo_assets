@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Version | **1.2** (for final BO approval) |
+| Version | **1.2 — APPROVED (G1, 2026-12-13)** |
 | Date | 2026-12-13 |
-| Status | Review 2 addressed; Q-30 and Q-31 decided. **No open items.** Waiting for: BO final review → **Gate G1** |
+| Status | **Approved by the BO — Gate G1.** Changes from now on only through change requests (`CR-xx`, methodology §5). |
 | Sources | `docs/00-brief/business-brief.md` · `docs/decisions.md` (DEC-01…DEC-42) |
 | Previous | 1.1 → 1.2: user/category field limits, blank-value rule BR-19, scalability NFR-015 (DEC-41, DEC-42). Full history in §11. |
 | Skill | `business-analyst` |
@@ -439,4 +439,4 @@ None. Q-30 → DEC-41, Q-31 → DEC-42.
 |---|---|---|---|
 | 1.0 | 2026-12-13 | Business Owner | Reviewed — changes requested (Review-1) |
 | 1.1 | 2026-12-13 | Business Owner | Reviewed — Q-30, Q-31 decided; minor updates requested (Review-2) |
-| 1.2 | 2026-12-13 | Business Owner | **Pending final review → G1** |
+| 1.2 | 2026-12-13 | Business Owner | **Approved — Gate G1** (`bo-answers/2026-12-13-g1-approval.md`) |

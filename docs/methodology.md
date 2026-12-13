@@ -207,7 +207,9 @@ we own it or the licence permits redistribution; otherwise referenced by name on
   and the skills — no new documents except the review record itself.
 - **A new skill only for a new phase or a repeated task.** Fixes go into the existing skill.
 - **A rule enters a skill only after a real defect** (logged in `ai-log.md`) — not "just in case".
-- **Rules that produce filler are removed** (fixed AC counts, mandatory screens for back-end FRs).
+- **Rules that produce filler are removed** (fixed AC counts, mandatory screens for back-end FRs). A **preventive**
+  rule is not removed just because one run found nothing: its value is judged on the risk it covers, the evidence
+  and its cost (BO, G1 approval).
 - **Small follow-ups ride with the next message** (e.g. Q-30/Q-31 inside the sign-off request) instead of a new round.
-- **Skill retro at every gate** (one `ai-log.md` row): which rule caught a real problem, which produced nothing
-  useful. Useless rules are removed; a new rule needs a logged defect. Phase skills are re-read before first use.
+- **Skill retro at every gate** (one `ai-log.md` row): which rule caught a real problem, which produced filler,
+  time and tokens where measured. Filler-producing rules are removed; a new rule needs a logged defect or a clear risk. Phase skills are re-read before first use.
