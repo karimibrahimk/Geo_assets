@@ -21,12 +21,14 @@ Feeds the final report (time, challenges, results). One row per working session 
 | 2026-12-13 | Method | Bug closing only after retest (`Refs #n`, QA closes); one verification rule for FR / feature / G5 / release, waivers removed; helper-skill replacement table; skill retro per gate | ~0.5h | Aligning methodology, CLAUDE.md and 3 skills | Removing "waiver" wording from 4 files found by grep, not by memory |
 | 2026-12-13 | Method | Blind re-run of business-analyst after fixes | ~5.6 min, ~80k tokens | Skill evaluation | All 6 run-1 defects gone, 1 partly; gap checklist now finds performance, browsers, growth, accessibility and concurrent edits; 7 small clarifications added as single sentences |
 | 2026-12-13 | 01 BA | **G1 approved.** Skill retro: kept — gap checklist, ID diff, BR→AC script, interpretations to confirm (each caught a real issue); changed — fixed AC count, screen-per-FR (produced filler); BO rule added: a preventive rule is not removed after one quiet run, value judged on risk, evidence and cost | — | Gate retro | Phase 01 totals: 42 DECs, 19 BRs, 36 MUST FRs, 15 NFRs, 15 FEs; 2 question rounds, 2 BO reviews |
+| 2026-12-13 | 02 Design | Flows (10), screens (9 + dialogs), design system (contrast measured), 6 design decisions with options; clickable prototype (AR/EN, roles, all BR messages) | ~2.5h | Drafting specs and prototype; headless-browser screenshots; scripted scenarios | Headless screenshots found 4 layout defects the code check missed (map height, mobile overflow, filters on mobile, admin tables on mobile) + 1 navigation dead end (Users unreachable on mobile); removed an assumed asset-number format and an unverified claim from the docs |
+| 2026-12-13 | Method | Skill retro (product-designer, in use): added "look at it" step (screenshots at 390/1280 px + scripted rule scenarios) and 3 checklist lines, each tied to a defect found above | — | — | Chrome extension not connected → used local headless Chrome; mobile width needs an iframe (headless minimum window width) |
 
 ## Gates
 | Gate | Date | Result | Evidence |
 |---|---|---|---|
 | G1 Business approved | 2026-12-13 | **APPROVED** — spec v1.2 (after 2 question rounds + 2 reviews) | bo-answers/2026-12-13-g1-approval.md |
-| G2 Design approved | — | — | — |
+| G2 Design approved | — | Ready for BO review | docs/02-design/, prototype, screenshots |
 | G3 Readiness (before manager review) | — | — | — |
 | G4 Implementation done | — | — | — |
 | G5 QA exit | — | — | — |

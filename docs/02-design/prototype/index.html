@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoAssets — Prototype</title>
+<!-- PROTOTYPE ONLY. Leaflet + OpenStreetMap are used to make the map clickable for design review.
+     The real map library / provider is a Phase 03 decision (ADR). Demo data only. -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --c-primary:#0F6E5C;--c-primary-soft:#E6F3F0;--c-text:#1D2330;--c-muted:#5B6475;--c-border:#8A93A3;
+  --c-line:#E2E5EB;--c-bg:#F5F6F8;--c-surface:#fff;--c-danger:#B42318;--c-danger-soft:#FDECEA;
+  --s-good:#1E7F45;--s-maint:#B45309;--s-out:#B42318;--r:8px;--r2:12px;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{display:flex;flex-direction:column}
+#app{flex:1;min-height:0;display:flex;flex-direction:column}
+body{margin:0;background:var(--c-bg);color:var(--c-text);font:16px/1.7 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif}
+html[lang=en] body{line-height:1.5}
+a{color:var(--c-primary)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--c-primary);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.proto-note{background:#FFF4E0;color:#7A4A00;font-size:13px;padding:4px 12px;text-align:center}
+/* buttons */
+.btn{border:1px solid var(--c-border);background:#fff;border-radius:var(--r);padding:8px 14px;min-height:40px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--c-primary);border-color:var(--c-primary);color:#fff;font-weight:600}
+.btn.danger{background:var(--c-danger);border-color:var(--c-danger);color:#fff}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.sm{min-height:32px;padding:4px 10px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+/* shell */
+.topbar{display:flex;align-items:center;gap:16px;background:#fff;border-bottom:1px solid var(--c-line);padding:0 16px;height:56px}
+.brand{font-weight:700;font-size:18px;color:var(--c-primary);white-space:nowrap}
+.nav{display:flex;gap:4px;flex:1}
+.nav a{padding:8px 12px;border-radius:var(--r);text-decoration:none;color:var(--c-text)}
+.nav a[aria-current=page]{color:var(--c-primary);font-weight:700;box-shadow:inset 0 -3px 0 var(--c-primary)}
+.tools{display:flex;gap:8px;align-items:center}
+.bottombar{display:none}
+main{flex:1;min-height:0;overflow:auto}
+.page{max-width:1100px;margin:0 auto;padding:20px 16px 90px}
+.page h1{font-size:28px;margin:0 0 16px}
+.banner{padding:8px 16px;text-align:center;font-size:14px}
+.banner.warn{background:#FFF4E0;color:#7A4A00}
+.banner.err{background:var(--c-danger-soft);color:var(--c-danger)}
+/* sign-in */
+.signin{max-width:380px;margin:8vh auto;background:#fff;border-radius:var(--r2);padding:28px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+.signin h1{margin:0 0 4px;color:var(--c-primary)}
+/* forms */
+.field{margin:0 0 14px}
+.field label{display:block;font-weight:600;margin-bottom:4px}
+.field .hint{font-size:13px;color:var(--c-muted)}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--c-border);border-radius:var(--r);padding:8px 10px;background:#fff;min-height:40px}
+.field textarea{min-height:90px;resize:vertical}
+.field .row{display:flex;justify-content:space-between;gap:8px}
+.field label.btn{display:inline-flex;width:auto;font-weight:400}
+.err-text{color:var(--c-danger);font-size:14px;margin-top:4px}
+.field.invalid input,.field.invalid select,.field.invalid textarea,.field.invalid .picker{border-color:var(--c-danger);border-width:2px}
+/* assets screen */
+.assets{display:grid;grid-template-columns:360px 1fr;height:100%}
+.side{background:#fff;border-inline-end:1px solid var(--c-line);overflow:auto;padding:14px}
+.mapwrap{position:relative}
+#map,#mini,#pick{height:100%;width:100%}
+.filters .field{margin-bottom:10px}
+.filters summary{list-style:none;cursor:pointer}
+.filters summary::-webkit-details-marker{display:none}
+@media (min-width:768px){.filters summary{display:none}}
+.filters .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.field input,.field select{min-width:0}
+.resultbar{display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px;font-size:14px;color:var(--c-muted)}
+.seg{display:inline-flex;border:1px solid var(--c-border);border-radius:var(--r);overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 14px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--c-primary);color:#fff}
+.legend{position:absolute;bottom:16px;inset-inline-start:16px;background:#fff;border-radius:var(--r);padding:8px 12px;box-shadow:0 2px 8px rgba(0,0,0,.15);z-index:500;font-size:14px}
+.legend div{display:flex;align-items:center;gap:6px}
+.fab{position:absolute;top:14px;inset-inline-end:14px;z-index:500}
+.summary{background:#fff;border:1px solid var(--c-line);border-radius:var(--r2);padding:12px;margin-top:10px}
+.summary img,.details img{max-width:100%;border-radius:var(--r)}
+.sym{display:inline-block;vertical-align:-2px}
+.status{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.empty{text-align:center;color:var(--c-muted);padding:28px 12px}
+/* list */
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--r2);overflow:hidden}
+th,td{padding:10px 12px;border-bottom:1px solid var(--c-line);text-align:start;font-size:15px;vertical-align:middle}
+th{background:#F0F2F5;font-weight:600}
+.num{font-family:Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+.pager{display:flex;gap:8px;align-items:center;justify-content:center;margin:12px 0}
+.cards{display:none}
+/* details & form */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.card{background:#fff;border-radius:var(--r2);padding:18px;border:1px solid var(--c-line)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 12px}
+.kv dt{color:var(--c-muted)}
+.kv dd{margin:0}
+.picker{height:340px;border:1px solid var(--c-border);border-radius:var(--r);overflow:hidden;position:relative}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+/* dashboard */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border-radius:var(--r2);border:1px solid var(--c-line);padding:16px}
+.kpi .v{font-size:40px;font-weight:700;line-height:1.1}
+.bar{height:22px;background:var(--c-primary);border-radius:4px;min-width:2px}
+/* dialog / toast */
+dialog{border:0;border-radius:var(--r2);padding:22px;max-width:480px;width:92%}
+dialog::backdrop{background:rgba(20,25,35,.45)}
+dialog h2{margin:0 0 10px;font-size:20px}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1D2330;color:#fff;padding:10px 18px;border-radius:var(--r);z-index:2000;display:none}
+/* prototype control panel */
+.pcp{position:fixed;bottom:12px;inset-inline-end:12px;z-index:3000;background:#2A2F3A;color:#fff;border-radius:var(--r2);font-size:13px;padding:8px 12px;max-width:260px}
+.pcp summary{cursor:pointer;font-weight:600}
+.pcp label{display:flex;gap:6px;align-items:center;margin-top:6px}
+.pcp select{color:#000}
+.leaflet-container{font:inherit}
+.marker-sym{filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+@media (max-width:767px){
+  .nav{display:none}
+  .bottombar{display:flex;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--c-line);z-index:1500;height:60px}
+  .bottombar a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-decoration:none;color:var(--c-muted);font-size:13px}
+  .bottombar a[aria-current=page]{color:var(--c-primary);font-weight:700}
+  main{padding-bottom:60px}
+  .assets{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(320px,1fr)}
+  .who{display:none}
+  .topbar{gap:8px;padding:0 10px}
+  .side{overflow-x:hidden}
+  .legend{font-size:12px;padding:6px 8px;bottom:8px;inset-inline-start:8px}
+  body{overflow-x:hidden}
+  .side{max-height:46vh;border:0;border-bottom:1px solid var(--c-line)}
+  .grid2{grid-template-columns:1fr}
+  .kpis{grid-template-columns:1fr 1fr}
+  table.resp{display:none}
+  table.stack thead{display:none}
+  table.stack,table.stack tbody,table.stack tr,table.stack td{display:block;width:100%}
+  table.stack tr{border-bottom:1px solid var(--c-line);padding:8px 0}
+  table.stack td{border:0;padding:4px 12px}
+  table.stack td[data-label]::before{content:attr(data-label) ': ';color:var(--c-muted);font-size:13px}
+  .acts{display:flex!important;flex-wrap:wrap;gap:6px}
+  .cards{display:block}
+  .cards .card{margin-bottom:10px}
+  .kv{grid-template-columns:110px 1fr}
+  .pcp{bottom:70px}
+  .brand{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div class="proto-note" id="protoNote"></div>
+<div id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+
+<details class="pcp" id="pcp">
+  <summary id="pcpTitle"></summary>
+  <label><span id="pcpRoleL"></span>
+    <select id="pcpRole"><option value="admin1">admin1 (Admin)</option><option value="viewer1">viewer1 (Viewer)</option></select></label>
+  <label><input type="checkbox" id="pcpEmpty"> <span id="pcpEmptyL"></span></label>
+  <label><input type="checkbox" id="pcpOffline"> <span id="pcpOfflineL"></span></label>
+  <label><input type="checkbox" id="pcpSlow"> <span id="pcpSlowL"></span></label>
+  <button class="btn sm" id="pcpSession" style="margin-top:6px"></button>
+</details>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+<script>
+"use strict";
+/* ===================== i18n ===================== */
+const T = {
+ ar:{proto:"نموذج أولي للمراجعة — بيانات تجريبية. الخريطة هنا للعرض فقط، واختيار تقنية الخرائط يتم في مرحلة الـ Planning.",
+  app:"GeoAssets", assets:"الأصول", dashboard:"لوحة المؤشرات", categories:"التصنيفات", users:"المستخدمون", more:"المزيد",
+  signout:"تسجيل الخروج", signin:"تسجيل الدخول", username:"اسم المستخدم", password:"كلمة المرور", show:"إظهار",
+  badLogin:"اسم المستخدم أو كلمة المرور غير صحيحة.", sessionEnded:"انتهت جلستك. يرجى تسجيل الدخول مرة أخرى.",
+  demoUsers:"مستخدمون تجريبيون: admin1 · admin2 · viewer1 (أي كلمة مرور). viewer2 موقوف.",
+  offline:"يلزم الاتصال بالإنترنت. البيانات المُدخلة محفوظة في النموذج.",
+  search:"بحث برقم الأصل أو اسمه", filters:"الفلاتر", category:"التصنيف", status:"الحالة", all:"الكل", from:"من تاريخ", to:"إلى تاريخ",
+  clear:"مسح", results:n=>`${n} أصل`, map:"خريطة", list:"قائمة", addAsset:"إضافة أصل",
+  badRange:"تاريخ البداية بعد تاريخ النهاية — لم يتم تطبيق الفلتر.", noAssets:"لا توجد أصول مسجلة بعد.",
+  noResults:"لا توجد أصول مطابقة للبحث.", clearFilters:"مسح الفلاتر", legend:"دليل الحالات",
+  st:{GOOD:"بحالة جيدة",MAINT:"يحتاج إلى صيانة",OUT:"خارج الخدمة"},
+  number:"رقم الأصل", name:"اسم الأصل", location:"الموقع", image:"صورة الأصل", notes:"الملاحظات", regDate:"تاريخ التسجيل",
+  details:"التفاصيل", edit:"تعديل", del:"حذف", showOnMap:"عرض على الخريطة", noImage:"لا توجد صورة", noNotes:"لا توجد ملاحظات",
+  delTitle:"حذف الأصل", delText:n=>`حذف الأصل ${n}؟ سيختفي من الخريطة والقائمة ولوحة المؤشرات.`, cancel:"إلغاء",
+  deleted:n=>`تم حذف الأصل ${n}.`, notAvail:"هذا الأصل غير متاح.",
+  newAsset:"أصل جديد", editAsset:"تعديل الأصل", save:"حفظ", saved:n=>`تم حفظ الأصل ${n}.`,
+  numberAuto:"يُولَّد تلقائيًا عند الحفظ", dateAuto:"يُسجَّل تلقائيًا عند الحفظ",
+  chooseImg:"اختيار صورة / التقاط", replace:"استبدال", remove:"إزالة", imgHint:"JPG أو PNG، بحد أقصى 5 MB. اختيارية.",
+  pickHint:"اضغط على الخريطة لتحديد موقع الأصل.", myLoc:"موقعي الحالي", locDenied:"تعذر الوصول إلى موقعك — حدّد الموقع على الخريطة.",
+  req:"هذا الحقل مطلوب.", max:n=>`الحد الأقصى ${n} حرفًا.`, imgType:"يُسمح بصور JPG أو PNG فقط.", imgSize:"يجب أن تكون الصورة 5 MB أو أقل.",
+  pickReq:"حدّد موقع الأصل على الخريطة.", outKsa:"يجب أن يكون الموقع داخل المملكة العربية السعودية.",
+  nearTitle:"أصول مشابهة قريبة", nearText:n=>`يوجد ${n} أصل من نفس التصنيف على بعد 10 أمتار أو أقل:`, m:"م",
+  saveAnyway:"الحفظ على أي حال", back:"العودة للنموذج", choose:"اختر…",
+  total:"إجمالي الأصول", byStatus:"الأصول حسب الحالة", byCat:"الأصول حسب التصنيف", count:"العدد",
+  catAr:"الاسم بالعربية", catEn:"الاسم بالإنجليزية", activeAssets:"الأصول النشطة", addCat:"إضافة تصنيف", rename:"إعادة تسمية",
+  dupAr:"يوجد تصنيف بنفس الاسم العربي.", dupEn:"يوجد تصنيف بنفس الاسم الإنجليزي.",
+  catLinked:n=>`لا يمكن حذف هذا التصنيف لأنه مرتبط بـ ${n} أصل (نشط أو مؤرشف).`, delCat:"حذف التصنيف", delCatQ:x=>`حذف التصنيف «${x}»؟`, ok:"حسنًا",
+  noCats:"لا توجد تصنيفات بعد.",
+  fullName:"الاسم الكامل", role:"الدور", accStatus:"حالة الحساب", active:"نشط", inactive:"موقوف", admin:"مدير النظام", viewer:"مستخدم الاستعراض",
+  addUser:"إضافة مستخدم", resetPw:"إعادة تعيين كلمة المرور", deactivate:"إيقاف", reactivate:"إعادة تفعيل", you:"(أنت)",
+  newPw:"كلمة المرور الجديدة", initPw:"كلمة المرور المبدئية", userRule:"من 3 إلى 30 حرفًا: حروف إنجليزية وأرقام و . _ -",
+  userBad:"اسم المستخدم يجب أن يكون من 3 إلى 30 حرفًا: حروف إنجليزية وأرقام و . _ -", userDup:"اسم المستخدم موجود بالفعل.",
+  lastAdmin:"يجب وجود مدير نظام نشط واحد على الأقل.", deactQ:n=>`إيقاف ${n}؟ لن يتمكن من تسجيل الدخول.`,
+  pwReset:"تم تعيين كلمة المرور الجديدة.", noAccess:"ليس لديك صلاحية الوصول إلى هذه الصفحة.", home:"العودة للرئيسية",
+  loading:"جارٍ التحميل…", pcp:"لوحة النموذج", pcpRole:"تسجيل الدخول كـ", pcpEmpty:"بدون بيانات", pcpOffline:"بدون اتصال", pcpSlow:"تحميل بطيء", pcpSession:"إنهاء الجلسة (إيقاف الحساب)",
+  lang:"English", coords:"الإحداثيات", numFmt:"(شكل الرقم يُحدد في مرحلة الـ Planning)"},
+ en:{proto:"Prototype for review — demo data. The map is for illustration only; the map technology is chosen in the Planning phase.",
+  app:"GeoAssets", assets:"Assets", dashboard:"Dashboard", categories:"Categories", users:"Users", more:"More",
+  signout:"Sign out", signin:"Sign in", username:"Username", password:"Password", show:"Show",
+  badLogin:"Username or password is incorrect.", sessionEnded:"Your session ended. Please sign in again.",
+  demoUsers:"Demo users: admin1 · admin2 · viewer1 (any password). viewer2 is deactivated.",
+  offline:"A connection is required. Your form input is kept.",
+  search:"Search by asset number or name", filters:"Filters", category:"Category", status:"Status", all:"All", from:"From date", to:"To date",
+  clear:"Clear", results:n=>`${n} assets`, map:"Map", list:"List", addAsset:"Add asset",
+  badRange:"Start date is after end date — filter not applied.", noAssets:"No assets registered yet.",
+  noResults:"No assets match your search.", clearFilters:"Clear filters", legend:"Status legend",
+  st:{GOOD:"Good condition",MAINT:"Needs maintenance",OUT:"Out of service"},
+  number:"Asset number", name:"Asset name", location:"Location", image:"Asset image", notes:"Notes", regDate:"Registration date",
+  details:"Details", edit:"Edit", del:"Delete", showOnMap:"Show on map", noImage:"No image", noNotes:"No notes",
+  delTitle:"Delete asset", delText:n=>`Delete asset ${n}? It will disappear from the map, the list and the dashboard.`, cancel:"Cancel",
+  deleted:n=>`Asset ${n} deleted.`, notAvail:"This asset is not available.",
+  newAsset:"New asset", editAsset:"Edit asset", save:"Save", saved:n=>`Asset ${n} saved.`,
+  numberAuto:"Generated automatically on save", dateAuto:"Set automatically on save",
+  chooseImg:"Choose / take photo", replace:"Replace", remove:"Remove", imgHint:"JPG or PNG, max 5 MB. Optional.",
+  pickHint:"Click the map to set the asset location.", myLoc:"My location", locDenied:"Your location is not available — pick the point on the map.",
+  req:"This field is required.", max:n=>`Maximum ${n} characters.`, imgType:"Only JPG or PNG images are allowed.", imgSize:"The image must be 5 MB or smaller.",
+  pickReq:"Pick the asset location on the map.", outKsa:"The location must be inside Saudi Arabia.",
+  nearTitle:"Similar assets nearby", nearText:n=>`${n} asset(s) of the same category within 10 m:`, m:"m",
+  saveAnyway:"Save anyway", back:"Back to form", choose:"Choose…",
+  total:"Total assets", byStatus:"Assets by status", byCat:"Assets by category", count:"Count",
+  catAr:"Arabic name", catEn:"English name", activeAssets:"Active assets", addCat:"Add category", rename:"Rename",
+  dupAr:"A category with this Arabic name already exists.", dupEn:"A category with this English name already exists.",
+  catLinked:n=>`This category cannot be deleted because it is linked to ${n} assets (active or archived).`, delCat:"Delete category", delCatQ:x=>`Delete category "${x}"?`, ok:"OK",
+  noCats:"No categories yet.",
+  fullName:"Full name", role:"Role", accStatus:"Account status", active:"Active", inactive:"Deactivated", admin:"System Admin", viewer:"Viewer",
+  addUser:"Add user", resetPw:"Reset password", deactivate:"Deactivate", reactivate:"Reactivate", you:"(you)",
+  newPw:"New password", initPw:"Initial password", userRule:"3–30 characters: English letters, digits, . _ -",
+  userBad:"Username must be 3–30 characters: English letters, digits, . _ -", userDup:"This username already exists.",
+  lastAdmin:"At least one active Admin is required.", deactQ:n=>`Deactivate ${n}? They will not be able to sign in.`,
+  pwReset:"New password set.", noAccess:"You do not have access to this page.", home:"Back to home",
+  loading:"Loading…", pcp:"Prototype panel", pcpRole:"Signed in as", pcpEmpty:"No data", pcpOffline:"Offline", pcpSlow:"Slow loading", pcpSession:"End session (deactivate account)",
+  lang:"العربية", coords:"Coordinates", numFmt:"(number format decided in the Planning phase)"}
+};
+let lang = localStorage.getItem("ga-lang") || "ar";           // BR-18: Arabic default, remembered on device
+const t = k => T[lang][k];
+
+/* ===================== demo data ===================== */
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const CATS = [
+ {id:1,ar:"أعمدة الإنارة",en:"Light poles"},{id:2,ar:"الأشجار",en:"Trees"},
+ {id:3,ar:"اللوحات الإرشادية",en:"Guide signs"},{id:4,ar:"حنفيات الحريق",en:"Fire hydrants"}];
+const STREETS = ["طريق الملك فهد","شارع التحلية","طريق الملك عبدالله","شارع العليا","طريق مكة","شارع التخصصي","حديقة الملز","طريق الأمير تركي"];
+const PREFIX = {1:"عمود إنارة",2:"شجرة نخيل",3:"لوحة إرشادية"};
+const CITIES = [[24.7136,46.6753,.12,300],[21.5433,39.1728,.08,70],[26.4207,50.0888,.06,40]];
+let assets = [], nextNo = 1;
+function mkNumber(){ return "A-" + String(nextNo++).padStart(6,"0"); }   // placeholder format (DEC-04: decided in Phase 03)
+function mkDate(){ const d = new Date(2025,0,1); d.setDate(d.getDate()+Math.floor(rnd()*340)); return d; }
+for(const [la,ln,sp,n] of CITIES){
+  for(let i=0;i<n;i++){
+    const cat = 1 + Math.floor(rnd()*3), r = rnd();
+    assets.push({id:assets.length+1,number:mkNumber(),name:`${PREFIX[cat]} ${STREETS[Math.floor(rnd()*STREETS.length)]} ${1+Math.floor(rnd()*40)}`,
+      cat, status: r<.7?"GOOD":r<.9?"MAINT":"OUT", lat: la+(rnd()-.5)*sp, lng: ln+(rnd()-.5)*sp*1.2,
+      notes: rnd()<.3?"تمت المعاينة الميدانية.":"", img:null, date:mkDate(), archived:false});
+  }
+}
+// a known pair for the nearby-warning demo (Riyadh, King Fahd Rd)
+assets.push({id:assets.length+1,number:mkNumber(),name:"عمود إنارة طريق الملك فهد 101",cat:1,status:"GOOD",lat:24.70000,lng:46.68500,notes:"",img:null,date:new Date(2025,10,2),archived:false});
+// archived assets: hidden everywhere (BR-12) but still block category deletion (BR-15)
+assets.push({id:assets.length+1,number:mkNumber(),name:"شجرة نخيل قديمة",cat:2,status:"OUT",lat:24.72,lng:46.70,notes:"",img:null,date:new Date(2025,1,5),archived:true});
+let cats = CATS.map(c=>({...c}));
+let users = [
+ {u:"admin1",name:"أحمد السالم",role:"admin",active:true},{u:"admin2",name:"سارة العتيبي",role:"admin",active:true},
+ {u:"viewer1",name:"محمد القحطاني",role:"viewer",active:true},{u:"viewer2",name:"نورة الشهري",role:"viewer",active:false}];
+let me = null, sessionEndedFlag = false;
+const F = {q:"",cat:"",status:"",from:"",to:""};
+let view = "map", page = 0, selected = null;
+const proto = {empty:false, offline:false, slow:false};
+
+/* ===================== helpers ===================== */
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = d => `${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}/${d.getFullYear()}`; // BR-07 DD/MM/YYYY
+const catName = id => { const c = cats.find(x=>x.id===id); return c ? (lang==="ar"?c.ar:c.en) : "—"; };
+const isAdmin = () => me && me.role === "admin";
+const blank = s => !s || !String(s).trim();                                   // BR-19
+// BR-16: search normalisation (search only — stored text never changes)
+const norm = s => String(s||"").toLowerCase().replace(/[ً-ْٰ]/g,"").replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");
+const SYM = {GOOD:"circle",MAINT:"tri",OUT:"square"}, COL = {GOOD:"var(--s-good)",MAINT:"var(--s-maint)",OUT:"var(--s-out)"}, HEX={GOOD:"#1E7F45",MAINT:"#B45309",OUT:"#B42318"};
+function symSvg(st, size=16){
+  const c = HEX[st], s = size;
+  const shape = st==="GOOD" ? `<circle cx="${s/2}" cy="${s/2}" r="${s/2-2}"/>` :
+    st==="MAINT" ? `<polygon points="${s/2},2 ${s-2},${s-2} 2,${s-2}"/>` : `<rect x="3" y="3" width="${s-6}" height="${s-6}"/>`;
+  return `<svg class="sym" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><g fill="${c}" stroke="#fff" stroke-width="2">${shape}</g></svg>`;
+}
+const statusHtml = st => `<span class="status">${symSvg(st)}${esc(t("st")[st])}</span>`;
+function toast(msg){ const el = document.getElementById("toast"); el.textContent = msg; el.style.display="block"; clearTimeout(toast.h); toast.h=setTimeout(()=>el.style.display="none",3500); }
+function dist(a,b){ const R=6371000, r=x=>x*Math.PI/180, dLa=r(b.lat-a.lat), dLn=r(b.lng-a.lng);
+  const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLn/2)**2; return 2*R*Math.asin(Math.sqrt(h)); }
+// BR-11: APPROXIMATE KSA outline for the prototype only; the real boundary dataset is an ADR in Phase 03.
+const KSA = [[35.0,29.4],[36.5,29.9],[37.9,30.5],[37.5,31.5],[39.2,32.2],[40.4,31.9],[42.1,31.1],[44.7,29.2],[46.5,29.1],[47.4,29.0],[47.7,28.5],[48.4,28.5],[48.8,27.7],[49.3,27.1],[50.1,26.6],[50.2,26.0],[50.8,24.8],[51.6,24.3],[52.0,23.0],[55.1,22.6],[55.7,22.0],[55.0,20.0],[52.0,19.0],[49.1,18.6],[48.2,17.5],[47.5,17.1],[46.4,17.2],[45.2,17.4],[43.4,17.5],[43.1,16.7],[42.8,16.4],[42.6,16.8],[41.8,17.9],[40.9,19.4],[39.7,20.6],[39.1,21.6],[38.9,22.6],[38.2,24.0],[37.2,25.3],[36.5,26.0],[35.5,27.6],[34.8,28.1]];
+function inKsa(lat,lng){ let ins=false; for(let i=0,j=KSA.length-1;i<KSA.length;j=i++){ const [xi,yi]=KSA[i],[xj,yj]=KSA[j];
+  if(((yi>lat)!==(yj>lat)) && (lng < (xj-xi)*(lat-yi)/(yj-yi)+xi)) ins=!ins; } return ins; }
+const visibleAssets = () => proto.empty ? [] : assets.filter(a=>!a.archived);  // BR-12
+function rangeBad(){ return F.from && F.to && F.from > F.to; }
+function filtered(){
+  const q = norm(F.q.trim());
+  return visibleAssets().filter(a =>
+    (!q || norm(a.number).includes(q) || norm(a.name).includes(q)) &&
+    (!F.cat || a.cat === +F.cat) && (!F.status || a.status === F.status) &&
+    (rangeBad() || ((!F.from || fmtISO(a.date) >= F.from) && (!F.to || fmtISO(a.date) <= F.to))));
+}
+const fmtISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+function guard(){ // BR-02: every "server" call checks the CURRENT account state
+  if(proto.offline){ toast(t("offline")); return false; }
+  const u = users.find(x=>x.u===me?.u);
+  if(!u || !u.active){ me=null; sessionEndedFlag=true; location.hash="#/signin"; return false; }
+  me = {...u}; return true;
+}
+
+/* ===================== dialogs ===================== */
+const dlg = document.getElementById("dlg");
+function openDialog(html, onReady){ dlg.innerHTML = html; dlg.showModal(); onReady && onReady(dlg);
+  const f = dlg.querySelector("input,select,button.primary,button"); f && f.focus(); }
+function closeDialog(){ dlg.close(); }
+dlg.addEventListener("click", e => { if(e.target.dataset.close!==undefined) closeDialog(); });
+
+/* ===================== shell ===================== */
+const app = document.getElementById("app");
+function shell(active, inner){
+  const nav = [["assets","#/assets"],["dashboard","#/dashboard"]].concat(isAdmin()?[["categories","#/categories"],["users","#/users"]]:[]);
+  return `
+  <header class="topbar">
+    <span class="brand">${t("app")}</span>
+    <nav class="nav" aria-label="main">${nav.map(([k,h])=>`<a href="${h}" ${active===k?'aria-current="page"':""}>${t(k)}</a>`).join("")}</nav>
+    <div class="tools">
+      <button class="btn sm ghost" id="langBtn" lang="${lang==="ar"?"en":"ar"}">${t("lang")}</button>
+      <span class="who" style="font-size:14px;color:var(--c-muted)">${esc(me.name)} · ${t(me.role)}</span>
+      <button class="btn sm" id="outBtn">${t("signout")}</button>
+    </div>
+  </header>
+  ${proto.offline?`<div class="banner warn" role="alert">${t("offline")}</div>`:""}
+  <main id="main">${inner}</main>
+  <nav class="bottombar" aria-label="mobile">
+    <a href="#/assets" ${active==="assets"?'aria-current="page"':""}>${t("assets")}</a>
+    <a href="#/dashboard" ${active==="dashboard"?'aria-current="page"':""}>${t("dashboard")}</a>
+    ${isAdmin()?`<a href="#/more" ${["categories","users","more"].includes(active)?'aria-current="page"':""}>${t("more")}</a>`:""}
+  </nav>`;
+}
+function bindShell(){
+  document.getElementById("langBtn").onclick = () => setLang(lang==="ar"?"en":"ar");
+  document.getElementById("outBtn").onclick = () => { me=null; location.hash="#/signin"; };
+}
+function setLang(l){ lang=l; localStorage.setItem("ga-lang",l); document.documentElement.lang=l; document.documentElement.dir = l==="ar"?"rtl":"ltr"; staticTexts(); route(); }
+function staticTexts(){
+  document.getElementById("protoNote").textContent = t("proto");
+  ["pcp","pcpRole","pcpEmpty","pcpOffline","pcpSlow"].forEach(k=>{ const el=document.getElementById(k==="pcp"?"pcpTitle":k+"L"); el.textContent=t(k); });
+  document.getElementById("pcpSession").textContent = t("pcpSession");
+}
+
+/* ===================== SCR-01 sign-in ===================== */
+function renderSignin(){
+  app.innerHTML = `
+  <div class="signin">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h1>${t("app")}</h1><button class="btn sm ghost" id="langBtn">${t("lang")}</button></div>
+    ${sessionEndedFlag?`<div class="banner err" role="alert" style="margin:10px 0">${t("sessionEnded")}</div>`:""}
+    <form id="sf" novalidate>
+      <div class="field"><label for="su">${t("username")}</label><input id="su" autocomplete="username" dir="ltr"></div>
+      <div class="field"><label for="sp">${t("password")}</label><input id="sp" type="password" autocomplete="current-password" dir="ltr"></div>
+      <div class="err-text" id="serr" role="alert"></div>
+      <button class="btn primary" style="width:100%;margin-top:8px">${t("signin")}</button>
+    </form>
+    <p class="hint" style="font-size:13px;color:var(--c-muted);margin-top:14px">${t("demoUsers")}</p>
+  </div>`;
+  document.getElementById("langBtn").onclick = () => setLang(lang==="ar"?"en":"ar");
+  document.getElementById("sf").onsubmit = e => {
+    e.preventDefault();
+    const u = users.find(x => x.u.toLowerCase() === document.getElementById("su").value.trim().toLowerCase()); // BR-05 case-insensitive
+    if(!u || !u.active || !document.getElementById("sp").value){ document.getElementById("serr").textContent = t("badLogin"); return; } // FR-001 AC4 generic
+    me = {...u}; sessionEndedFlag=false; document.getElementById("pcpRole").value = u.u; location.hash="#/assets";
+  };
+}
+
+/* ===================== SCR-03 / SCR-04 assets ===================== */
+let map, cluster;
+function filtersHtml(){
+  return `
+  <form class="filters" id="ff" role="search" onsubmit="return false">
+    <div class="field"><label for="fq">${t("search")}</label><input id="fq" value="${esc(F.q)}" type="search"></div>
+    <details id="fdet" ${window.innerWidth>=768||F.cat||F.status||F.from||F.to?"open":""}><summary class="btn sm" style="margin-bottom:8px">${t("filters")}${[F.cat,F.status,F.from,F.to].filter(Boolean).length?` (${[F.cat,F.status,F.from,F.to].filter(Boolean).length})`:""}</summary>
+    <div class="two">
+      <div class="field"><label for="fc">${t("category")}</label><select id="fc"><option value="">${t("all")}</option>${cats.map(c=>`<option value="${c.id}" ${+F.cat===c.id?"selected":""}>${esc(lang==="ar"?c.ar:c.en)}</option>`).join("")}</select></div>
+      <div class="field"><label for="fs">${t("status")}</label><select id="fs"><option value="">${t("all")}</option>${Object.keys(SYM).map(s=>`<option value="${s}" ${F.status===s?"selected":""}>${t("st")[s]}</option>`).join("")}</select></div>
+      <div class="field"><label for="ffr">${t("from")}</label><input id="ffr" type="date" value="${F.from}"></div>
+      <div class="field"><label for="fto">${t("to")}</label><input id="fto" type="date" value="${F.to}"></div>
+    </div></details>
+    <div class="err-text" id="rangeErr" role="alert">${rangeBad()?t("badRange"):""}</div>
+  </form>
+  <div class="resultbar"><span id="rc" aria-live="polite"></span><button class="btn sm ghost" id="fclear">${t("clear")}</button></div>`;
+}
+function bindFilters(onChange){
+  const set = (id,k) => document.getElementById(id).addEventListener(id==="fq"?"input":"change", e => { F[k]=e.target.value; page=0;
+    document.getElementById("rangeErr").textContent = rangeBad()?t("badRange"):""; onChange(); });
+  set("fq","q"); set("fc","cat"); set("fs","status"); set("ffr","from"); set("fto","to");
+  document.getElementById("fclear").onclick = () => { Object.keys(F).forEach(k=>F[k]=""); route(); };
+}
+function emptyMsg(){
+  if(!visibleAssets().length) return `<div class="empty">${t("noAssets")}${isAdmin()?`<br><a class="btn primary" style="margin-top:10px" href="#/new">${t("addAsset")}</a>`:""}</div>`;
+  return `<div class="empty">${t("noResults")}<br><button class="btn" style="margin-top:10px" id="emptyClear">${t("clearFilters")}</button></div>`;
+}
+function renderAssets(mode){
+  view = mode;
+  const seg = `<div class="seg" role="group"><button aria-pressed="${mode==="map"}" id="vMap">${t("map")}</button><button aria-pressed="${mode==="list"}" id="vList">${t("list")}</button></div>`;
+  if(mode === "map"){
+    app.innerHTML = shell("assets", `
+    <div class="assets">
+      <aside class="side" aria-label="${t("search")}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">${seg}${isAdmin()?`<a class="btn primary sm" href="#/new">+ ${t("addAsset")}</a>`:""}</div>
+        ${filtersHtml()}<div id="summary"></div></aside>
+      <div class="mapwrap"><div id="map" role="region" aria-label="${t("map")}"></div>
+        <div class="legend" aria-label="${t("legend")}">${Object.keys(SYM).map(s=>`<div>${symSvg(s)} ${t("st")[s]}</div>`).join("")}</div></div>
+    </div>`);
+    bindShell();
+    map = L.map("map",{zoomControl:true}).fitBounds([[16.3,34.5],[32.2,55.7]]);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(map);
+    cluster = L.markerClusterGroup({chunkedLoading:true,showCoverageOnHover:false}); map.addLayer(cluster);
+    bindFilters(drawMap); drawMap();
+  } else {
+    app.innerHTML = shell("assets", `<div class="page"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">${seg}${isAdmin()?`<a class="btn primary sm" href="#/new">+ ${t("addAsset")}</a>`:""}</div>
+      ${filtersHtml()}<div id="listBody"></div></div>`);
+    bindShell(); bindFilters(drawList); drawList();
+  }
+  document.getElementById("vMap").onclick = () => location.hash="#/assets";
+  document.getElementById("vList").onclick = () => location.hash="#/assets/list";
+}
+function drawMap(){
+  const rows = filtered(); document.getElementById("rc").textContent = t("results")(rows.length);
+  cluster.clearLayers();
+  const sum = document.getElementById("summary");
+  if(!rows.length){ sum.innerHTML = emptyMsg(); const b=document.getElementById("emptyClear"); b && (b.onclick=()=>{Object.keys(F).forEach(k=>F[k]="");route();}); return; }
+  sum.innerHTML = "";
+  cluster.addLayers(rows.map(a => {
+    const m = L.marker([a.lat,a.lng],{icon:L.divIcon({className:"marker-sym",html:symSvg(a.status,22),iconSize:[22,22]}),title:`${a.number} — ${a.name} — ${t("st")[a.status]}`,keyboard:true});
+    m.on("click", () => showSummary(a)); return m; }));
+  if(F.q && rows.length < 200) map.fitBounds(L.latLngBounds(rows.map(a=>[a.lat,a.lng])).pad(.3),{maxZoom:16});
+}
+function showSummary(a){
+  selected = a.id;
+  document.getElementById("summary").innerHTML = `<div class="summary" aria-live="polite">
+    <div class="num" style="color:var(--c-muted)">${esc(a.number)}</div><strong>${esc(a.name)}</strong>
+    <div>${esc(catName(a.cat))} · ${statusHtml(a.status)}</div><div style="font-size:14px;color:var(--c-muted)">${t("regDate")}: ${fmtDate(a.date)}</div>
+    ${a.img?`<img src="${a.img}" alt="${esc(a.name)}" style="margin-top:8px">`:`<div style="font-size:14px;color:var(--c-muted)">${t("noImage")}</div>`}
+    <div class="actions"><a class="btn sm primary" href="#/asset/${a.id}">${t("details")}</a>
+    ${isAdmin()?`<a class="btn sm" href="#/asset/${a.id}/edit">${t("edit")}</a><button class="btn sm" id="sDel">${t("del")}</button>`:""}</div></div>`;
+  const d = document.getElementById("sDel"); d && (d.onclick = () => confirmDelete(a));
+}
+const PAGE = 20;
+function drawList(){
+  const rows = filtered(), body = document.getElementById("listBody");
+  document.getElementById("rc").textContent = t("results")(rows.length);
+  if(!rows.length){ body.innerHTML = emptyMsg(); const b=document.getElementById("emptyClear"); b && (b.onclick=()=>{Object.keys(F).forEach(k=>F[k]="");route();}); return; }
+  const pages = Math.ceil(rows.length/PAGE); page = Math.min(page,pages-1); const slice = rows.slice(page*PAGE,(page+1)*PAGE);
+  const act = a => `<a href="#/asset/${a.id}">${t("details")}</a> · <a href="#/assets" data-focus="${a.id}">${t("showOnMap")}</a>${isAdmin()?` · <a href="#/asset/${a.id}/edit">${t("edit")}</a>`:""}`;
+  body.innerHTML = `
+  <table class="resp"><thead><tr><th>${t("number")}</th><th>${t("name")}</th><th>${t("category")}</th><th>${t("status")}</th><th>${t("regDate")}</th><th></th></tr></thead>
+  <tbody>${slice.map(a=>`<tr><td class="num">${esc(a.number)}</td><td>${esc(a.name)}</td><td>${esc(catName(a.cat))}</td><td>${statusHtml(a.status)}</td><td class="num">${fmtDate(a.date)}</td><td>${act(a)}</td></tr>`).join("")}</tbody></table>
+  <div class="cards">${slice.map(a=>`<div class="card"><div class="num" style="color:var(--c-muted)">${esc(a.number)}</div><strong>${esc(a.name)}</strong><div>${esc(catName(a.cat))} · ${statusHtml(a.status)}</div><div class="num" style="font-size:14px">${fmtDate(a.date)}</div><div style="margin-top:6px">${act(a)}</div></div>`).join("")}</div>
+  <div class="pager"><button class="btn sm" id="pPrev" ${page===0?"disabled":""}>‹</button><span>${page+1} / ${pages}</span><button class="btn sm" id="pNext" ${page>=pages-1?"disabled":""}>›</button></div>`;
+  document.getElementById("pPrev").onclick=()=>{page--;drawList();}; document.getElementById("pNext").onclick=()=>{page++;drawList();};
+  body.querySelectorAll("[data-focus]").forEach(l => l.onclick = () => { pendingFocus = +l.dataset.focus; });
+}
+let pendingFocus = null;
+
+/* ===================== SCR-05 details ===================== */
+function renderDetails(id){
+  const a = assets.find(x=>x.id===id && !x.archived);
+  if(!a){ app.innerHTML = shell("assets", `<div class="page"><div class="empty">${t("notAvail")}<br><a href="#/assets">${t("home")}</a></div></div>`); bindShell(); return; }
+  app.innerHTML = shell("assets", `<div class="page details"><p><a href="#/assets">‹ ${t("assets")}</a></p>
+   <h1>${esc(a.name)}</h1>
+   <div class="grid2"><div class="card"><dl class="kv">
+     <dt>${t("number")}</dt><dd class="num">${esc(a.number)}</dd>
+     <dt>${t("name")}</dt><dd>${esc(a.name)}</dd>
+     <dt>${t("category")}</dt><dd>${esc(catName(a.cat))}</dd>
+     <dt>${t("status")}</dt><dd>${statusHtml(a.status)}</dd>
+     <dt>${t("regDate")}</dt><dd class="num">${fmtDate(a.date)}</dd>
+     <dt>${t("coords")}</dt><dd class="num">${a.lat.toFixed(6)}, ${a.lng.toFixed(6)}</dd>
+     <dt>${t("notes")}</dt><dd>${a.notes?esc(a.notes).replace(/\n/g,"<br>"):`<span style="color:var(--c-muted)">${t("noNotes")}</span>`}</dd>
+     <dt>${t("image")}</dt><dd>${a.img?`<img src="${a.img}" alt="${esc(a.name)}">`:`<span style="color:var(--c-muted)">${t("noImage")}</span>`}</dd></dl>
+     ${isAdmin()?`<div class="actions"><a class="btn primary" href="#/asset/${a.id}/edit">${t("edit")}</a><button class="btn" id="dDel">${t("del")}</button></div>`:""}</div>
+   <div class="card" style="padding:0;overflow:hidden;min-height:280px"><div id="mini" style="height:320px"></div></div></div></div>`);
+  bindShell();
+  const mm = L.map("mini",{zoomControl:true}).setView([a.lat,a.lng],17);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(mm);
+  L.marker([a.lat,a.lng],{icon:L.divIcon({className:"marker-sym",html:symSvg(a.status,24),iconSize:[24,24]})}).addTo(mm);
+  const d = document.getElementById("dDel"); d && (d.onclick = () => confirmDelete(a));
+}
+function confirmDelete(a){ // FR-012 AC1
+  openDialog(`<h2 id="dlgTitle">${t("delTitle")}</h2><p>${esc(t("delText")(a.number))}</p>
+   <div class="actions"><button class="btn danger" id="cDel">${t("del")}</button><button class="btn" data-close>${t("cancel")}</button></div>`,
+   d => d.querySelector("#cDel").onclick = () => { if(!guard()) return closeDialog(); a.archived = true; closeDialog(); toast(t("deleted")(a.number)); location.hash="#/assets"; route(); });
+}
+
+/* ===================== SCR-06 form ===================== */
+let draft = null, pickMap, pickMarker;
+function renderForm(id){
+  if(!isAdmin()) return renderNoAccess();
+  const a = id ? assets.find(x=>x.id===id && !x.archived) : null;
+  if(id && !a) return renderDetails(id);
+  draft = a ? {...a} : {name:"",cat:"",status:"",notes:"",img:null,lat:null,lng:null};
+  const orig = a ? {lat:a.lat,lng:a.lng,cat:a.cat} : null;
+  app.innerHTML = shell("assets", `<div class="page"><p><a href="${a?`#/asset/${a.id}`:"#/assets"}">‹ ${t("cancel")}</a></p>
+   <h1>${a?t("editAsset"):t("newAsset")}</h1>
+   <form id="af" novalidate class="grid2">
+    <div class="card">
+      <div class="field"><label>${t("number")}</label><div>${a?`<span class="num">${esc(a.number)}</span>`:`<span style="color:var(--c-muted)">${t("numberAuto")}</span>`}</div><div class="hint">${t("numFmt")}</div></div>
+      <div class="field"><label>${t("regDate")}</label><div>${a?`<span class="num">${fmtDate(a.date)}</span>`:`<span style="color:var(--c-muted)">${t("dateAuto")}</span>`}</div></div>
+      <div class="field" id="f-name"><div class="row"><label for="iname">${t("name")} *</label><span class="hint" id="cName"></span></div>
+        <input id="iname" value="${esc(draft.name)}" aria-describedby="e-name"><div class="err-text" id="e-name"></div></div>
+      <div class="field" id="f-cat"><label for="icat">${t("category")} *</label><select id="icat" aria-describedby="e-cat"><option value="">${t("choose")}</option>${cats.map(c=>`<option value="${c.id}" ${draft.cat===c.id?"selected":""}>${esc(lang==="ar"?c.ar:c.en)}</option>`).join("")}</select><div class="err-text" id="e-cat"></div></div>
+      <div class="field" id="f-status"><span style="font-weight:600;display:block" id="lst">${t("status")} *</span>
+        <div role="radiogroup" aria-labelledby="lst" style="display:flex;gap:12px;flex-wrap:wrap">${Object.keys(SYM).map(s=>`<label style="font-weight:400;display:flex;gap:6px;align-items:center"><input type="radio" name="ist" value="${s}" ${draft.status===s?"checked":""} style="width:auto;min-height:0">${statusHtml(s)}</label>`).join("")}</div><div class="err-text" id="e-status"></div></div>
+      <div class="field" id="f-notes"><div class="row"><label for="inotes">${t("notes")}</label><span class="hint" id="cNotes"></span></div>
+        <textarea id="inotes" aria-describedby="e-notes">${esc(draft.notes)}</textarea><div class="err-text" id="e-notes"></div></div>
+      <div class="field" id="f-img"><span style="font-weight:600;display:block">${t("image")}</span><div class="hint">${t("imgHint")}</div>
+        <div id="imgBox" style="margin:6px 0"></div>
+        <label class="btn sm" for="ifile" style="font-weight:400">${t("chooseImg")}</label><input id="ifile" type="file" accept="image/jpeg,image/png" class="sr">
+        <div class="err-text" id="e-img"></div></div>
+    </div>
+    <div class="card">
+      <div class="field" id="f-loc"><div class="row"><span style="font-weight:600">${t("location")} *</span><button type="button" class="btn sm" id="gps">◎ ${t("myLoc")}</button></div>
+        <div class="hint">${t("pickHint")}</div>
+        <div class="picker"><div id="pick"></div></div>
+        <div class="hint num" id="coords"></div><div class="err-text" id="e-loc" role="alert"></div></div>
+      <div class="actions"><button class="btn primary" type="submit">${t("save")}</button><a class="btn" href="${a?`#/asset/${a.id}`:"#/assets"}">${t("cancel")}</a></div>
+    </div>
+   </form></div>`);
+  bindShell();
+  const counter = () => { document.getElementById("cName").textContent = `${document.getElementById("iname").value.length}/100`;
+                          document.getElementById("cNotes").textContent = `${document.getElementById("inotes").value.length}/1000`; };
+  ["iname","inotes"].forEach(i=>document.getElementById(i).addEventListener("input",counter)); counter();
+  const drawImg = () => document.getElementById("imgBox").innerHTML = draft.img ? `<img src="${draft.img}" alt="" style="max-height:140px;border-radius:8px"><br><button type="button" class="btn sm" id="irem">${t("remove")}</button>` : "";
+  drawImg(); document.getElementById("imgBox").addEventListener("click", e => { if(e.target.id==="irem"){ draft.img=null; drawImg(); }});
+  document.getElementById("ifile").onchange = e => { // BR-10
+    const f = e.target.files[0], er = document.getElementById("e-img"); er.textContent="";
+    if(!f) return;
+    if(!["image/jpeg","image/png"].includes(f.type)){ er.textContent = t("imgType"); e.target.value=""; return; }
+    if(f.size > 5*1024*1024){ er.textContent = t("imgSize"); e.target.value=""; return; }
+    const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => { draft.img = r.result; drawImg(); }; im.onerror = () => { er.textContent = t("imgType"); }; im.src = r.result; }; r.readAsDataURL(f);
+  };
+  pickMap = L.map("pick").setView(draft.lat?[draft.lat,draft.lng]:[24.7136,46.6753], draft.lat?17:11);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"&copy; OpenStreetMap contributors"}).addTo(pickMap);
+  // show nearby existing assets faintly to help the user
+  visibleAssets().filter(x=>!a||x.id!==a.id).forEach(x=>L.circleMarker([x.lat,x.lng],{radius:4,color:HEX[x.status],weight:1,fillOpacity:.6}).addTo(pickMap));
+  const setPoint = (lat,lng) => { draft.lat=lat; draft.lng=lng; if(pickMarker) pickMarker.setLatLng([lat,lng]); else pickMarker = L.marker([lat,lng],{draggable:true}).addTo(pickMap).on("dragend",e=>{const p=e.target.getLatLng(); setPoint(p.lat,p.lng);});
+    document.getElementById("coords").textContent = `${lat.toFixed(6)}, ${lng.toFixed(6)}`; document.getElementById("e-loc").textContent=""; };
+  pickMarker = null; if(draft.lat) setPoint(draft.lat,draft.lng);
+  pickMap.on("click", e => setPoint(e.latlng.lat, e.latlng.lng));
+  document.getElementById("gps").onclick = () => { // FR-037 (COULD): centres the map only; the user still picks the point
+    if(!navigator.geolocation) return toast(t("locDenied"));
+    navigator.geolocation.getCurrentPosition(p => pickMap.setView([p.coords.latitude,p.coords.longitude],18), () => toast(t("locDenied")), {timeout:8000});
+  };
+  document.getElementById("af").onsubmit = e => {
+    e.preventDefault();
+    draft.name = document.getElementById("iname").value; draft.notes = document.getElementById("inotes").value;
+    draft.cat = +document.getElementById("icat").value || ""; draft.status = (document.querySelector("input[name=ist]:checked")||{}).value || "";
+    const errs = {};
+    if(blank(draft.name)) errs.name = t("req"); else if(draft.name.length > 100) errs.name = t("max")(100);   // BR-08/19
+    if(!draft.cat) errs.cat = t("req"); if(!draft.status) errs.status = t("req");
+    if(draft.notes.length > 1000) errs.notes = t("max")(1000);
+    if(draft.lat==null) errs.loc = t("pickReq"); else if(!inKsa(draft.lat,draft.lng)) errs.loc = t("outKsa");  // BR-11
+    ["name","cat","status","notes","loc"].forEach(k => { document.getElementById("e-"+k).textContent = errs[k]||""; document.getElementById("f-"+k).classList.toggle("invalid",!!errs[k]); });
+    const first = Object.keys(errs)[0];
+    if(first){ const el = document.querySelector(`#f-${first} input,#f-${first} select,#f-${first} textarea`) || document.getElementById("pick"); el.focus && el.focus(); return; }
+    if(!guard()) return;
+    // BR-13: nearby check on create, or when location / category changed; same category, active, ≤ 10 m, excluding itself
+    const needCheck = !a || orig.lat!==draft.lat || orig.lng!==draft.lng || orig.cat!==draft.cat;
+    const near = needCheck ? visibleAssets().filter(x => x.cat===draft.cat && (!a || x.id!==a.id)).map(x=>({x,d:dist(x,draft)})).filter(o=>o.d<=10).sort((p,q)=>p.d-q.d) : [];
+    const commit = () => {
+      if(a){ Object.assign(a, {name:draft.name,cat:draft.cat,status:draft.status,notes:draft.notes,img:draft.img,lat:draft.lat,lng:draft.lng}); toast(t("saved")(a.number)); location.hash = `#/asset/${a.id}`; }
+      else { const n = {id:assets.length+1,number:mkNumber(),name:draft.name,cat:draft.cat,status:draft.status,notes:draft.notes,img:draft.img,lat:draft.lat,lng:draft.lng,date:new Date(),archived:false};
+             assets.push(n); toast(t("saved")(n.number)); location.hash = `#/asset/${n.id}`; }
+    };
+    if(!near.length) return commit();
+    openDialog(`<h2 id="dlgTitle">⚠ ${t("nearTitle")}</h2><p>${t("nearText")(near.length)}</p>
+      <ul>${near.map(o=>`<li><span class="num">${esc(o.x.number)}</span> — ${esc(o.x.name)} — ${o.d.toFixed(1)} ${t("m")}</li>`).join("")}</ul>
+      <div class="actions"><button class="btn primary" id="nSave">${t("saveAnyway")}</button><button class="btn" data-close>${t("back")}</button></div>`,
+      d => d.querySelector("#nSave").onclick = () => { closeDialog(); commit(); });
+  };
+}
+
+/* ===================== SCR-07 dashboard ===================== */
+function renderDashboard(){
+  const rows = visibleAssets(), total = rows.length;
+  const byS = Object.keys(SYM).map(s=>[s,rows.filter(a=>a.status===s).length]);
+  const byC = cats.map(c=>[c,rows.filter(a=>a.cat===c.id).length]).sort((p,q)=>q[1]-p[1]);
+  const maxC = Math.max(1,...byC.map(x=>x[1]));
+  app.innerHTML = shell("dashboard", `<div class="page"><h1>${t("dashboard")}</h1>
+   ${!total?`<div class="empty">${t("noAssets")}</div>`:""}
+   <div class="kpis"><div class="kpi"><div>${t("total")}</div><div class="v num">${total}</div></div>
+     ${byS.map(([s,n])=>`<div class="kpi"><div>${statusHtml(s)}</div><div class="v num">${n}</div><div style="color:var(--c-muted);font-size:14px">${total?Math.round(n*100/total):0}%</div></div>`).join("")}</div>
+   <div class="card"><h2 style="margin-top:0;font-size:20px">${t("byCat")}</h2>
+     <table><thead><tr><th>${t("category")}</th><th style="width:55%"></th><th>${t("count")}</th></tr></thead><tbody>
+     ${byC.map(([c,n])=>`<tr><td>${esc(lang==="ar"?c.ar:c.en)}</td><td><div class="bar" style="width:${n*100/maxC}%" aria-hidden="true"></div></td><td class="num">${n}</td></tr>`).join("")}</tbody></table></div></div>`);
+  bindShell();
+}
+
+/* ===================== SCR-08 categories ===================== */
+function renderCategories(){
+  if(!isAdmin()) return renderNoAccess();
+  const act = id => visibleAssets().filter(a=>a.cat===id).length;
+  app.innerHTML = shell("categories", `<div class="page"><div style="display:flex;justify-content:space-between;align-items:center"><h1>${t("categories")}</h1><button class="btn primary" id="cAdd">+ ${t("addCat")}</button></div>
+   ${!cats.length?`<div class="empty">${t("noCats")}</div>`:`<table class="stack"><thead><tr><th>${t("catAr")}</th><th>${t("catEn")}</th><th>${t("activeAssets")}</th><th></th></tr></thead><tbody>
+   ${cats.map(c=>`<tr><td data-label="${t("catAr")}">${esc(c.ar)}</td><td data-label="${t("catEn")}">${esc(c.en)}</td><td data-label="${t("activeAssets")}"><span class="num">${act(c.id)}</span></td><td class="acts"><button class="btn sm" data-ren="${c.id}">${t("rename")}</button> <button class="btn sm" data-del="${c.id}">${t("del")}</button></td></tr>`).join("")}</tbody></table>`}</div>`);
+  bindShell();
+  document.getElementById("cAdd").onclick = () => catDialog(null);
+  document.querySelectorAll("[data-ren]").forEach(b=>b.onclick=()=>catDialog(cats.find(c=>c.id===+b.dataset.ren)));
+  document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{
+    const c = cats.find(x=>x.id===+b.dataset.del), linked = assets.filter(a=>a.cat===c.id).length;   // BR-15 includes archived
+    if(linked) return openDialog(`<h2 id="dlgTitle">${t("delCat")}</h2><p>${t("catLinked")(linked)}</p><div class="actions"><button class="btn primary" data-close>${t("ok")}</button></div>`);
+    openDialog(`<h2 id="dlgTitle">${t("delCat")}</h2><p>${esc(t("delCatQ")(lang==="ar"?c.ar:c.en))}</p><div class="actions"><button class="btn danger" id="cdOk">${t("del")}</button><button class="btn" data-close>${t("cancel")}</button></div>`,
+      d=>d.querySelector("#cdOk").onclick=()=>{ if(!guard()) return closeDialog(); cats=cats.filter(x=>x.id!==c.id); closeDialog(); renderCategories(); });
+  });
+}
+function catDialog(c){
+  openDialog(`<h2 id="dlgTitle">${c?t("rename"):t("addCat")}</h2><form id="cf" novalidate>
+    <div class="field" id="g-ar"><div class="row"><label for="car">${t("catAr")} *</label><span class="hint" id="kar"></span></div><input id="car" value="${esc(c?.ar||"")}" dir="rtl"><div class="err-text" id="x-ar"></div></div>
+    <div class="field" id="g-en"><div class="row"><label for="cen">${t("catEn")} *</label><span class="hint" id="ken"></span></div><input id="cen" value="${esc(c?.en||"")}" dir="ltr"><div class="err-text" id="x-en"></div></div>
+    <div class="actions"><button class="btn primary">${t("save")}</button><button type="button" class="btn" data-close>${t("cancel")}</button></div></form>`, d => {
+    const cnt=()=>{d.querySelector("#kar").textContent=`${d.querySelector("#car").value.length}/50`;d.querySelector("#ken").textContent=`${d.querySelector("#cen").value.length}/50`;};
+    d.querySelectorAll("input").forEach(i=>i.oninput=cnt); cnt();
+    d.querySelector("#cf").onsubmit = e => { e.preventDefault();
+      const ar = d.querySelector("#car").value, en = d.querySelector("#cen").value, others = cats.filter(x=>!c||x.id!==c.id), E={};
+      if(blank(ar)) E.ar=t("req"); else if(ar.length>50) E.ar=t("max")(50); else if(others.some(x=>x.ar===ar)) E.ar=t("dupAr");                 // BR-14 exact
+      if(blank(en)) E.en=t("req"); else if(en.length>50) E.en=t("max")(50); else if(others.some(x=>x.en.toLowerCase()===en.toLowerCase())) E.en=t("dupEn"); // case-insensitive
+      ["ar","en"].forEach(k=>{d.querySelector("#x-"+k).textContent=E[k]||""; d.querySelector("#g-"+k).classList.toggle("invalid",!!E[k]);});
+      if(E.ar||E.en||!guard()) return;
+      if(c){ c.ar=ar; c.en=en; } else cats.push({id:Math.max(0,...cats.map(x=>x.id))+1,ar,en});
+      closeDialog(); renderCategories(); };
+  });
+}
+
+/* ===================== SCR-09 users ===================== */
+function renderUsers(){
+  if(!isAdmin()) return renderNoAccess();
+  app.innerHTML = shell("users", `<div class="page"><div style="display:flex;justify-content:space-between;align-items:center"><h1>${t("users")}</h1><button class="btn primary" id="uAdd">+ ${t("addUser")}</button></div>
+   <table class="stack"><thead><tr><th>${t("username")}</th><th>${t("fullName")}</th><th>${t("role")}</th><th>${t("accStatus")}</th><th></th></tr></thead><tbody>
+   ${users.map(u=>{ const self = u.u===me.u; return `<tr><td data-label="${t("username")}"><span class="num">${esc(u.u)}</span> ${self?`<span style="color:var(--c-muted)">${t("you")}</span>`:""}</td><td data-label="${t("fullName")}">${esc(u.name)}</td><td data-label="${t("role")}">${t(u.role)}</td><td data-label="${t("accStatus")}">${u.active?t("active"):`<span style="color:var(--c-danger)">${t("inactive")}</span>`}</td>
+     <td class="acts"><button class="btn sm" data-ed="${esc(u.u)}">${t("edit")}</button> ${self?"":`<button class="btn sm" data-pw="${esc(u.u)}">${t("resetPw")}</button> <button class="btn sm" data-act="${esc(u.u)}">${u.active?t("deactivate"):t("reactivate")}</button>`}</td></tr>`;}).join("")}
+   </tbody></table></div>`);
+  bindShell();
+  document.getElementById("uAdd").onclick = () => userDialog(null);
+  document.querySelectorAll("[data-ed]").forEach(b=>b.onclick=()=>userDialog(users.find(u=>u.u===b.dataset.ed)));
+  document.querySelectorAll("[data-pw]").forEach(b=>b.onclick=()=>{ const u=users.find(x=>x.u===b.dataset.pw);
+    openDialog(`<h2 id="dlgTitle">${t("resetPw")} — ${esc(u.u)}</h2><form id="pf" novalidate><div class="field"><label for="npw">${t("newPw")} *</label><input id="npw" type="password" autocomplete="new-password" dir="ltr"><div class="err-text" id="xpw"></div></div>
+      <div class="actions"><button class="btn primary">${t("save")}</button><button type="button" class="btn" data-close>${t("cancel")}</button></div></form>`,
+      d=>d.querySelector("#pf").onsubmit=e=>{e.preventDefault(); if(blank(d.querySelector("#npw").value)){d.querySelector("#xpw").textContent=t("req");return;} if(!guard())return; closeDialog(); toast(t("pwReset"));}); });
+  document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{ const u=users.find(x=>x.u===b.dataset.act);
+    if(u.active){
+      if(u.role==="admin" && users.filter(x=>x.role==="admin"&&x.active).length<=1) return openDialog(`<h2 id="dlgTitle">${t("deactivate")}</h2><p>${t("lastAdmin")}</p><div class="actions"><button class="btn primary" data-close>${t("ok")}</button></div>`);
+      openDialog(`<h2 id="dlgTitle">${t("deactivate")}</h2><p>${esc(t("deactQ")(u.name))}</p><div class="actions"><button class="btn danger" id="dOk">${t("deactivate")}</button><button class="btn" data-close>${t("cancel")}</button></div>`,
+        d=>d.querySelector("#dOk").onclick=()=>{ if(!guard()) return closeDialog(); u.active=false; closeDialog(); renderUsers(); });
+    } else { if(!guard()) return; u.active=true; renderUsers(); }
+  });
+}
+function userDialog(u){
+  const self = u && u.u===me.u;
+  openDialog(`<h2 id="dlgTitle">${u?t("edit"):t("addUser")}</h2><form id="uf" novalidate>
+   <div class="field" id="h-u"><label for="uu">${t("username")} *</label>${u?`<div class="num">${esc(u.u)}</div>`:`<input id="uu" dir="ltr" autocomplete="off" aria-describedby="y-u"><div class="hint">${t("userRule")}</div>`}<div class="err-text" id="y-u"></div></div>
+   <div class="field" id="h-n"><div class="row"><label for="un">${t("fullName")} *</label><span class="hint" id="kn"></span></div><input id="un" value="${esc(u?.name||"")}"><div class="err-text" id="y-n"></div></div>
+   <div class="field"><label for="ur">${t("role")}</label>${self?`<div>${t(u.role)}</div>`:`<select id="ur"><option value="viewer" ${u?.role==="viewer"?"selected":""}>${t("viewer")}</option><option value="admin" ${u?.role==="admin"?"selected":""}>${t("admin")}</option></select>`}</div>
+   ${u?"":`<div class="field" id="h-p"><label for="up">${t("initPw")} *</label><input id="up" type="password" autocomplete="new-password" dir="ltr"><div class="err-text" id="y-p"></div></div>`}
+   <div class="err-text" id="y-g"></div>
+   <div class="actions"><button class="btn primary">${t("save")}</button><button type="button" class="btn" data-close>${t("cancel")}</button></div></form>`, d => {
+   const cn=()=>d.querySelector("#kn").textContent=`${d.querySelector("#un").value.length}/100`; d.querySelector("#un").oninput=cn; cn();
+   d.querySelector("#uf").onsubmit = e => { e.preventDefault(); const E={};
+     const name=d.querySelector("#un").value, role=self?u.role:d.querySelector("#ur").value;
+     if(!u){ const un=d.querySelector("#uu").value;
+       if(blank(un)) E.u=t("req"); else if(!/^[A-Za-z0-9._-]{3,30}$/.test(un)) E.u=t("userBad"); else if(users.some(x=>x.u.toLowerCase()===un.toLowerCase())) E.u=t("userDup"); // BR-05
+       if(blank(d.querySelector("#up").value)) E.p=t("req"); }
+     if(blank(name)) E.n=t("req"); else if(name.length>100) E.n=t("max")(100);
+     if(u && u.role==="admin" && role!=="admin" && u.active && users.filter(x=>x.role==="admin"&&x.active).length<=1) E.g=t("lastAdmin"); // BR-03
+     [["u","y-u"],["n","y-n"],["p","y-p"],["g","y-g"]].forEach(([k,id])=>{ const el=d.querySelector("#"+id); el&&(el.textContent=E[k]||""); });
+     if(Object.keys(E).length||!guard()) return;
+     if(u){ u.name=name; u.role=role; } else users.push({u:d.querySelector("#uu").value,name,role,active:true});
+     closeDialog(); renderUsers(); };
+  });
+}
+
+/* ===================== misc ===================== */
+function renderMore(){ if(!isAdmin()) return renderNoAccess();
+  app.innerHTML = shell("more", `<div class="page"><h1>${t("more")}</h1><div class="card" style="display:grid;gap:10px"><a class="btn" href="#/categories">${t("categories")}</a><a class="btn" href="#/users">${t("users")}</a></div></div>`); bindShell(); }
+function renderNoAccess(){ app.innerHTML = shell("", `<div class="page"><div class="empty" role="alert">${t("noAccess")}<br><a class="btn" style="margin-top:10px" href="#/assets">${t("home")}</a></div></div>`); bindShell(); }
+function route(){
+  if(map){ map.remove(); map=null; } if(pickMap){ pickMap.remove(); pickMap=null; pickMarker=null; }
+  const h = location.hash || "#/signin";
+  if(!me){ if(h!=="#/signin") location.hash="#/signin"; return renderSignin(); }
+  if(h!=="#/signin" && !guard()) return;
+  const go = () => {
+    let m;
+    if(h==="#/assets") renderAssets("map");
+    else if(h==="#/assets/list") renderAssets("list");
+    else if(h==="#/new") renderForm(null);
+    else if((m=h.match(/^#\/asset\/(\d+)\/edit$/))) renderForm(+m[1]);
+    else if((m=h.match(/^#\/asset\/(\d+)$/))) renderDetails(+m[1]);
+    else if(h==="#/dashboard") renderDashboard();
+    else if(h==="#/categories") renderCategories();
+    else if(h==="#/users") renderUsers();
+    else if(h==="#/more") renderMore();
+    else location.hash = "#/assets";
+    if(h==="#/assets" && pendingFocus){ const a=assets.find(x=>x.id===pendingFocus); pendingFocus=null; if(a){ map.setView([a.lat,a.lng],18); showSummary(a);} }
+  };
+  if(proto.slow){ app.innerHTML = `<div class="empty" role="status">${t("loading")}</div>`; setTimeout(go,1200); } else go();
+}
+window.addEventListener("hashchange", route);
+// prototype panel
+document.getElementById("pcpRole").onchange = e => { const u=users.find(x=>x.u===e.target.value); if(u&&u.active){ me={...u}; route(); } };
+document.getElementById("pcpEmpty").onchange = e => { proto.empty=e.target.checked; route(); };
+document.getElementById("pcpOffline").onchange = e => { proto.offline=e.target.checked; route(); };
+document.getElementById("pcpSlow").onchange = e => { proto.slow=e.target.checked; route(); };
+document.getElementById("pcpSession").onclick = () => { if(!me) return; const u=users.find(x=>x.u===me.u);
+  if(u.role==="admin" && users.filter(x=>x.role==="admin"&&x.active).length<=1) return toast(t("lastAdmin"));
+  u.active=false; toast("✓"); }; // next protected action ends the session (BR-02)
+// review shortcut: ?as=admin1|viewer1 & lang=ar|en & empty=1  (prototype only — the real app has no such bypass)
+const qs = new URLSearchParams(location.search);
+if(qs.get("lang")==="en"||qs.get("lang")==="ar"){ lang = qs.get("lang"); }
+if(qs.get("empty")==="1"){ proto.empty = true; document.getElementById("pcpEmpty").checked = true; }
+const qu = users.find(x=>x.u===qs.get("as") && x.active);
+if(qu){ me = {...qu}; document.getElementById("pcpRole").value = qu.u; if(!location.hash || location.hash==="#/signin") location.hash = "#/assets"; }
+document.documentElement.lang = lang; document.documentElement.dir = lang==="ar"?"rtl":"ltr";
+staticTexts(); route();
+</script>
+</body>
+</html>

@@ -29,7 +29,10 @@ Business spec signed off (G1 recorded in `docs/ai-log.md`). Otherwise stop.
 4. Design system and accessibility basics (NFR-013): keyboard path, visible focus, contrast ≥ WCAG AA, labels on
    every field, error text next to the field, status shown by shape/label + color.
 5. Prototype; when there are real alternatives, show 2 options with pros/cons and a recommendation.
-6. Review against the checklist below, then ask the user / BO to approve. Record the approval as G2 and fill the
+6. **Look at it.** Screenshot every screen at ~390 px and ~1280 px wide (a browser tool, or headless Chrome/Edge;
+   mobile widths need an iframe because headless windows have a minimum width) and script the rule scenarios
+   (each BR message). Code checks alone missed 4 layout defects in GeoAssets.
+7. Review against the checklist below, then ask the user / BO to approve. Record the approval as G2 and fill the
    SCR column of `docs/traceability-matrix.md`.
 
 ## Optional helper skills
@@ -44,3 +47,6 @@ is enough to run this phase — they improve polish, they are not required.
 - [ ] Every screen: empty, loading, error, no-permission states; AR (RTL) and EN (LTR); mobile and desktop.
 - [ ] NFR-013 basics checked on each screen.
 - [ ] No business behaviour added; any new idea → `Q-x` to the BO (or FE).
+- [ ] Screenshots at mobile and desktop width reviewed; no horizontal scroll on mobile.
+- [ ] Every screen reachable from the navigation on mobile **and** desktop (GeoAssets: Users was unreachable on mobile).
+- [ ] Placeholders that look like decisions are labelled (map library, number format, border data).
