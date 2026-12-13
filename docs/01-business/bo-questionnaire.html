@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoAssets — أسئلة للـ Business Owner</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --ink:#1d2330; --muted:#5b6475; --line:#e2e5eb;
+    --brand:#0f6e5c; --brand-soft:#e6f3f0; --warn:#9a5b00; --warn-soft:#fff4e0;
+    --q:#3a4fb0; --q-soft:#eaedfb; --ok:#1c7a3e; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.7 "Segoe UI",Tahoma,"Noto Sans Arabic","Geeza Pro",Arial,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:24px 16px 120px}
+  header h1{margin:0 0 4px;font-size:1.6rem}
+  header p{margin:0;color:var(--muted)}
+  .intro{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;margin:20px 0}
+  .intro ul{margin:8px 0 0;padding-inline-start:20px}
+  .who{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .who label{font-weight:600}
+  input[type=text],textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;background:#fff;color:inherit}
+  textarea{min-height:64px;resize:vertical}
+  input[type=text]:focus,textarea:focus,button:focus-visible,.opt:focus-within{outline:3px solid #9fd3c7;outline-offset:1px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px}
+  button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:44px}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  button.ghost{background:transparent}
+  button.danger{color:#a12020}
+  .chip{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 10px;border-radius:999px;margin-inline-end:6px;white-space:nowrap}
+  .chip.prop{background:var(--brand-soft);color:var(--brand)}
+  .chip.ques{background:var(--q-soft);color:var(--q)}
+  .chip.block{background:var(--warn-soft);color:var(--warn)}
+  .chip.aff{background:#f0f1f4;color:var(--muted);font-weight:500;direction:ltr}
+  h2.group{font-size:1.15rem;margin:32px 0 12px;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:14px 0;scroll-margin-top:90px}
+  .card.done{border-inline-start:5px solid var(--ok)}
+  .card h3{margin:0 0 8px;font-size:1.1rem;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .card h3 .qid{font-family:Consolas,monospace;direction:ltr;color:var(--muted)}
+  .ctx{color:var(--muted);margin:6px 0 12px}
+  .part{margin:14px 0 0}
+  .part > .plabel{font-weight:600;margin-bottom:6px}
+  .opts{display:grid;gap:8px}
+  .opt{display:grid;grid-template-columns:auto 1fr;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff}
+  .opt:hover{border-color:#b9c0cc}
+  .opt input{margin-top:6px;width:18px;height:18px;accent-color:var(--brand)}
+  .opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+  .opt .olabel{font-weight:600}
+  .opt .pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.92rem;margin-top:4px}
+  .opt .pc div b{display:block;font-size:.8rem;color:var(--muted)}
+  .opt .rec{font-size:.75rem;background:var(--brand);color:#fff;border-radius:999px;padding:1px 8px;margin-inline-start:6px;font-weight:600}
+  .recnote{background:var(--brand-soft);border-radius:8px;padding:8px 12px;margin-top:10px;font-size:.95rem}
+  .yn{display:flex;gap:8px;flex-wrap:wrap}
+  .yn label{border:1px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer;background:#fff}
+  .yn label.sel{border-color:var(--brand);background:var(--brand-soft);font-weight:600}
+  .yn input{position:absolute;opacity:0;pointer-events:none}
+  .note{margin-top:12px}
+  .note summary{cursor:pointer;color:var(--muted);font-size:.95rem}
+  .bar{position:sticky;top:0;z-index:5;background:rgba(245,246,248,.95);backdrop-filter:blur(4px);padding:10px 0;border-bottom:1px solid var(--line)}
+  .bar .inner{max-width:900px;margin:0 auto;padding:0 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .progress{flex:1;min-width:160px;height:10px;background:#dfe3ea;border-radius:999px;overflow:hidden}
+  .progress span{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+  .count{font-weight:600;white-space:nowrap}
+  .saved{color:var(--muted);font-size:.85rem}
+  .summary-table{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--radius);overflow:hidden;font-size:.92rem}
+  .summary-table th,.summary-table td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+  .summary-table th{background:#f0f1f4}
+  .summary-table a{color:inherit}
+  .st-ok{color:var(--ok);font-weight:600}.st-no{color:var(--warn)}
+  .end{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-top:28px}
+  .msg{margin-top:10px;font-weight:600}
+  .ltr{direction:ltr;unicode-bidi:isolate}
+  @media (max-width:600px){ .opt .pc{grid-template-columns:1fr} .card{padding:14px} }
+  @media print{ .bar,.toolbar,.end button{display:none} body{background:#fff} .card{break-inside:avoid} }
+</style>
+</head>
+<body>
+<div class="bar" role="region" aria-label="التقدم">
+  <div class="inner">
+    <span class="count" id="count">0 / 19</span>
+    <div class="progress" aria-hidden="true"><span id="pbar"></span></div>
+    <span class="saved" id="saved" aria-live="polite"></span>
+    <button class="primary" type="button" id="exportTop">تصدير الإجابات</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1>GeoAssets — أسئلة ومقترحات للـ Business Owner</h1>
+    <p>Phase 01 — Business Analysis · Version 0.1 · 2026-12-13</p>
+  </header>
+
+  <section class="intro">
+    <p>راجعنا الـ Business Brief، وطلعنا منه <b>7 Features</b> و<b>24 Requirement</b> و<b>7 NFR</b>.
+       فيه نقاط مش محددة في الـ Brief، ومحتاجين فيها قرارك قبل ما نبدأ الـ Design.</p>
+    <ul>
+      <li><span class="chip ques">Question</span> قرار Business. محتاجين إجابتك، وما اقترحناش فيه حاجة.</li>
+      <li><span class="chip prop">Proposal</span> حطينا لك البدائل وكل بديل بمميزاته وعيوبه، ومعاه توصيتنا. اختار البديل اللي يناسبك.</li>
+      <li><span class="chip block">يوقف الـ Design</span> لازم يترد عليه قبل ما نبدأ تصميم الشاشات.</li>
+    </ul>
+    <p style="margin-top:8px">إجاباتك <b>بتتحفظ أوتوماتيك</b> على جهازك، فتقدر تقفل الصفحة وترجع تكمل.
+       لما تخلص، دوس <b>«تصدير الإجابات»</b> وابعت الملف اللي هينزل.</p>
+    <div class="who">
+      <div style="flex:1;min-width:220px"><label for="ansName">الاسم</label><input type="text" id="ansName" autocomplete="name"></div>
+    </div>
+    <div class="toolbar">
+      <button type="button" id="acceptAll">اعتمد كل التوصيات للأسئلة اللي لسه ما اتجاوبتش</button>
+      <button type="button" class="ghost" id="jumpNext">روح لأول سؤال ما اتجاوبش</button>
+    </div>
+  </section>
+
+  <h2 class="group">ملخص الأسئلة</h2>
+  <table class="summary-table" id="summary"></table>
+
+  <div id="questions"></div>
+
+  <section class="end">
+    <h2 style="margin-top:0">إنهاء وتصدير</h2>
+    <p>الملف اللي هينزل بصيغة Markdown، وفيه كل إجاباتك وملاحظاتك. ابعته لفريق التحليل، وهيتسجل في الـ Repo كقرارات رسمية (<span class="ltr">DEC-xx</span>).</p>
+    <div class="toolbar">
+      <button class="primary" type="button" id="exportBottom">تصدير الإجابات (ملف)</button>
+      <button type="button" id="copyBtn">نسخ الإجابات كنص</button>
+      <button type="button" class="ghost" onclick="window.print()">طباعة</button>
+      <button type="button" class="danger" id="resetBtn">مسح كل الإجابات</button>
+    </div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </section>
+</div>
+
+<script>
+/* Source of truth for content: docs/01-business/questions-for-bo.md (v0.1). Keep both in sync. */
+const Q = [
+ {id:"Q-01",group:"المستخدمين والصلاحيات",title:"إنشاء الحسابات وتسجيل الدخول",type:"P",block:true,aff:"FR-001, FR-004",
+  ctx:"الـ Brief حدد نوعين مستخدمين، لكن ما قالش مين بينشئ الحسابات ولا إزاي المستخدم بيدخل.",
+  parts:[
+   {k:"choice",key:"opt",label:"طريقة إنشاء الحسابات والدخول",rec:"A",opts:[
+    {id:"A",t:"الـ Admin ينشئ الحسابات من جوه النظام ويحدد الدور، والدخول باسم مستخدم وكلمة مرور",p:"بسيط وسريع، وما بيعتمدش على أي جهة تانية، ومناسب لـ 50 مستخدم",c:"كلمات المرور بتتدار جوه النظام"},
+    {id:"B",t:"ربط بنظام دخول خارجي (Active Directory الخاص بالجهة، أو النفاذ الوطني الموحد)",p:"دخول موحد وأمان أعلى",c:"بيحتاج تنسيق وصلاحيات من جهات تانية، وبيزود التعقيد والوقت جدًا"},
+    {id:"C",t:"حسابات ثابتة بتتعمل وقت التركيب، ومن غير شاشة إدارة",p:"أبسط حاجة ممكنة",c:"أي تغيير محتاج فني، وما ينفعش مع 50 مستخدم"}]},
+   {k:"yn",key:"multiAdmin",label:"ينفع يكون فيه أكتر من Admin؟"},
+   {k:"yn",key:"disable",label:"الـ Admin يقدر يوقف حساب مستخدم أو يغيّر دوره؟"}]},
+ {id:"Q-02",group:"المستخدمين والصلاحيات",title:"الـ Viewer يشوف الـ Dashboard؟",type:"Q",block:true,aff:"FR-003, FR-040..042",
+  ctx:"الـ Brief قال إن الـ Admin بيطّلع على «جميع البيانات والمؤشرات»، وقال إن الـ Viewer بيطّلع على الأصول والخريطة، وما ذكرش المؤشرات للـ Viewer.",
+  parts:[{k:"yn",key:"ans",label:"هل الـ Viewer يقدر يشوف الـ Dashboard؟"}]},
+ {id:"Q-03",group:"بيانات الأصل",title:"قائمة بيانات الأصل نهائية؟",type:"Q",block:true,aff:"FR-010, FR-034",
+  ctx:"الـ Brief حدد 8 بيانات للأصل: الرقم، والاسم، والتصنيف، والحالة، والموقع، والصورة، والملاحظات، وتاريخ التسجيل. ما فيش مثلًا المدينة أو الحي أو الجهة المسؤولة.",
+  parts:[{k:"yn",key:"final",label:"هل الـ 8 بيانات دول نهائيين للنسخة الأولى؟"},
+         {k:"text",key:"extra",label:"لو فيه بيانات تانية مطلوبة، اكتبها هنا",optional:true}]},
+ {id:"Q-04",group:"بيانات الأصل",title:"رقم الأصل",type:"P",block:true,aff:"FR-010",
+  ctx:"ما اتحددش مين بيدي الرقم ولا شكله ولا لو كان لازم يبقى مش متكرر. توصيتنا في الحالتين إن الرقم ما يتكررش.",
+  parts:[{k:"yn",key:"tags",label:"هل الأصول في الميدان عليها لوحات أو ملصقات بأرقام موجودة فعلًا؟"},
+   {k:"choice",key:"opt",label:"طريقة تحديد رقم الأصل",rec:"",recText:"لو فيه ترقيم موجود في الميدان نختار B، ولو مفيش نختار A.",opts:[
+    {id:"A",t:"النظام يولّد الرقم أوتوماتيك (مثال: LP-000123، بادئة التصنيف ثم رقم مسلسل)",p:"ما فيش تكرار ولا أخطاء إدخال",c:"ما بيطابقش أي ترقيم موجود في الميدان"},
+    {id:"B",t:"الـ Admin يدخل الرقم بإيده، والنظام يرفض الرقم المتكرر",p:"بيطابق الأرقام الموجودة على الأصول",c:"فيه احتمال أخطاء إدخال"}]}]},
+ {id:"Q-05",group:"بيانات الأصل",title:"لغة البيانات المُدخلة",type:"P",block:true,aff:"FR-010, FR-020, FR-050",
+  ctx:"النظام بيدعم العربي والإنجليزي. مش واضح هل ده للواجهة بس، ولا البيانات نفسها، زي اسم الأصل والملاحظات، كمان لازم تتكتب باللغتين.",
+  parts:[{k:"choice",key:"opt",label:"لغة البيانات",rec:"A",opts:[
+    {id:"A",t:"الواجهة بلغتين، وبيانات الأصل بلغة واحدة (زي ما المستخدم يكتب)، والتصنيفات بلغتين",p:"إدخال أسرع للأصول، والتصنيفات بتبان صح في اللغتين",c:"اسم الأصل هيظهر بلغة واحدة في الواجهتين"},
+    {id:"B",t:"كل حاجة باللغتين (الاسم والملاحظات بالعربي والإنجليزي)",p:"عرض كامل بأي لغة",c:"مجهود إدخال الضعف لـ 10,000 أصل، والخانة الإنجليزي غالبًا هتتساب فاضية"},
+    {id:"C",t:"الواجهة بس بلغتين، والتصنيفات كمان بلغة واحدة",p:"أبسط",c:"التصنيف هيظهر بلغة غلط في الواجهة التانية"}]}]},
+ {id:"Q-06",group:"بيانات الأصل",title:"الحقول الإلزامية والصورة",type:"P",block:true,aff:"FR-010, FR-015",
+  ctx:"ما اتحددش أنهي حقول إلزامية، ولا الصورة إلزامية أو لأ، ولا عددها وحجمها.",
+  parts:[{k:"yn",key:"fields",label:"موافق إن الرقم والاسم والتصنيف والحالة والموقع يبقوا إلزاميين، والملاحظات اختيارية؟"},
+   {k:"choice",key:"opt",label:"الصورة",rec:"A",recText:"Option A. ولو فيه بيانات قديمة هتتستورد (Q-16)، تبقى الصورة اختيارية للأصول المستوردة بس.",opts:[
+    {id:"A",t:"صورة واحدة إلزامية (JPG/PNG، حتى 5 MB، تتصغّر أوتوماتيك)",p:"بيانات كاملة، وبيطابق كلمة «صورة الأصل» في الـ Brief",c:"ما ينفعش نسجل أصل من غير صورة"},
+    {id:"B",t:"صورة واحدة اختيارية",p:"تسجيل أسرع ومرونة أكتر",c:"هيبقى فيه أصول كتير من غير صور"},
+    {id:"C",t:"أكتر من صورة لكل أصل",p:"توثيق أفضل",c:"الـ Brief قال صورة، وده بيزود التخزين والتعقيد"}]}]},
+ {id:"Q-07",group:"بيانات الأصل",title:"تاريخ التسجيل",type:"P",block:false,aff:"FR-010",ctx:"",
+  parts:[{k:"choice",key:"opt",label:"طريقة تسجيل التاريخ",rec:"A",opts:[
+    {id:"A",t:"النظام يسجله أوتوماتيك وقت الحفظ، وما حدش يقدر يعدّله",p:"دقيق وما حدش يقدر يتلاعب بيه",c:"ما بيوضحش تاريخ الحصر الفعلي لو التسجيل اتأخر"},
+    {id:"B",t:"المستخدم يدخله بإيده (تاريخ الحصر الميداني)",p:"بيعكس تاريخ الحصر الفعلي",c:"فيه احتمال أخطاء"}]}]},
+ {id:"Q-08",group:"بيانات الأصل",title:"التقويم",type:"Q",block:false,aff:"FR-050",ctx:"",
+  parts:[{k:"choice",key:"opt",label:"التواريخ تتعرض بأنهي تقويم؟",rec:"",opts:[
+    {id:"A",t:"ميلادي"},{id:"B",t:"هجري"},{id:"C",t:"الاتنين مع بعض"}]}]},
+ {id:"Q-09",group:"بيانات الأصل",title:"تحديد الموقع الجغرافي",type:"P",block:true,aff:"FR-030, NFR-006",
+  ctx:"الأصول المذكورة في الـ Brief (أعمدة إنارة، وأشجار، ولوحات) هي أصول نقطية. ما اتحددش إزاي الموقع بيتحدد.",
+  parts:[{k:"choice",key:"opt",label:"طريقة تحديد الموقع",rec:"A",opts:[
+    {id:"A",t:"نقطة واحدة، تتحدد بالضغط على الخريطة، أو بزرار «موقعي الحالي» (GPS)، أو بإدخال الإحداثيات. والنظام يرفض أي موقع برا حدود المملكة",p:"بيغطي المكتب والميدان، وبيمنع الأخطاء الواضحة",c:"—"},
+    {id:"B",t:"نقطة بالضغط على الخريطة بس",p:"أبسط",c:"أصعب على المستخدم في الميدان"},
+    {id:"C",t:"دعم خطوط ومساحات كمان (مثلًا طريق أو حديقة)",p:"بيغطي أنواع أصول أكتر",c:"تعقيد كبير، ومش مذكور في الـ Brief"}]}]},
+ {id:"Q-10",group:"بيانات الأصل",title:"الأصول المتقاربة (منع التسجيل المكرر)",type:"P",block:true,aff:"FR-035",
+  ctx:"الـ Brief طلب إن النظام يتعرف على الأصول المتقاربة عشان ما نسجلش نفس الأصل مرتين. ما اتحددش المسافة، ولا هل المقارنة مع نفس التصنيف بس، ولا النظام يحذّر ولا يمنع.",
+  parts:[{k:"choice",key:"opt",label:"سلوك النظام لما يلاقي أصل قريب",rec:"A",opts:[
+    {id:"A",t:"تحذير بيعرض الأصول القريبة، والـ Admin يقدر يكمل الحفظ",p:"بيمنع التكرار من غير ما يعطل الحالات الحقيقية",c:"ممكن يتجاهل التحذير"},
+    {id:"B",t:"منع كامل",p:"ما فيش تكرار نهائيًا",c:"بيمنع حالات حقيقية، زي صف أعمدة إنارة على مسافات قصيرة"},
+    {id:"C",t:"تحذير، وعشان يكمل الحفظ لازم يكتب السبب",p:"توازن، وفيه توثيق",c:"خطوة زيادة على المستخدم"}]},
+   {k:"choice",key:"scope",label:"المقارنة مع:",rec:"A",opts:[{id:"A",t:"نفس التصنيف بس"},{id:"B",t:"كل التصنيفات"}]},
+   {k:"text",key:"dist",label:"المسافة بالمتر (توصيتنا: 10 متر)",placeholder:"10"}]},
+ {id:"Q-11",group:"بيانات الأصل",title:"متابعة الحالة",type:"P",block:false,aff:"FR-011",
+  ctx:"الـ Brief قال «متابعة حالتها». مش واضح هل المطلوب الحالة الحالية بس، ولا تاريخ تغيّر الحالة كمان.",
+  parts:[{k:"choice",key:"opt",label:"متابعة الحالة",rec:"B",opts:[
+    {id:"A",t:"الحالة الحالية بس",p:"أبسط",c:"ما نقدرش نعرف الأصل اتعطل إمتى ولا كام مرة"},
+    {id:"B",t:"سجل بسيط لكل تغيير في الحالة (القديمة، والجديدة، مين غيّرها، وإمتى) بيظهر في تفاصيل الأصل",p:"متابعة حقيقية، وتعقيده بسيط",c:"شاشة تفاصيل أطول شوية"}]}]},
+ {id:"Q-12",group:"بيانات الأصل",title:"حذف الأصل",type:"P",block:true,aff:"FR-012",ctx:"الحذف يبقى بعد تأكيد في الحالتين.",
+  parts:[{k:"choice",key:"opt",label:"نوع الحذف",rec:"A",opts:[
+    {id:"A",t:"حذف منطقي (أرشفة): الأصل بيختفي من كل الشاشات والإحصائيات، لكن بيفضل محفوظ ويرجع لو احتجناه",p:"ما فيش فقد للبيانات لو اتحذف بالغلط، ومناسب لحماية البيانات والمراجعة",c:"بيانات متخزنة أكتر (بسيط مع 10,000 أصل)"},
+    {id:"B",t:"حذف نهائي",p:"أبسط",c:"لو اتحذف بالغلط مش هيرجع"}]}]},
+ {id:"Q-13",group:"بيانات الأصل",title:"التصنيفات",type:"PQ",block:true,aff:"FR-020",ctx:"",
+  parts:[{k:"choice",key:"opt",label:"(أ) حذف تصنيف عليه أصول",rec:"A",opts:[
+    {id:"A",t:"منع الحذف طول ما عليه أصول، مع رسالة بعددها",p:"ما فيش أصول من غير تصنيف",c:"لازم ننقل الأصول لتصنيف تاني الأول"},
+    {id:"B",t:"الحذف يطلب تصنيف بديل، والنظام ينقل الأصول ليه",p:"مرن",c:"خطوة إضافية في الشاشة"},
+    {id:"C",t:"حذف التصنيف وكل أصوله",p:"—",c:"خطر فقد بيانات كبير"}]},
+   {k:"text",key:"list",label:"(ب) إيه التصنيفات اللي نبدأ بيها؟ الـ Brief ذكر كأمثلة: أعمدة الإنارة، والأشجار، واللوحات الإرشادية.",placeholder:"أعمدة الإنارة، الأشجار، اللوحات الإرشادية، …"}]},
+ {id:"Q-14",group:"بيانات الأصل",title:"البحث والتصفية",type:"P",block:true,aff:"FR-016, FR-034",
+  ctx:"اقتراحنا: بحث نصي برقم الأصل أو اسمه، وتصفية بالتصنيف والحالة وفترة تاريخ التسجيل. والبحث والتصفية بيشتغلوا على الخريطة وعلى قائمة الأصول مع بعض.",
+  parts:[{k:"choice",key:"opt",label:"البحث والتصفية",rec:"A",opts:[
+    {id:"A",t:"زي الاقتراح فوق",p:"بيغطي الاستخدام الأساسي، وبسيط",c:"—"},
+    {id:"B",t:"الاقتراح + بحث بالمكان (اسم حي أو شارع)",p:"مفيد للمستخدم في الميدان",c:"محتاج خدمة بحث أماكن، ويمكن تكون مدفوعة (Q-19)"}]},
+   {k:"yn",key:"list",label:"موافق إن يبقى فيه شاشة قائمة للأصول (جدول) جنب الخريطة؟ (الـ Brief ما ذكرهاش صراحة)"}]},
+ {id:"Q-15",group:"حماية البيانات والتشغيل",title:"سجل التعديلات (Audit Trail)",type:"P",block:false,aff:"NFR-003, NFR-004",
+  ctx:"الـ Brief طلب مراعاة حماية البيانات.",
+  parts:[{k:"choice",key:"opt",label:"سجل التعديلات",rec:"A",opts:[
+    {id:"A",t:"النظام يسجل مين أضاف أو عدّل أو حذف أي أصل أو تصنيف، وإمتى، والسجل يظهر للـ Admin",p:"مساءلة وحماية بيانات، وبيساعد في المراجعة",c:"شاشة إضافية"},
+    {id:"B",t:"ما فيش سجل",p:"أبسط",c:"ما نقدرش نعرف مين غيّر إيه"}]}]},
+ {id:"Q-16",group:"حماية البيانات والتشغيل",title:"استيراد وتصدير البيانات",type:"Q",block:false,aff:"Scope",
+  ctx:"10,000 أصل لو اتسجلوا واحد واحد هياخدوا وقت كبير. لو الإجابة لأ، نسيب الاتنين برا النسخة الأولى.",
+  parts:[{k:"yn",key:"import",label:"هل عندكم بيانات أصول موجودة (Excel أو ملفات GIS) محتاجين نستوردها؟"},
+         {k:"yn",key:"export",label:"هل محتاجين تصدير البيانات (مثلًا Excel)؟"},
+         {k:"text",key:"details",label:"تفاصيل (نوع الملفات، عدد الأصول تقريبًا …)",optional:true}]},
+ {id:"Q-17",group:"حماية البيانات والتشغيل",title:"اللغة الافتراضية",type:"P",block:false,aff:"FR-050",
+  ctx:"المستخدم يقدر يغيّر اللغة في أي وقت، واختياره يتحفظ.",
+  parts:[{k:"choice",key:"opt",label:"اللغة الافتراضية",rec:"A",recText:"العربي، لأن الاستخدام داخل المملكة.",opts:[{id:"A",t:"العربي"},{id:"B",t:"الإنجليزي"}]}]},
+ {id:"Q-18",group:"حماية البيانات والتشغيل",title:"الاستخدام من غير إنترنت في الميدان",type:"P",block:false,aff:"FR-060",ctx:"",
+  parts:[{k:"choice",key:"opt",label:"العمل من غير إنترنت",rec:"A",recText:"Option A للنسخة الأولى.",opts:[
+    {id:"A",t:"النظام يحتاج اتصال بالإنترنت (النسخة الأولى)",p:"بسيط وسريع في التنفيذ",c:"ما ينفعش التسجيل في مكان ما فيهوش شبكة"},
+    {id:"B",t:"تسجيل من غير إنترنت ومزامنة بعدين",p:"مناسب لأماكن ضعيفة الشبكة",c:"تعقيد كبير (تعارض البيانات والمزامنة)"}]}]},
+ {id:"Q-19",group:"حماية البيانات والتشغيل",title:"الاستضافة وخدمات الخرائط",type:"Q",block:false,aff:"NFR-004, Planning",ctx:"الإجابة دي بتأثر على القرارات التقنية في مرحلة الـ Planning.",
+  parts:[{k:"text",key:"hosting",label:"هل فيه اشتراطات على مكان استضافة النظام والبيانات؟ (مثلًا لازم داخل المملكة، أو على سيرفرات الجهة، أو ممنوع Cloud)",placeholder:"مثال: لا يوجد اشتراط / سيرفرات الجهة فقط …"},
+   {k:"choice",key:"maps",label:"خدمات الخرائط",rec:"",opts:[
+    {id:"A",t:"مسموح خدمات مدفوعة (زي Google Maps)"},
+    {id:"B",t:"نلتزم بخرائط مجانية مفتوحة المصدر (زي OpenStreetMap)"},
+    {id:"C",t:"مفيش تفضيل، اختاروا الأنسب"}]}]}
+];
+
+const KEY = "geoassets-bo-answers-v0.1";
+let S = load();
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {name:"",a:{}}; }catch(e){ return {name:"",a:{}}; } }
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  const t = new Date(); document.getElementById("saved").textContent = "اتحفظ " + t.toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+  refresh();
+}
+const ans = (q,key) => (S.a[q]||{})[key] || "";
+function setAns(q,key,v){ S.a[q] = S.a[q]||{}; S.a[q][key]=v; save(); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function isDone(q){
+  return q.parts.every(p => p.optional || (ans(q.id,p.key)||"").trim() !== "");
+}
+const typeChip = t => t==="Q" ? '<span class="chip ques">Question</span>' :
+                     t==="P" ? '<span class="chip prop">Proposal</span>' :
+                     '<span class="chip prop">Proposal</span><span class="chip ques">Question</span>';
+
+function render(){
+  const root = document.getElementById("questions"); let html = ""; let g = "";
+  Q.forEach(q => {
+    if(q.group!==g){ g=q.group; html += `<h2 class="group">${esc(g)}</h2>`; }
+    html += `<article class="card" id="${q.id}" aria-labelledby="${q.id}-h">
+      <h3 id="${q.id}-h"><span class="qid">${q.id}</span> ${esc(q.title)}</h3>
+      <div>${typeChip(q.type)}${q.block?'<span class="chip block">يوقف الـ Design</span>':''}<span class="chip aff">${esc(q.aff)}</span></div>
+      ${q.ctx?`<p class="ctx">${esc(q.ctx)}</p>`:""}`;
+    q.parts.forEach(p => {
+      const name = `${q.id}__${p.key}`, cur = ans(q.id,p.key);
+      html += `<div class="part"><div class="plabel" id="${name}-l">${esc(p.label)}${p.optional?' <small style="color:var(--muted);font-weight:400">(اختياري)</small>':''}</div>`;
+      if(p.k==="choice"){
+        html += `<div class="opts" role="radiogroup" aria-labelledby="${name}-l">`;
+        p.opts.forEach(o => {
+          const sel = cur===o.id;
+          html += `<label class="opt${sel?" sel":""}"><input type="radio" name="${name}" value="${o.id}" ${sel?"checked":""} data-q="${q.id}" data-k="${p.key}">
+            <div><span class="olabel">Option ${o.id} — ${esc(o.t)}</span>${p.rec===o.id?'<span class="rec">توصيتنا</span>':''}
+            ${o.p||o.c?`<div class="pc"><div><b>المميزات</b>${esc(o.p||"—")}</div><div><b>العيوب</b>${esc(o.c||"—")}</div></div>`:""}</div></label>`;
+        });
+        html += `</div>`;
+        if(p.recText || p.rec) html += `<div class="recnote"><b>التوصية:</b> ${esc(p.recText || ("Option "+p.rec))}</div>`;
+      } else if(p.k==="yn"){
+        html += `<div class="yn" role="radiogroup" aria-labelledby="${name}-l">`;
+        [["نعم","نعم"],["لا","لا"]].forEach(([v,l]) => {
+          html += `<label class="${cur===v?"sel":""}"><input type="radio" name="${name}" value="${v}" ${cur===v?"checked":""} data-q="${q.id}" data-k="${p.key}">${l}</label>`;
+        });
+        html += `</div>`;
+      } else {
+        html += `<textarea aria-labelledby="${name}-l" data-q="${q.id}" data-k="${p.key}" placeholder="${esc(p.placeholder||"")}">${esc(cur)}</textarea>`;
+      }
+      html += `</div>`;
+    });
+    const note = ans(q.id,"_note");
+    html += `<details class="note"${note?" open":""}><summary>إضافة ملاحظة أو تعديل على الاقتراح</summary>
+      <textarea data-q="${q.id}" data-k="_note" aria-label="ملاحظة على ${q.id}">${esc(note)}</textarea></details></article>`;
+  });
+  root.innerHTML = html;
+  root.querySelectorAll("input[type=radio]").forEach(el => el.addEventListener("change", e => {
+    setAns(e.target.dataset.q, e.target.dataset.k, e.target.value);
+    const grp = e.target.closest(".opts, .yn");
+    grp.querySelectorAll("label").forEach(l => l.classList.toggle("sel", l.contains(e.target)));
+  }));
+  root.querySelectorAll("textarea").forEach(el => el.addEventListener("input", e => setAns(e.target.dataset.q, e.target.dataset.k, e.target.value)));
+  refresh();
+}
+
+function refresh(){
+  const done = Q.filter(isDone).length;
+  document.getElementById("count").textContent = `${done} / ${Q.length} اتجاوب`;
+  document.getElementById("pbar").style.width = (done/Q.length*100)+"%";
+  Q.forEach(q => { const c=document.getElementById(q.id); if(c) c.classList.toggle("done", isDone(q)); });
+  let t = `<thead><tr><th>ID</th><th>الموضوع</th><th>النوع</th><th>يوقف الـ Design؟</th><th>الحالة</th></tr></thead><tbody>`;
+  Q.forEach(q => {
+    t += `<tr><td class="ltr"><a href="#${q.id}">${q.id}</a></td><td>${esc(q.title)}</td><td>${q.type==="Q"?"Question":q.type==="P"?"Proposal":"Proposal + Question"}</td><td>${q.block?"نعم":"لا"}</td>
+      <td>${isDone(q)?'<span class="st-ok">✓ اتجاوب</span>':'<span class="st-no">لسه</span>'}</td></tr>`;
+  });
+  document.getElementById("summary").innerHTML = t + "</tbody>";
+}
+
+function answerText(q,p){
+  const v = ans(q.id,p.key);
+  if(!v || !v.trim()) return "— (no answer)";
+  if(p.k==="choice"){
+    const o = p.opts.find(x=>x.id===v);
+    return `Option ${v} — ${o?o.t:""}${p.rec===v?" (توصية الفريق)":""}`;
+  }
+  return v.trim();
+}
+function buildMd(){
+  const d = new Date().toISOString().slice(0,10);
+  const done = Q.filter(isDone).length;
+  let md = `# GeoAssets — Business Owner Answers\n\n| | |\n|---|---|\n| Questionnaire | questions-for-bo.md v0.1 |\n| Answered by | ${S.name||"—"} |\n| Date | ${d} |\n| Answered | ${done} / ${Q.length} |\n\n`;
+  md += `## Summary\n\n| ID | Topic | Answer |\n|---|---|---|\n`;
+  Q.forEach(q => {
+    const main = q.parts.map(p => p.k==="choice" ? (ans(q.id,p.key)?"Option "+ans(q.id,p.key):"—") : (ans(q.id,p.key)||"—").replace(/\n/g," ")).join(" · ");
+    md += `| ${q.id} | ${q.title} | ${main.replace(/\|/g,"/")} |\n`;
+  });
+  md += `\n## Details\n`;
+  Q.forEach(q => {
+    md += `\n### ${q.id} — ${q.title}\n`;
+    q.parts.forEach(p => { md += `- **${p.label}**\n  ${answerText(q,p).replace(/\n/g,"\n  ")}\n`; });
+    const n = ans(q.id,"_note"); if(n.trim()) md += `- **ملاحظة:** ${n.trim().replace(/\n/g,"\n  ")}\n`;
+  });
+  return md;
+}
+function flash(m){ const el=document.getElementById("msg"); el.textContent=m; setTimeout(()=>{ if(el.textContent===m) el.textContent=""; },6000); }
+function exportFile(){
+  const pending = Q.length - Q.filter(isDone).length;
+  const blob = new Blob(["﻿"+buildMd()], {type:"text/markdown;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `geoassets-bo-answers-${new Date().toISOString().slice(0,10)}.md`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  flash(pending ? `الملف نزل. لسه فيه ${pending} سؤال ما اتجاوبش، وتقدر تكمل وتصدّر تاني.` : "الملف نزل. ابعته لفريق التحليل.");
+}
+document.getElementById("exportTop").onclick = exportFile;
+document.getElementById("exportBottom").onclick = exportFile;
+document.getElementById("copyBtn").onclick = async () => {
+  try{ await navigator.clipboard.writeText(buildMd()); flash("الإجابات اتنسخت. تقدر تلصقها في رسالة."); }
+  catch(e){ flash("ما قدرتش أنسخ. استخدم زرار «تصدير الإجابات» بداله."); }
+};
+let resetArmed = false;
+document.getElementById("resetBtn").onclick = (e) => {
+  if(!resetArmed){ resetArmed = true; e.target.textContent = "متأكد؟ دوس تاني للمسح"; setTimeout(()=>{resetArmed=false; e.target.textContent="مسح كل الإجابات";},4000); return; }
+  S = {name:"",a:{}}; save(); document.getElementById("ansName").value=""; render(); resetArmed=false; e.target.textContent="مسح كل الإجابات"; flash("اتمسحت كل الإجابات.");
+};
+document.getElementById("acceptAll").onclick = () => {
+  let n=0;
+  Q.forEach(q => q.parts.forEach(p => { if(p.k==="choice" && p.rec && !ans(q.id,p.key)){ S.a[q.id]=S.a[q.id]||{}; S.a[q.id][p.key]=p.rec; n++; } }));
+  save(); render();
+  flash(n ? `اتعمدت التوصية في ${n} اختيار. الأسئلة اللي من غير توصية (أسئلة نعم/لا والنصوص) لسه محتاجة إجابتك.` : "مفيش اختيارات ليها توصية ولسه ما اتجاوبتش.");
+};
+document.getElementById("jumpNext").onclick = () => {
+  const q = Q.find(x=>!isDone(x));
+  if(q){ const el=document.getElementById(q.id); el.scrollIntoView({behavior:"smooth"}); const f=el.querySelector("input,textarea"); if(f) f.focus({preventScroll:true}); }
+  else flash("كل الأسئلة اتجاوبت.");
+};
+const nameEl = document.getElementById("ansName");
+nameEl.value = S.name || ""; nameEl.addEventListener("input", e => { S.name = e.target.value; save(); });
+render();
+</script>
+</body>
+</html>

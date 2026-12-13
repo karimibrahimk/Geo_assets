@@ -1,0 +1,20 @@
+node_modules/
+dist/
+build/
+.env
+*.log
+.claude/settings.local.json
+
+# Reused skills from earlier private projects: kept locally, not published (unknown license)
+.claude/skills/better-accessibility/
+.claude/skills/better-colors/
+.claude/skills/better-interface/
+.claude/skills/better-layout/
+.claude/skills/better-typography/
+.claude/skills/better-ui/
+.claude/skills/better-writing/
+.claude/skills/break/
+.claude/skills/build-design/
+.claude/skills/interface-review/
+.claude/skills/state-machine/
+.claude/skills/variant/

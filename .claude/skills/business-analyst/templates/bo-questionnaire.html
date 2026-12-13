@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{PROJECT}} — أسئلة للـ Business Owner</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --ink:#1d2330; --muted:#5b6475; --line:#e2e5eb;
+    --brand:#0f6e5c; --brand-soft:#e6f3f0; --warn:#9a5b00; --warn-soft:#fff4e0;
+    --q:#3a4fb0; --q-soft:#eaedfb; --ok:#1c7a3e; --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font:16px/1.7 "Segoe UI",Tahoma,"Noto Sans Arabic","Geeza Pro",Arial,sans-serif}
+  .wrap{max-width:900px;margin:0 auto;padding:24px 16px 120px}
+  header h1{margin:0 0 4px;font-size:1.6rem}
+  header p{margin:0;color:var(--muted)}
+  .intro{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 20px;margin:20px 0}
+  .intro ul{margin:8px 0 0;padding-inline-start:20px}
+  .who{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+  .who label{font-weight:600}
+  input[type=text],textarea{font:inherit;border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;background:#fff;color:inherit}
+  textarea{min-height:64px;resize:vertical}
+  input[type=text]:focus,textarea:focus,button:focus-visible,.opt:focus-within{outline:3px solid #9fd3c7;outline-offset:1px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 20px}
+  button{font:inherit;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;min-height:44px}
+  button.primary{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+  button.ghost{background:transparent}
+  button.danger{color:#a12020}
+  .chip{display:inline-block;font-size:.78rem;font-weight:600;padding:2px 10px;border-radius:999px;margin-inline-end:6px;white-space:nowrap}
+  .chip.prop{background:var(--brand-soft);color:var(--brand)}
+  .chip.ques{background:var(--q-soft);color:var(--q)}
+  .chip.block{background:var(--warn-soft);color:var(--warn)}
+  .chip.aff{background:#f0f1f4;color:var(--muted);font-weight:500;direction:ltr}
+  h2.group{font-size:1.15rem;margin:32px 0 12px;color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin:14px 0;scroll-margin-top:90px}
+  .card.done{border-inline-start:5px solid var(--ok)}
+  .card h3{margin:0 0 8px;font-size:1.1rem;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+  .card h3 .qid{font-family:Consolas,monospace;direction:ltr;color:var(--muted)}
+  .ctx{color:var(--muted);margin:6px 0 12px}
+  .part{margin:14px 0 0}
+  .part > .plabel{font-weight:600;margin-bottom:6px}
+  .opts{display:grid;gap:8px}
+  .opt{display:grid;grid-template-columns:auto 1fr;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff}
+  .opt:hover{border-color:#b9c0cc}
+  .opt input{margin-top:6px;width:18px;height:18px;accent-color:var(--brand)}
+  .opt.sel{border-color:var(--brand);background:var(--brand-soft)}
+  .opt .olabel{font-weight:600}
+  .opt .pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:.92rem;margin-top:4px}
+  .opt .pc div b{display:block;font-size:.8rem;color:var(--muted)}
+  .opt .rec{font-size:.75rem;background:var(--brand);color:#fff;border-radius:999px;padding:1px 8px;margin-inline-start:6px;font-weight:600}
+  .recnote{background:var(--brand-soft);border-radius:8px;padding:8px 12px;margin-top:10px;font-size:.95rem}
+  .yn{display:flex;gap:8px;flex-wrap:wrap}
+  .yn label{border:1px solid var(--line);border-radius:999px;padding:6px 16px;cursor:pointer;background:#fff}
+  .yn label.sel{border-color:var(--brand);background:var(--brand-soft);font-weight:600}
+  .yn input{position:absolute;opacity:0;pointer-events:none}
+  .note{margin-top:12px}
+  .note summary{cursor:pointer;color:var(--muted);font-size:.95rem}
+  .bar{position:sticky;top:0;z-index:5;background:rgba(245,246,248,.95);backdrop-filter:blur(4px);padding:10px 0;border-bottom:1px solid var(--line)}
+  .bar .inner{max-width:900px;margin:0 auto;padding:0 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .progress{flex:1;min-width:160px;height:10px;background:#dfe3ea;border-radius:999px;overflow:hidden}
+  .progress span{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+  .count{font-weight:600;white-space:nowrap}
+  .saved{color:var(--muted);font-size:.85rem}
+  .summary-table{width:100%;border-collapse:collapse;background:#fff;border-radius:var(--radius);overflow:hidden;font-size:.92rem}
+  .summary-table th,.summary-table td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:start;vertical-align:top}
+  .summary-table th{background:#f0f1f4}
+  .summary-table a{color:inherit}
+  .st-ok{color:var(--ok);font-weight:600}.st-no{color:var(--warn)}
+  .end{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-top:28px}
+  .msg{margin-top:10px;font-weight:600}
+  .ltr{direction:ltr;unicode-bidi:isolate}
+  @media (max-width:600px){ .opt .pc{grid-template-columns:1fr} .card{padding:14px} }
+  @media print{ .bar,.toolbar,.end button{display:none} body{background:#fff} .card{break-inside:avoid} }
+</style>
+</head>
+<body>
+<div class="bar" role="region" aria-label="التقدم">
+  <div class="inner">
+    <span class="count" id="count">0</span>
+    <div class="progress" aria-hidden="true"><span id="pbar"></span></div>
+    <span class="saved" id="saved" aria-live="polite"></span>
+    <button class="primary" type="button" id="exportTop">تصدير الإجابات</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <header>
+    <h1>{{PROJECT}} — أسئلة ومقترحات للـ Business Owner</h1>
+    <p>Phase 01 — Business Analysis · Version {{VERSION}} · {{DATE}}</p>
+  </header>
+
+  <section class="intro">
+    <p>راجعنا الـ Business Brief، وطلعنا منه <b>{{N_FEATURES}} Features</b> و<b>{{N_FR}} Requirement</b> و<b>{{N_NFR}} NFR</b>.
+       فيه نقاط مش محددة في الـ Brief، ومحتاجين فيها قرارك قبل ما نبدأ الـ Design.</p>
+    <ul>
+      <li><span class="chip ques">Question</span> قرار Business. محتاجين إجابتك، وما اقترحناش فيه حاجة.</li>
+      <li><span class="chip prop">Proposal</span> حطينا لك البدائل وكل بديل بمميزاته وعيوبه، ومعاه توصيتنا. اختار البديل اللي يناسبك.</li>
+      <li><span class="chip block">يوقف الـ Design</span> لازم يترد عليه قبل ما نبدأ تصميم الشاشات.</li>
+    </ul>
+    <p style="margin-top:8px">إجاباتك <b>بتتحفظ أوتوماتيك</b> على جهازك، فتقدر تقفل الصفحة وترجع تكمل.
+       لما تخلص، دوس <b>«تصدير الإجابات»</b> وابعت الملف اللي هينزل.</p>
+    <div class="who">
+      <div style="flex:1;min-width:220px"><label for="ansName">الاسم</label><input type="text" id="ansName" autocomplete="name"></div>
+    </div>
+    <div class="toolbar">
+      <button type="button" id="acceptAll">اعتمد كل التوصيات للأسئلة اللي لسه ما اتجاوبتش</button>
+      <button type="button" class="ghost" id="jumpNext">روح لأول سؤال ما اتجاوبش</button>
+    </div>
+  </section>
+
+  <h2 class="group">ملخص الأسئلة</h2>
+  <table class="summary-table" id="summary"></table>
+
+  <div id="questions"></div>
+
+  <section class="end">
+    <h2 style="margin-top:0">إنهاء وتصدير</h2>
+    <p>الملف اللي هينزل بصيغة Markdown، وفيه كل إجاباتك وملاحظاتك. ابعته لفريق التحليل، وهيتسجل في الـ Repo كقرارات رسمية (<span class="ltr">DEC-xx</span>).</p>
+    <div class="toolbar">
+      <button class="primary" type="button" id="exportBottom">تصدير الإجابات (ملف)</button>
+      <button type="button" id="copyBtn">نسخ الإجابات كنص</button>
+      <button type="button" class="ghost" onclick="window.print()">طباعة</button>
+      <button type="button" class="danger" id="resetBtn">مسح كل الإجابات</button>
+    </div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </section>
+</div>
+
+<script>
+/* Source of truth for content: docs/01-business/questions-for-bo.md. Keep both in sync. */
+const Q = [
+ /* ===== REPLACE with the questions from questions-for-bo.md (same IDs, same wording) =====
+  Schema:
+  { id:"Q-01", group:"<section title>", title:"<short title>",
+    type:"Q" (Question) | "P" (Proposal) | "PQ" (both), block:true|false (blocks Design?), aff:"FR-001, FR-004",
+    ctx:"<context, may be empty>",
+    parts:[
+      {k:"choice", key:"opt", label:"...", rec:"A"|"" , recText:"optional custom recommendation text",
+       opts:[{id:"A", t:"option text", p:"pros", c:"cons"}, ...]},      // p/c optional (omit for plain choices)
+      {k:"yn",   key:"x", label:"yes/no question"},
+      {k:"text", key:"y", label:"free text", placeholder:"...", optional:true}
+    ]}
+  Rules: a Question has no rec (rec:""). Every part is required unless optional:true.
+ */
+ {id:"Q-01",group:"Example group",title:"Example proposal",type:"P",block:true,aff:"FR-001",
+  ctx:"Context of the gap.",
+  parts:[{k:"choice",key:"opt",label:"Choose",rec:"A",opts:[
+    {id:"A",t:"Option A",p:"pros",c:"cons"},{id:"B",t:"Option B",p:"pros",c:"cons"}]}]},
+ {id:"Q-02",group:"Example group",title:"Example question",type:"Q",block:false,aff:"FR-002",ctx:"",
+  parts:[{k:"yn",key:"ans",label:"Yes/no question?"},{k:"text",key:"more",label:"Details",optional:true}]}
+];
+
+const KEY = "{{PROJECT_SLUG}}-bo-answers-v{{VERSION}}";
+let S = load();
+function load(){ try{ return JSON.parse(localStorage.getItem(KEY)) || {name:"",a:{}}; }catch(e){ return {name:"",a:{}}; } }
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){}
+  const t = new Date(); document.getElementById("saved").textContent = "اتحفظ " + t.toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"});
+  refresh();
+}
+const ans = (q,key) => (S.a[q]||{})[key] || "";
+function setAns(q,key,v){ S.a[q] = S.a[q]||{}; S.a[q][key]=v; save(); }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function isDone(q){
+  return q.parts.every(p => p.optional || (ans(q.id,p.key)||"").trim() !== "");
+}
+const typeChip = t => t==="Q" ? '<span class="chip ques">Question</span>' :
+                     t==="P" ? '<span class="chip prop">Proposal</span>' :
+                     '<span class="chip prop">Proposal</span><span class="chip ques">Question</span>';
+
+function render(){
+  const root = document.getElementById("questions"); let html = ""; let g = "";
+  Q.forEach(q => {
+    if(q.group!==g){ g=q.group; html += `<h2 class="group">${esc(g)}</h2>`; }
+    html += `<article class="card" id="${q.id}" aria-labelledby="${q.id}-h">
+      <h3 id="${q.id}-h"><span class="qid">${q.id}</span> ${esc(q.title)}</h3>
+      <div>${typeChip(q.type)}${q.block?'<span class="chip block">يوقف الـ Design</span>':''}<span class="chip aff">${esc(q.aff)}</span></div>
+      ${q.ctx?`<p class="ctx">${esc(q.ctx)}</p>`:""}`;
+    q.parts.forEach(p => {
+      const name = `${q.id}__${p.key}`, cur = ans(q.id,p.key);
+      html += `<div class="part"><div class="plabel" id="${name}-l">${esc(p.label)}${p.optional?' <small style="color:var(--muted);font-weight:400">(اختياري)</small>':''}</div>`;
+      if(p.k==="choice"){
+        html += `<div class="opts" role="radiogroup" aria-labelledby="${name}-l">`;
+        p.opts.forEach(o => {
+          const sel = cur===o.id;
+          html += `<label class="opt${sel?" sel":""}"><input type="radio" name="${name}" value="${o.id}" ${sel?"checked":""} data-q="${q.id}" data-k="${p.key}">
+            <div><span class="olabel">Option ${o.id} — ${esc(o.t)}</span>${p.rec===o.id?'<span class="rec">توصيتنا</span>':''}
+            ${o.p||o.c?`<div class="pc"><div><b>المميزات</b>${esc(o.p||"—")}</div><div><b>العيوب</b>${esc(o.c||"—")}</div></div>`:""}</div></label>`;
+        });
+        html += `</div>`;
+        if(p.recText || p.rec) html += `<div class="recnote"><b>التوصية:</b> ${esc(p.recText || ("Option "+p.rec))}</div>`;
+      } else if(p.k==="yn"){
+        html += `<div class="yn" role="radiogroup" aria-labelledby="${name}-l">`;
+        [["نعم","نعم"],["لا","لا"]].forEach(([v,l]) => {
+          html += `<label class="${cur===v?"sel":""}"><input type="radio" name="${name}" value="${v}" ${cur===v?"checked":""} data-q="${q.id}" data-k="${p.key}">${l}</label>`;
+        });
+        html += `</div>`;
+      } else {
+        html += `<textarea aria-labelledby="${name}-l" data-q="${q.id}" data-k="${p.key}" placeholder="${esc(p.placeholder||"")}">${esc(cur)}</textarea>`;
+      }
+      html += `</div>`;
+    });
+    const note = ans(q.id,"_note");
+    html += `<details class="note"${note?" open":""}><summary>إضافة ملاحظة أو تعديل على الاقتراح</summary>
+      <textarea data-q="${q.id}" data-k="_note" aria-label="ملاحظة على ${q.id}">${esc(note)}</textarea></details></article>`;
+  });
+  root.innerHTML = html;
+  root.querySelectorAll("input[type=radio]").forEach(el => el.addEventListener("change", e => {
+    setAns(e.target.dataset.q, e.target.dataset.k, e.target.value);
+    const grp = e.target.closest(".opts, .yn");
+    grp.querySelectorAll("label").forEach(l => l.classList.toggle("sel", l.contains(e.target)));
+  }));
+  root.querySelectorAll("textarea").forEach(el => el.addEventListener("input", e => setAns(e.target.dataset.q, e.target.dataset.k, e.target.value)));
+  refresh();
+}
+
+function refresh(){
+  const done = Q.filter(isDone).length;
+  document.getElementById("count").textContent = `${done} / ${Q.length} اتجاوب`;
+  document.getElementById("pbar").style.width = (done/Q.length*100)+"%";
+  Q.forEach(q => { const c=document.getElementById(q.id); if(c) c.classList.toggle("done", isDone(q)); });
+  let t = `<thead><tr><th>ID</th><th>الموضوع</th><th>النوع</th><th>يوقف الـ Design؟</th><th>الحالة</th></tr></thead><tbody>`;
+  Q.forEach(q => {
+    t += `<tr><td class="ltr"><a href="#${q.id}">${q.id}</a></td><td>${esc(q.title)}</td><td>${q.type==="Q"?"Question":q.type==="P"?"Proposal":"Proposal + Question"}</td><td>${q.block?"نعم":"لا"}</td>
+      <td>${isDone(q)?'<span class="st-ok">✓ اتجاوب</span>':'<span class="st-no">لسه</span>'}</td></tr>`;
+  });
+  document.getElementById("summary").innerHTML = t + "</tbody>";
+}
+
+function answerText(q,p){
+  const v = ans(q.id,p.key);
+  if(!v || !v.trim()) return "— (no answer)";
+  if(p.k==="choice"){
+    const o = p.opts.find(x=>x.id===v);
+    return `Option ${v} — ${o?o.t:""}${p.rec===v?" (توصية الفريق)":""}`;
+  }
+  return v.trim();
+}
+function buildMd(){
+  const d = new Date().toISOString().slice(0,10);
+  const done = Q.filter(isDone).length;
+  let md = `# {{PROJECT}} — Business Owner Answers\n\n| | |\n|---|---|\n| Questionnaire | questions-for-bo.md v{{VERSION}} |\n| Answered by | ${S.name||"—"} |\n| Date | ${d} |\n| Answered | ${done} / ${Q.length} |\n\n`;
+  md += `## Summary\n\n| ID | Topic | Answer |\n|---|---|---|\n`;
+  Q.forEach(q => {
+    const main = q.parts.map(p => p.k==="choice" ? (ans(q.id,p.key)?"Option "+ans(q.id,p.key):"—") : (ans(q.id,p.key)||"—").replace(/\n/g," ")).join(" · ");
+    md += `| ${q.id} | ${q.title} | ${main.replace(/\|/g,"/")} |\n`;
+  });
+  md += `\n## Details\n`;
+  Q.forEach(q => {
+    md += `\n### ${q.id} — ${q.title}\n`;
+    q.parts.forEach(p => { md += `- **${p.label}**\n  ${answerText(q,p).replace(/\n/g,"\n  ")}\n`; });
+    const n = ans(q.id,"_note"); if(n.trim()) md += `- **ملاحظة:** ${n.trim().replace(/\n/g,"\n  ")}\n`;
+  });
+  return md;
+}
+function flash(m){ const el=document.getElementById("msg"); el.textContent=m; setTimeout(()=>{ if(el.textContent===m) el.textContent=""; },6000); }
+function exportFile(){
+  const pending = Q.length - Q.filter(isDone).length;
+  const blob = new Blob(["﻿"+buildMd()], {type:"text/markdown;charset=utf-8"});
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = `{{PROJECT_SLUG}}-bo-answers-${new Date().toISOString().slice(0,10)}.md`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+  flash(pending ? `الملف نزل. لسه فيه ${pending} سؤال ما اتجاوبش، وتقدر تكمل وتصدّر تاني.` : "الملف نزل. ابعته لفريق التحليل.");
+}
+document.getElementById("exportTop").onclick = exportFile;
+document.getElementById("exportBottom").onclick = exportFile;
+document.getElementById("copyBtn").onclick = async () => {
+  try{ await navigator.clipboard.writeText(buildMd()); flash("الإجابات اتنسخت. تقدر تلصقها في رسالة."); }
+  catch(e){ flash("ما قدرتش أنسخ. استخدم زرار «تصدير الإجابات» بداله."); }
+};
+let resetArmed = false;
+document.getElementById("resetBtn").onclick = (e) => {
+  if(!resetArmed){ resetArmed = true; e.target.textContent = "متأكد؟ دوس تاني للمسح"; setTimeout(()=>{resetArmed=false; e.target.textContent="مسح كل الإجابات";},4000); return; }
+  S = {name:"",a:{}}; save(); document.getElementById("ansName").value=""; render(); resetArmed=false; e.target.textContent="مسح كل الإجابات"; flash("اتمسحت كل الإجابات.");
+};
+document.getElementById("acceptAll").onclick = () => {
+  let n=0;
+  Q.forEach(q => q.parts.forEach(p => { if(p.k==="choice" && p.rec && !ans(q.id,p.key)){ S.a[q.id]=S.a[q.id]||{}; S.a[q.id][p.key]=p.rec; n++; } }));
+  save(); render();
+  flash(n ? `اتعمدت التوصية في ${n} اختيار. الأسئلة اللي من غير توصية (أسئلة نعم/لا والنصوص) لسه محتاجة إجابتك.` : "مفيش اختيارات ليها توصية ولسه ما اتجاوبتش.");
+};
+document.getElementById("jumpNext").onclick = () => {
+  const q = Q.find(x=>!isDone(x));
+  if(q){ const el=document.getElementById(q.id); el.scrollIntoView({behavior:"smooth"}); const f=el.querySelector("input,textarea"); if(f) f.focus({preventScroll:true}); }
+  else flash("كل الأسئلة اتجاوبت.");
+};
+const nameEl = document.getElementById("ansName");
+nameEl.value = S.name || ""; nameEl.addEventListener("input", e => { S.name = e.target.value; save(); });
+render();
+</script>
+</body>
+</html>
