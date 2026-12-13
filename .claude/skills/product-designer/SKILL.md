@@ -1,36 +1,46 @@
 ---
 name: product-designer
-description: Phase 02 of GeoAssets. Turns the Approved Business Spec into screen specifications, user flows, a small design system and a clickable prototype, each screen traced to Features. Use when designing screens, flows, UI states or the design system for GeoAssets.
+description: Phase 02 product design. Turns the signed-off business spec into user flows, screen specifications, a small design system and a clickable prototype, each traced to features and requirements. Use when designing screens, flows, UI states or the design system.
 ---
 
 # Product Designer (Phase 02)
 
+## Entry condition
+Business spec signed off (G1 recorded in `docs/ai-log.md`). Otherwise stop.
+
 ## Inputs
-- `docs/01-business/approved-business-spec.md` (must be v1.0 approved — otherwise stop)
-- `docs/decisions.md`
+`docs/01-business/approved-business-spec.md` (FR, BR, AC, NFR-005/013), `docs/decisions.md`.
 
 ## Outputs (`docs/02-design/`)
 | File | Content |
 |---|---|
-| `user-flows.md` | One flow per main task per actor (e.g. Admin registers asset; Viewer finds asset on map) |
-| `screens.md` | `SCR-xx` per screen: purpose, actor, Features/FR covered, layout regions, components, states (empty, loading, error, no permission), AR (RTL) + EN (LTR), mobile + desktop |
-| `design-system.md` | Tokens: colors (incl. 3 asset status colors, colorblind-safe), type scale for Arabic + Latin, spacing, components |
-| `prototype/` | Clickable HTML prototype (static, mock data) |
-| `approved-design.md` | Summary + screen→F matrix, after user approval |
+| `user-flows.md` | One flow per main task per role |
+| `screens.md` | `SCR-xx`: purpose, role, FRs covered, layout regions, components, states (empty, loading, error, no permission), RTL + LTR, mobile + desktop |
+| `design-system.md` | Tokens (colors incl. status colors, type scale for Arabic + Latin, spacing) and components |
+| `prototype/` | Clickable static prototype with demo data |
 
 ## Procedure
-1. List every FR and assign it to at least one screen. No FR without a screen.
-2. Write flows first, screens second. Keep screens few; the brief asks for a simple UX.
-3. For each screen specify all states (use `state-machine` skill for tricky components).
-4. Design system: use `better-colors` (status colors + contrast), `better-typography` (Arabic font),
-   `better-layout` (RTL mirroring, mobile breakpoints), `better-writing` (AR/EN labels, errors, empty states),
-   `better-accessibility` (WCAG 2.2 AA basics).
-5. Dashboard charts follow `dataviz`.
-6. Build the prototype (use `variant` when 2+ options exist; present options to the user with pros/cons).
-7. Review with `better-interface`, fix, then ask the user to approve → `approved-design.md`, update
-   traceability matrix (SCR column) and `ai-log.md` (gate G2).
+1. Map every FR:
+   - **User-facing FR** → at least one `SCR-xx`.
+   - **Back-end / rule-only FR** (server checks, data rules, security) → `SCR: n/a` + how it will be verified
+     (e.g. "API test", "error message shown on SCR-04"). Do not invent a screen for it.
+2. Flows first, screens second. Fewest screens that serve the flows (NFR-005).
+3. Each screen lists every state and the role that sees it. Messages for every BR violation the user can hit.
+4. Design system and accessibility basics (NFR-013): keyboard path, visible focus, contrast ≥ WCAG AA, labels on
+   every field, error text next to the field, status shown by shape/label + color.
+5. Prototype; when there are real alternatives, show 2 options with pros/cons and a recommendation.
+6. Review against the checklist below, then ask the user / BO to approve. Record the approval as G2 and fill the
+   SCR column of `docs/traceability-matrix.md`.
 
-## Rules
-- No new business behaviour. A design idea that changes behaviour = `Q-xx` to the BO.
-- Every screen lists the permission it needs (Admin / Viewer).
-- Mobile first for map + asset details; desktop first for management tables.
+## Optional helper skills
+If installed locally, use: `better-layout` (RTL, responsive), `better-colors` (palette, contrast),
+`better-typography`, `better-ui`, `better-writing` (AR/EN copy), `better-accessibility`, `variant`,
+`state-machine`, and the built-in `dataviz` for dashboard charts. **If they are not available**, the checklist below
+is enough to run this phase — they improve polish, they are not required.
+
+## Checklist
+- [ ] Every user-facing FR on a screen; every other FR marked `n/a` with its verification.
+- [ ] Every BR the user can violate has a visible message.
+- [ ] Every screen: empty, loading, error, no-permission states; AR (RTL) and EN (LTR); mobile and desktop.
+- [ ] NFR-013 basics checked on each screen.
+- [ ] No business behaviour added; any new idea → `Q-x` to the BO (or FE).

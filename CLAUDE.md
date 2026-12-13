@@ -10,12 +10,12 @@ Read `docs/00-brief/assignment-and-manager-guidance.md` before any work.
 ## Phase gates (never skip)
 | Phase | Skill | Gate to leave the phase |
 |---|---|---|
-| 01 Business Analysis | `business-analyst` | No OPEN item left + BO signs off `approved-business-spec.md` v1.0 |
-| 02 Product Design | `product-designer` (+ `better-*`, `build-design`, `variant`) | User approves `approved-design.md` |
-| 03 Planning | `tech-planner` → `readiness-check` | Readiness = PASS → **stop for manager review** |
-| 04 Implementation | `developer` (+ `run`, `simplify`, `code-review`) | All tasks done, unit tests green |
-| 05 Testing | `qa-tester` (+ `security-review`, `interface-review`, `break`) | No open P0/P1 bugs |
-| 06 Release | `release-manager` | FE + BE builds produced, release notes written |
+| 01 Business Analysis | `business-analyst` | Nothing OPEN + BO signs off the business spec (G1) |
+| 02 Product Design | `product-designer` (optional local helpers: `better-*`, `variant`) | Every user-facing FR on a screen, others `n/a` + verification; BO/user approval (G2) |
+| 03 Planning | `tech-planner` → `readiness-check` | Readiness = PASS → **stop for manager review** (G3) |
+| 04 Implementation | `developer` (+ `run`, `simplify`, `code-review`) | Every task meets its Definition of Done, suite green (G4) |
+| 05 Testing | `qa-tester` (+ `security-review`) | All mandatory TCs executed and PASS (no NOT RUN / BLOCKED without BO waiver), no open P0/P1, NFRs measured (G5) |
+| 06 Release | `release-manager` | Readiness checklist holds; build artifacts per tech spec; release notes (G6) |
 
 A phase starts only when the previous phase's gate is met. Record the gate result in `docs/ai-log.md`.
 
@@ -23,18 +23,20 @@ A phase starts only when the previous phase's gate is met. Record the gate resul
 | Prefix | Meaning | Links to |
 |---|---|---|
 | `F-xx` | Feature | brief section |
-| `FR-xxx` / `NFR-xxx` | Functional / non-functional requirement | F |
-| `Q-xx` | Question / proposal to BO | FR / F |
-| `DEC-xx` | Business decision by BO | Q |
-| `ADR-NNNN` | Technical decision (ours) | FR / NFR |
-| `SCR-xx` | Screen | F |
-| `T-xx` | Task | F, FR |
-| `TC-xx` | Test case | FR (its acceptance criteria) |
-| `BUG-xx` | Bug | T, F |
-| `REL-x` | Release | list of F |
+| `BR-xx` | Business rule (written once, may affect several features) | DEC / brief; F, FR |
+| `FR-xxx` / `NFR-xxx` | Functional / non-functional requirement (+ its AC) | F, BR |
+| `Q-xx` / `C-x` | Question to BO / interpretation to confirm | FR |
+| `DEC-xx` | Business decision by BO | Q, review, C |
+| `CR-xx` | Change request after sign-off | DEC, impacted items |
+| `ADR-NNNN` | Technical decision (ours; cost → BO approval) | FR / NFR |
+| `SCR-xx` | Screen (`n/a` for back-end / rule-only FRs) | FR |
+| `T-xx` | Task | F, FR, AC |
+| `TC-xxx` | Test case (mandatory / optional) | FR AC, BR |
+| `#n` | Bug = GitHub Issue (label `bug`) | T, F, TC |
+| `REL-x` | Release (git tag) | F shipped |
 
 IDs are **never renumbered or reused**. Removed items are marked `Dropped` with a reason.
-`docs/traceability-matrix.md` is updated at the end of every phase.
+`docs/traceability-matrix.md` is the status tracker (features, tasks, tests, bugs, CRs) — see `docs/methodology.md` §3–5.
 
 ## Boundaries
 **Always**
@@ -46,7 +48,7 @@ IDs are **never renumbered or reused**. Removed items are marked `Dropped` with 
 **Ask first**
 - Anything that changes business behaviour not stated in the brief → write it as `Q-xx`, do not decide.
 - Adding a dependency or service not listed in the Technical Spec.
-- Changing an approved document (create a new version instead).
+- Changing an approved document → change request (`CR-xx`, methodology §5), new version, never silent edits.
 
 **Never**
 - Invent business rules, numbers or fields ("assumptions"). Mark them `OPEN` instead.
@@ -65,6 +67,6 @@ docs/05-testing/      test cases, test report, bugs
 docs/06-release/      release notes, run guide
 docs/adr/             technical decisions (ADR-NNNN)
 docs/decisions.md     business decisions (DEC-xx)
-docs/methodology.md   where our skills came from and why
+docs/methodology.md   how we work: lifecycle, statuses, change management, skills
 .claude/skills/       our phase skills (reused UI/QA skills are local-only, see docs/methodology.md §2.2)
 ```

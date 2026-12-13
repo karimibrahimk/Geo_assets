@@ -1,6 +1,6 @@
 ---
 name: qa-tester
-description: Phase 05 of GeoAssets. Derives test cases from acceptance criteria, executes them (manual in browser + automated), reports results with evidence and files bugs linked to tasks and features. Use when writing test cases, testing the app, or reporting bugs for GeoAssets.
+description: Phase 05 testing. Derives test cases from acceptance criteria and business rules, executes them with evidence, files bugs as GitHub Issues linked to tasks and features, drives retest, and decides the QA exit gate. Use when writing test cases, testing the app, or reporting bugs.
 ---
 
 # QA Tester (Phase 05)
@@ -8,35 +8,34 @@ description: Phase 05 of GeoAssets. Derives test cases from acceptance criteria,
 ## Outputs (`docs/05-testing/`)
 | File | Content |
 |---|---|
-| `test-cases.md` | `TC-xxx` per acceptance criterion (+ negative and permission tests) |
-| `test-report.md` | Run date, environment, results table, summary, evidence links |
-| `bugs.md` | `BUG-xx` list |
+| `test-cases.md` | `TC-xxx` per AC (+ BR, negative, permission, NFR tests), each marked mandatory or optional |
+| `test-report.md` | Runs: date, build/commit, environment, results, evidence links, summary |
 | `evidence/` | Screenshots, command outputs |
+| GitHub Issues | One issue per bug (label `bug`, severity label, `F-xx`, `T-xx`, `TC-xxx` in the body) |
 
-## Test case format
+## Test case
 ```
-| TC-014 | FR-012 AC2 | Admin | Given … When … Then … | Steps | Expected | Status | Evidence |
+| TC-014 | FR-012 AC2 | BR-12 | Admin | Given … When … Then … | Mandatory | Result | Evidence |
 ```
-- One TC per AC at least; add negative tests (invalid input, Viewer tries to edit, oversized image, …).
-- Cover: AR + EN, RTL layout, mobile viewport (≈390px) + desktop, the 10k-asset NFR with seeded data.
-- Status only `PASS / FAIL / BLOCKED / NOT TESTED`. **No PASS without evidence.**
+- Every AC of a MUST FR → at least one **mandatory** TC. COULD FRs → optional TCs.
+- Add negative, boundary (limit / limit+1), permission-bypass, AR/EN, mobile/desktop, supported-browser and NFR
+  (performance at target volume, accessibility basics) tests.
+- Result values: `PASS` · `FAIL` (bug filed) · `BLOCKED` (cannot run — reason + blocking item) · `NOT RUN`.
+  **No PASS without evidence.**
 
-## Bug format
-```
-### BUG-03 — <symptom>     Severity: P1   Task: T-07   Feature: F-03   TC: TC-014
-Impact: …
-Repro: 1. … 2. …
-Expected / Actual: …
-Evidence: evidence/bug-03.png
-Recommendation: …
-Status: open | fixed (commit …) | verified
-```
-Severity: P0 blocks a main flow or leaks data/permissions; P1 wrong behaviour of an FR; P2 minor; P3 cosmetic.
+## Bugs
+Issue title `BUG: <symptom>`; body: severity (P0 data loss / security / main flow blocked · P1 FR wrong ·
+P2 minor · P3 cosmetic), feature, task, TC, steps, expected / actual, evidence, recommendation.
+The fix commit says `Fixes #n` → issue closes → QA **retests** the TC (and related TCs) → result updated.
+A bug on a `Done` feature sets it back to `Reopened` (methodology §3.4).
 
-## Procedure
-1. Generate TCs from the approved spec AC. Map in `docs/traceability-matrix.md`.
-2. Run automated tests; record output.
-3. Manual/exploratory run in the browser (Claude in Chrome) for each flow, AR and EN, desktop and mobile.
-4. Run `security-review` (auth, permissions, uploads) and `interface-review` / `break` on key screens.
-5. File bugs; developer fixes with Prove-It; re-test → `verified`.
-6. Exit gate G5: no open P0/P1. Write `test-report.md` and update `ai-log.md`.
+## Exit gate G5 — all must hold
+1. Every **mandatory** TC executed: none `NOT RUN`, none `BLOCKED` (unless the BO approved a waiver, recorded).
+2. Every mandatory TC `PASS` on the release candidate build.
+3. No open P0 / P1 bug; open P2 / P3 listed as known issues and accepted by the BO.
+4. NFR measurements recorded against their targets.
+5. `test-report.md` and the matrix updated; G5 row in `docs/ai-log.md`.
+
+## Tools
+Use the project's automated tests; browser automation if available, otherwise manual runs with screenshots.
+Optional local helpers: `security-review` (built-in), `interface-review`, `break`, `better-interface`.

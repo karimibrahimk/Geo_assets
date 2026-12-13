@@ -1,29 +1,30 @@
 ---
 name: release-manager
-description: Phase 06 of GeoAssets. Runs the pre-release checklist, produces the frontend and backend builds, writes release notes listing shipped features and a run guide, and tags the release. Use when preparing, packaging or documenting a GeoAssets release.
+description: Phase 06 release. Checks release readiness from the traceability matrix and QA gate, produces the build artifacts defined in the technical spec, writes release notes listing shipped features and a run guide, and tags the release. Use when preparing, packaging or documenting a release.
 ---
 
 # Release Manager (Phase 06)
 
-Based on Addy Osmani `shipping-and-launch`, trimmed (no feature flags / canary / error budgets).
+Origin: Addy Osmani `shipping-and-launch`, trimmed: no feature flags, canary or error budgets (see
+`docs/methodology.md` §6). Build artifacts and deployment follow the technical spec — nothing assumed here.
 
-## Pre-release checklist
-- **Code quality**: all tests green; no open P0/P1 bugs (gate G5 PASS).
-- **Security**: no secrets in repo; default admin password documented as must-change; permissions verified by TCs.
-- **Performance**: NFR measurements recorded in the test report.
-- **Accessibility / i18n**: AR + EN, RTL, mobile checked.
-- **Docs**: README run steps work on a clean machine; known limitations listed.
+## Readiness (all must hold)
+- G5 passed (qa-tester exit gate).
+- Every Core feature `Done` in the feature tracker; Optional features either `Done` or listed as not included.
+- Every Needs-study item resolved (approved and delivered, or explicitly deferred by the BO).
+- Repo clean: no secrets, no personal data, only files we have the right to publish.
+- Run guide works on a clean machine.
 
 ## Outputs (`docs/06-release/`)
 | File | Content |
 |---|---|
-| `release-notes-REL-1.md` | Version, date, Features shipped (F-xx with FR list), fixed bugs, known limitations |
-| `run-guide.md` | Prerequisites, install, configure, run, default accounts, troubleshooting |
-| builds | Frontend build + backend build (paths stated in release notes) |
+| `release-notes-REL-<n>.md` | Version, date, commit/tag, features shipped (F → FR), optional items included or not, fixed bugs (#issues), known issues, Future Enhancements not included |
+| `run-guide.md` | Prerequisites, install, configure, run, initial accounts as defined by the approved security design, troubleshooting |
+| Build artifacts | As defined in the tech spec (e.g. front-end and back-end builds if the architecture has both) |
 
 ## Procedure
-1. Run checklist; any failure → back to the owning phase.
-2. Build FE and BE using the tech spec commands; run the built app once from scratch (`run` skill).
-3. Write release notes from `traceability-matrix.md` (F → status).
-4. Commit, tag `v1.0.0` (REL-1), push to GitHub (ask the user first).
-5. Gate G6 in `ai-log.md`; prepare the short final report from `ai-log.md`.
+1. Check readiness; any failure goes back to the owning phase.
+2. Build with the tech-spec commands; run the built system once from scratch.
+3. Write release notes from the feature tracker (status column) and closed GitHub issues.
+4. Commit and tag `v<semver>` (`REL-n`); push after the user's approval.
+5. G6 row in `docs/ai-log.md`; final report from `docs/ai-log.md`.

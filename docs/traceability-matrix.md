@@ -1,48 +1,92 @@
-# Traceability Matrix
+# Traceability Matrix & Feature Tracker
 
-> Updated at the end of every phase. Chain: F → FR → (Q → DEC) → SCR → ADR → T → TC → BUG → REL.
-> Test status values: `PASS / FAIL / BLOCKED / NOT TESTED`. No PASS without evidence.
-> State: **Phase 01 — spec v1.0, waiting for BO sign-off** (2026-12-13). Design, planning and test columns are filled in later phases.
+> **Single source of truth for status and progress.** How it is used (statuses, done rules, bugs, change requests,
+> release readiness): `docs/methodology.md` §3–§5. Bugs live as GitHub Issues (`bug` label) and are referenced here by `#n`.
+> Updated at every phase gate and whenever a task, test or bug changes state.
+> State: **Phase 01 — spec v1.1 waiting for BO sign-off** (2026-12-13).
 
-| Feature | FR | Priority | DEC | Open Q / confirm | SCR | ADR | Tasks | TC | Status | BUG | REL |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| F-01 Sign-in & users | FR-001 | MUST | DEC-01 | | | | | | NOT TESTED | | |
-| | FR-002 | MUST | — (brief) | | | | | | NOT TESTED | | |
-| | FR-003 | MUST | DEC-02 | | | | | | NOT TESTED | | |
-| | FR-004 | MUST | DEC-01, DEC-20, DEC-21 |  | | | | | NOT TESTED | | |
-| | FR-005 | MUST | DEC-01, DEC-20, DEC-22 |  | | | | | NOT TESTED | | |
-| | FR-006 | MUST | DEC-01, DEC-22 |  | | | | | NOT TESTED | | |
-| | FR-007 | MUST | DEC-21 | C-2 | | | | | NOT TESTED | | |
-| | FR-008 | MUST | DEC-01 | | | | | | NOT TESTED | | |
-| | FR-009 | MUST | DEC-22 | | | | | | NOT TESTED | | |
-| F-02 Assets | FR-010 | MUST | DEC-03, DEC-06, DEC-24 |  | | | | | NOT TESTED | | |
-| | FR-011 | MUST | DEC-04, DEC-07, DEC-11 |  | | | | | NOT TESTED | | |
-| | FR-012 | MUST | DEC-12 | | | | | | NOT TESTED | | |
-| | FR-013 | MUST | — (brief) | | | | | | NOT TESTED | | |
-| | FR-014 | MUST | DEC-11 | | | | | | NOT TESTED | | |
-| | FR-015 | MUST | DEC-06 | | | | | | NOT TESTED | | |
-| | FR-016 | MUST | DEC-14 | | | | | | NOT TESTED | | |
-| | FR-017 | MUST | DEC-04 | | | | | | NOT TESTED | | |
-| | FR-018 | MUST | DEC-07, DEC-08 | | | | | | NOT TESTED | | |
-| F-03 Categories | FR-020 | MUST | DEC-05, DEC-24 |  | | | | | NOT TESTED | | |
-| | FR-021 | MUST | DEC-06 | | | | | | NOT TESTED | | |
-| | FR-022 | MUST | DEC-13, DEC-24 |  | | | | | NOT TESTED | | |
-| | FR-023 | MUST | DEC-13, DEC-29 |  | | | | | NOT TESTED | | |
-| | FR-024 | MUST | DEC-13, DEC-16 | | | | | | NOT TESTED | | |
-| F-04 Map | FR-030 | MUST | DEC-09 |  | | | | | NOT TESTED | | |
-| | FR-031 | MUST | DEC-12 | | | | | | NOT TESTED | | |
-| | FR-032 | MUST | — (brief) | | | | | | NOT TESTED | | |
-| | FR-033 | MUST | — (brief) | | | | | | NOT TESTED | | |
-| | FR-034 | MUST | DEC-14, DEC-25 | C-1 | | | | | NOT TESTED | | |
-| | FR-035 | MUST | DEC-10, DEC-23 |  | | | | | NOT TESTED | | |
-| | FR-036 | MUST | DEC-09 | | | | | | NOT TESTED | | |
-| | FR-037 | COULD (optional) | DEC-26 | | | | | | NOT TESTED | | |
-| F-05 Dashboard | FR-040 | MUST | DEC-02, DEC-12 | | | | | | NOT TESTED | | |
-| | FR-041 | MUST | DEC-02 | | | | | | NOT TESTED | | |
-| | FR-042 | MUST | DEC-02 | | | | | | NOT TESTED | | |
-| | FR-043 | Dropped | DEC-27 → FE-14 | | | | | | — | | |
-| F-06 Bilingual | FR-050 | MUST | DEC-05, DEC-17 | | | | | | NOT TESTED | | |
-| | FR-051 | MUST | DEC-08 | | | | | | NOT TESTED | | |
-| F-07 Responsive | FR-060 | MUST | DEC-18 | | | | | | NOT TESTED | | |
-| NFR | NFR-001…NFR-011 | MUST | DEC-15, DEC-16, DEC-19, DEC-21, DEC-22 | | | | | | NOT TESTED | | |
-| NFR | NFR-012 | Needs study | DEC-28 | ADR in Phase 03 + BO approval | | | | | NOT TESTED | | |
+## A. Feature tracker
+
+Progress = done tasks ÷ total tasks · Verified = passed mandatory TCs ÷ total mandatory TCs.
+A feature is `Done` only when the Definition of Done (methodology §3.2) holds.
+
+| Feature | Status | MUST FRs | Rules | Tasks done / total | Mandatory TC passed / total | Open bugs | Progress | Verified |
+|---|---|---|---|---|---|---|---|---|
+| F-01 Sign-in & users | Specified | 9 | BR-01…05 | – | – | – | – | – |
+| F-02 Assets | Specified | 9 | BR-06…10, 12, 17 | – | – | – | – | – |
+| F-03 Categories | Specified | 5 | BR-14, 15 | – | – | – | – | – |
+| F-04 Map | Specified | 7 (+1 COULD) | BR-07, 11…13, 16 | – | – | – | – | – |
+| F-05 Dashboard | Specified | 3 | BR-09, 12 | – | – | – | – | – |
+| F-06 Bilingual | Specified | 2 | BR-07, 17, 18 | – | – | – | – | – |
+| F-07 Responsive | Specified | 1 | — | – | – | – | – | – |
+
+## B. Requirement chain
+
+Columns fill phase by phase: SCR (Phase 02 — `n/a` for back-end / rule-only FRs, with how it is verified),
+ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue), REL (Phase 06).
+
+| FR | Class | Rules | DEC | SCR | ADR | Tasks | TC | Result | Bugs | REL |
+|---|---|---|---|---|---|---|---|---|---|---|
+| FR-001 | MUST | BR-02, 05 | DEC-01, 20, 21 | | | | | NOT RUN | | |
+| FR-002 | MUST | BR-01 | — (brief) | | | | | NOT RUN | | |
+| FR-003 | MUST | BR-01, 02 | DEC-02 | | | | | NOT RUN | | |
+| FR-004 | MUST | BR-05 | DEC-01, 20, 21 | | | | | NOT RUN | | |
+| FR-005 | MUST | BR-02, 03, 05 | DEC-20, 22 | | | | | NOT RUN | | |
+| FR-006 | MUST | BR-02, 03, 04 | DEC-01, 22 | | | | | NOT RUN | | |
+| FR-007 | MUST | BR-03, 05 | DEC-21, 40 | | | | | NOT RUN | | |
+| FR-008 | MUST | BR-04 | DEC-01 | | | | | NOT RUN | | |
+| FR-009 | MUST | BR-04 | DEC-22 | | | | | NOT RUN | | |
+| FR-010 | MUST | BR-06, 08, 10, 11, 13, 17 | DEC-03, 06, 30, 31 | | | | | NOT RUN | | |
+| FR-011 | MUST | BR-06…09, 11, 13 | DEC-11, 30, 31 | | | | | NOT RUN | | |
+| FR-012 | MUST | BR-06, 12 | DEC-12 | | | | | NOT RUN | | |
+| FR-013 | MUST | BR-01, 12 | — (brief) | | | | | NOT RUN | | |
+| FR-014 | MUST | BR-09 | DEC-11 | | | | | NOT RUN | | |
+| FR-015 | MUST | BR-10 | DEC-06 | | | | | NOT RUN | | |
+| FR-016 | MUST | BR-12 | DEC-14 | | | | | NOT RUN | | |
+| FR-017 | MUST | BR-06 | DEC-04 | | | | | NOT RUN | | |
+| FR-018 | MUST | BR-07 | DEC-07, 08 | | | | | NOT RUN | | |
+| FR-020 | MUST | BR-14 | DEC-05, 24 | | | | | NOT RUN | | |
+| FR-021 | MUST | BR-08 | DEC-06 | | | | | NOT RUN | | |
+| FR-022 | MUST | BR-14 | DEC-13, 24 | | | | | NOT RUN | | |
+| FR-023 | MUST | BR-15 | DEC-13, 29 | | | | | NOT RUN | | |
+| FR-024 | MUST | BR-14 | DEC-13, 16 | | | | | NOT RUN | | |
+| FR-030 | MUST | BR-11 | DEC-09 | | | | | NOT RUN | | |
+| FR-031 | MUST | BR-12 | — (brief) | | | | | NOT RUN | | |
+| FR-032 | MUST | BR-09 | DEC-38 | | | | | NOT RUN | | |
+| FR-033 | MUST | BR-01 | — (brief) | | | | | NOT RUN | | |
+| FR-034 | MUST | BR-07, 12, 16 | DEC-14, 25, 39 | | | | | NOT RUN | | |
+| FR-035 | MUST | BR-12, 13 | DEC-10, 23 | | | | | NOT RUN | | |
+| FR-036 | MUST | BR-11 | DEC-09 | | | | | NOT RUN | | |
+| FR-037 | COULD | BR-11 | DEC-26 | | | | | NOT RUN | | |
+| FR-040 | MUST | BR-01, 12 | DEC-02 | | | | | NOT RUN | | |
+| FR-041 | MUST | BR-12 | — (brief) | | | | | NOT RUN | | |
+| FR-042 | MUST | BR-09, 12 | — (brief) | | | | | NOT RUN | | |
+| FR-043 | Dropped | — | DEC-27 → FE-14 | | | | | — | | |
+| FR-050 | MUST | BR-17, 18 | DEC-05, 17 | | | | | NOT RUN | | |
+| FR-051 | MUST | BR-07 | DEC-08 | | | | | NOT RUN | | |
+| FR-060 | MUST | — | DEC-18, 35 | | | | | NOT RUN | | |
+
+## C. Non-functional requirements
+
+| NFR | Class | DEC | ADR | TC | Result |
+|---|---|---|---|---|---|
+| NFR-001 Volume (≥ 50 users, ≥ 10,000 assets; growth Q-31) | Core | DEC-36, 37 | | | NOT RUN |
+| NFR-002 Page load ≤ 3 s | Core | DEC-32, 34 | | | NOT RUN |
+| NFR-003 Server-side authorization | Core | DEC-22 | | | NOT RUN |
+| NFR-004 Data protection | Core | DEC-21 | | | NOT RUN |
+| NFR-005 Simple UX | Core | — | | | NOT RUN |
+| NFR-006 KSA map coverage | Core | DEC-19 | | | NOT RUN |
+| NFR-007 Browsers | Core | DEC-35 | | | NOT RUN |
+| NFR-008 Logs | Core | DEC-15 | | | NOT RUN |
+| NFR-009 Demo data | Core | DEC-16 | | | NOT RUN |
+| NFR-010 No unapproved cost | Core | DEC-19 | | | NOT RUN |
+| NFR-011 Runnable deliverable | Core | DEC-19 | | | NOT RUN |
+| NFR-012 No silent lost update | Needs study | DEC-28 | | | — |
+| NFR-013 Accessibility basics | Core | DEC-38 | | | NOT RUN |
+| NFR-014 Search / filter ≤ 2 s | Core | DEC-33, 34 | | | NOT RUN |
+
+## D. Change requests
+
+| CR | Date | Change | Impacted (from this matrix) | Re-approval | Status |
+|---|---|---|---|---|---|
+| — | | | | | |

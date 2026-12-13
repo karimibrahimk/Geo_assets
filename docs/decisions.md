@@ -2,8 +2,8 @@
 
 > Official record of every business decision taken by the Business Owner (BO).
 > A decision enters here **only** after the BO answers a `Q-xx`. Technical decisions are ADRs in `docs/adr/`.
-> `DEC-xx` number = the `Q-xx` it answers. "vs. our rec." shows whether the BO took our recommendation.
-> Evidence: `docs/01-business/bo-answers/2026-12-13-round-1.md` (DEC-01…19), `…/2026-12-13-round-2.md` (DEC-20…29).
+> DEC-01…DEC-29: number = the `Q-xx` it answers. From DEC-30: sequential, the "From" column names the source (review, C-x, Q-xx). "vs. our rec." shows whether the BO took our recommendation.
+> Evidence: `docs/01-business/bo-answers/2026-12-13-round-1.md` (DEC-01…19), `…/2026-12-13-round-2.md` (DEC-20…29), `…/2026-12-13-review-1.md` (DEC-30…40).
 > Scope classes used by the BO: **Core** (approved MUST) · **Optional** (COULD, allowed) · **Future** (FE-xx) · **Needs study** (engineering study + BO approval).
 
 ## Round 1 — 2026-12-13
@@ -60,3 +60,19 @@
 - Complete the review and final Phase 01 outputs; send any further questions that come up.
 
 **Round 2: 6 accepted (some with extra rules), 1 direction accepted pending study, 3 changed to smaller scope.**
+
+## Review 1 — 2026-12-13 (BO review of Phase 01 outputs)
+
+| ID | From | Topic | BO decision | Class | Affects |
+|---|---|---|---|---|---|
+| DEC-30 | Review-1 | Asset name limit | Maximum **100** characters | Core | BR-08, FR-010, FR-011 |
+| DEC-31 | Review-1 | Notes limit | Maximum **1,000** characters | Core | BR-08, FR-010, FR-011 |
+| DEC-32 | Review-1 | Page load | Target **≤ 3 s** under the approved test conditions | Core | NFR-002 |
+| DEC-33 | Review-1 | Search & filter | Target **≤ 2 s** under the approved test conditions | Core | NFR-014 |
+| DEC-34 | Review-1 | Measurement conditions | Performance test conditions are defined and documented in the engineering study (Phase 03) | Core | NFR-002, NFR-014 |
+| DEC-35 | Review-1 | Browsers | Latest stable versions of **Chrome, Edge, Safari, Firefox** | Core | NFR-007 |
+| DEC-36 | Review-1 | Volume | 50 user accounts and 10,000 assets = **initial target, not the system maximum** | Core | NFR-001 |
+| DEC-37 | Review-1 | Concurrency of users | No requirement that all users are connected at the same time | Core | NFR-001 |
+| DEC-38 | Review-1 | Accessibility | Basics required: keyboard use, visible focus, color contrast, field labels, error messages, status not conveyed by color alone. No formal conformance certificate required. | Core | NFR-013, FR-032 |
+| DEC-39 | C-1 | Diacritics in search | Confirmed: diacritics are **ignored** when matching («مُضيء» ↔ «مضيء») | Core | BR-16, FR-034 |
+| DEC-40 | C-2 | Own password | Confirmed: an Admin resets passwords of **other** users only; a forgotten Admin password is reset by another Admin | Core | BR-03, FR-007 |

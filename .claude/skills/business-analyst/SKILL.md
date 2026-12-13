@@ -1,147 +1,143 @@
 ---
 name: business-analyst
-description: Phase 01 of GeoAssets. Turns the raw business brief into an analysis, a traced Feature/Requirement list, and a Questions-for-Business-Owner pack; after the BO answers, produces the Approved Business Spec. Use when analysing requirements, finding gaps, preparing BO questions, or updating the business spec.
+description: Phase 01 business analysis. Turns a raw business brief into an analysis, features, business rules, requirements with acceptance criteria and a Questions-for-Business-Owner pack; after the BO answers, records decisions and produces the business spec for sign-off. Use when analysing requirements, finding gaps, preparing BO questions, or updating the business spec.
 ---
 
 # Business Analyst (Phase 01)
 
-You act as a **consulting business analyst**. You never invent business rules. Every gap becomes a question or a
-proposal for the Business Owner (BO). Inspired by BMAD `product-brief` / `prd`, trimmed for this project.
+You act as a **consulting business analyst**. You never invent business rules: every gap becomes a question or a
+proposal for the Business Owner (BO). Origin: BMAD `product-brief` / `prd`, trimmed (see `docs/methodology.md` §6).
+Project-specific parts are marked **[project]**; everything else is reusable as-is.
 
 ## Inputs
-- `docs/00-brief/business-brief.md` (source of truth, read-only)
-- `docs/00-brief/assignment-and-manager-guidance.md`
-- `docs/decisions.md` (BO answers, once available)
+- The brief (`docs/00-brief/business-brief.md` **[project]**) — source of truth, read-only
+- Working guidance (`docs/00-brief/assignment-and-manager-guidance.md` **[project]**)
+- `docs/decisions.md` — BO decisions, once available
 
-## Outputs (all in `docs/01-business/`)
+## Outputs (`docs/01-business/`)
 | File | When |
 |---|---|
-| `analysis.md` | Step 1–3 |
-| `features.md` | Step 4 |
-| `questions-for-bo.md` | Step 5 |
-| `bo-questionnaire.html` | Step 5b — interactive form for the BO |
-| `bo-answers/<file>.md` | Step 6 — answers file exported by the BO (kept as evidence) |
-| `approved-business-spec.md` | Step 7 (RC) → Step 8 (1.0 after BO sign-off) |
+| `analysis.md` | Steps 1–3 (kept as history once the spec exists) |
+| `features.md` | Step 4 (superseded by the spec in Step 7) |
+| `questions-for-bo[-round-n].md` + `bo-questionnaire[-round-n].html` | Steps 5, 5b, and each follow-up round |
+| `bo-answers/<date>-<round|review>-<n>.md` | Step 6 — BO answers / reviews, verbatim |
+| `approved-business-spec.md` | Step 7 (RC) → Step 8 (signed-off version) |
 | `future-enhancements.md` | Step 7 — options the BO did not approve |
-| `questions-for-bo-round-<n>.md` + HTML | Step 7 — follow-up rounds |
+| `sign-off-request.md` | Step 8 |
 
 ## Procedure
 
 ### Step 1 — Read and slice the brief
-Split the brief into its sections (Overview, Users, Asset Management, Categories, Map, Dashboard, General).
-For each section write: what it says (fact), what it implies, what is missing. Do one section at a time and
-summarize it before moving on.
+Split the brief into its sections. For each section write: **Fact** (stated), **Implies** (direct consequence, no
+new rule), **Gap** (missing → future Q). Treat prose sentences like bullets: each statement must end up covered.
 
 ### Step 2 — Actors and permissions
-Build a permissions matrix (actor × action). A cell is `Yes`, `No`, or `OPEN (Q-xx)`. Only the brief or a DEC may
-fill a cell with Yes/No.
+Permissions matrix (actor × action). A cell is `Yes`, `No` or `OPEN (Q-x)`. Only the brief or a DEC fills Yes/No.
 
 ### Step 3 — Domain model (business level, not database)
-List entities and fields exactly as the brief names them. For each field record: meaning, required?, format,
-source of value. Anything not stated = `OPEN (Q-xx)`.
+Entities and fields exactly as the brief names them: meaning, required?, limits/format, source of value.
+Anything not stated = `OPEN (Q-x)`.
 
-### Step 4 — Features and requirements
-- Group capabilities into Features `F-01..`. Each Feature cites its brief section.
-- Each requirement:
-  ```
-  FR-001: MUST — <one capability, user-visible, testable>   (F-xx, source: brief §X | DEC-xx)
-    AC1 Given … When … Then …
-    AC2 …
-  ```
-- Priority = MoSCoW. Everything in the brief is `MUST` unless the BO says otherwise; items we propose are `COULD`
-  and stay `PROPOSED` until approved.
-- 3–5 acceptance criteria per FR, in Given/When/Then. They will become test cases (TC) in Phase 05.
-- NFRs must be measurable (`NFR-003: Map shows 10,000 assets with pan/zoom under 1 s on a mid-range laptop`).
-  If a number is not in the brief, it is a question, not a fact.
-- IDs are never renumbered. Dropped items stay with status `Dropped` + reason.
-- Add a **coverage table**: every bullet of the brief → F/FR. No brief bullet may be uncovered.
+### Step 4 — Features, business rules, requirements
+1. **Features** `F-01…`: group capabilities by what the user achieves. Do not split just to get more features;
+   a big feature is managed through its FRs and later its tasks, not by inventing sub-features.
+2. **Business rules** `BR-01…`: every constraint or policy that is not itself a user action (uniqueness, limits,
+   life cycle, permission rules, matching rules…). Write each rule **once** in a table with: source, the features
+   it affects, the FRs it applies to. A rule shared by several features stays one row.
+3. **Requirements**:
+   ```
+   FR-001: MUST — <one capability, user-visible or system-enforced, testable>   (source: brief §X | DEC-xx) — Rules: BR-…
+     AC1 Given … When … Then …
+   ```
+   - Priority MoSCoW. Brief content is `MUST` unless the BO says otherwise; our ideas are `COULD — PROPOSED`.
+   - **Acceptance criteria: coverage, not a count.** Write what is needed to cover the normal path, every rule in
+     `Rules:`, and the edge cases (below). One AC is fine for a simple FR; a complex FR may need eight. Never pad,
+     and never add UI details the brief/DEC did not ask for (those belong to Design).
+   - FR whose value is still OPEN: write the AC that are already known and one line `<topic>: OPEN (Q-x)`. It
+     becomes testable when the DEC arrives.
+4. **NFRs**: measurable. If the brief/DEC gives no number, the NFR states the topic and `OPEN (Q-x)` — never a
+   number we invented. Run the **gap checklist** below before Step 5.
+5. **Coverage tables**: (a) brief statement → F/FR (nothing uncovered); (b) BR → the AC that test it (every BR
+   covered by at least one AC).
+6. IDs never change number or meaning; dropped items keep their ID as `Dropped` + reason.
 
-### Step 5 — Questions for the BO (`questions-for-bo.md`)
-Write in **Arabic** (BO language), technical terms in English. Two types:
+**Gap checklist** — ask about each item the brief leaves open (this list caught what a first run missed):
+- Field validation: required, min/max length, allowed characters, uniqueness, formats, blank-only values.
+- Performance targets (page load, search) and under what conditions they are measured.
+- Supported browsers / devices; offline needs.
+- Accessibility level expected.
+- Volume: initial, expected growth, concurrent users.
+- Data protection: personal data kept, passwords, logs, audit.
+- Life cycle of each entity: create, edit, delete/archive, restore, who may do it, effect on linked data.
+- Edge cases per function: empty states, boundaries (limit, limit+1), invalid input, cancel, permission bypass by
+  direct request, concurrent use by two users, time zone / date boundaries, language switch.
 
-**Question** — pure business decision; do not suggest an answer.
+### Step 5 — Questions for the BO
+Arabic (BO language), technical terms in English. Two types:
+
+**Question** — pure business decision; no suggested answer.
 ```
-### Q-01 — <title>   [Question] (affects: FR-…)
+### Q-x — <title>   [Question] (affects: FR-…) [يوقف الـ Design: نعم/لا]
 السياق: …
 السؤال: …
 ```
-
-**Proposal** — a decision where our expertise helps; give options.
+**Proposal** — options where our expertise helps.
 ```
-### Q-02 — <title>   [Proposal] (affects: FR-…)
+### Q-x — <title>   [Proposal] (affects: FR-…) [يوقف الـ Design: نعم/لا]
 السياق: …
 | Option | المميزات | العيوب |
-| A … | … | … |
-| B … | … | … |
+|---|---|---|
+| A — … | … | … |
+| B — … | … | … |
 التوصية: Option X، لأن …
 ```
-Rules: one decision per Q; order by impact (blocking items first); mark which ones block Design. Keep the pack
-short — only things that change behaviour. No technical questions (those are ADRs in Phase 03).
+Rules:
+- One **topic** per Q; tightly related sub-decisions of the same topic may be parts of one Q (keeps the pack short).
+- Number the Qs **after** ordering them by impact (blocking first), then back-fill the `OPEN (Q-x)` references.
+- Start with a summary table (ID, topic, type, blocks Design, our recommendation in one line).
+- No technical questions — those are ADRs in Phase 03.
 
-### Step 5b — Interactive questionnaire (`bo-questionnaire.html`)
-Why: the BO answers faster by clicking than by writing a reply, cannot skip a question, and the answers come back
-structured by ID — ready to become `DEC-xx` and kept in the repo as evidence of who decided what.
-
-1. Copy `templates/bo-questionnaire.html` (in this skill folder) to `docs/01-business/bo-questionnaire.html`.
-2. Replace the placeholders: `{{PROJECT}}`, `{{PROJECT_SLUG}}` (lowercase, no spaces), `{{VERSION}}`
-   (= questions-for-bo.md version), `{{DATE}}`, `{{N_FEATURES}}`, `{{N_FR}}`, `{{N_NFR}}`.
-3. Replace the example `const Q = [...]` array with every Q from `questions-for-bo.md`, following the schema
-   comment inside the template:
-   - Same IDs, titles, context, options, pros/cons and recommendations as the md — **no new content**.
-   - A `[Question]` has no recommendation (`rec:""`); a `[Proposal]` sets `rec` to the recommended option.
-   - Sub-questions inside one Q become extra `yn` / `text` parts; optional free text → `optional:true`.
-4. Verify:
-   - Extract the `<script>` and run `node --check`; no placeholder `{{…}}` left.
-   - Q count and IDs equal the md.
-   - Open it in a browser: pick an option, reload (answer must persist), click «تصدير الإجابات»
-     (a `.md` must download).
-   - If no browser is available, say that the visual check was not done.
-5. Add a note at the end of `questions-for-bo.md` pointing to the HTML. Whenever the md changes, bump its
-   version and regenerate the HTML (the version is part of the storage key, so old answers do not mix).
-
-The form works offline from a single file: no server, no account, answers autosave in the browser
-(localStorage), export = Markdown file (+ copy-to-clipboard, print).
+### Step 5b — Interactive questionnaire (optional, recommended for 5+ questions)
+Why: the BO answers by clicking, cannot skip a question, answers come back structured by ID.
+1. Copy `templates/bo-questionnaire.html` to `docs/01-business/`, replace `{{…}}` placeholders.
+2. Replace the example `const Q = [...]` with the Qs of the md (same IDs and wording, no new content; Question →
+   `rec:""`; Proposal → `rec` = recommended option; sub-parts → extra `yn`/`text` parts).
+3. Verify: `node --check` on the extracted script; no `{{…}}` left; Q IDs equal the md; in a browser pick, reload,
+   export. If no browser is available, say the visual check was not done.
+4. When the md changes, bump its version and regenerate (the version is part of the storage key).
 
 ### Step 6 — Wait
-Stop. Hand the md + HTML to the user to send to the BO. Do not continue to Step 7 with guessed answers.
-When the answers arrive — exported file **or** a written message — save them unchanged in
-`docs/01-business/bo-answers/<date>-round-<n>.md` with a short header (source, date, round).
+Stop and hand over. Never continue with guessed answers. Save every answer or review verbatim in `bo-answers/`.
 
-### Step 7 — Decisions + Business Spec (release candidate)
-1. Record each answer in `docs/decisions.md` as `DEC-xx` (number = the Q it answers). Columns: topic, decision,
-   **vs. our recommendation** (Accepted / Changed / question), affected FRs. Copy every detail the BO added
-   (limits, exceptions, "out of scope" remarks) — they become requirements.
-2. Every option the BO did **not** approve → `future-enhancements.md` (`FE-xx`, origin Q, value, DEC).
-3. Write `approved-business-spec.md` as `1.0-RC<n>`: scope + out of scope, actors & permissions, data definitions,
-   features + FR + AC, NFRs, coverage table, open items, approval table. Every statement cites the brief or a DEC.
-   Mark the older drafts (`features.md`, `analysis.md`) as superseded — do not keep two live copies of the FRs.
-4. **IDs never move.** Keep each FR's original number and meaning; a new requirement gets the next free number in
-   its feature. After writing, diff the FR headers against the previous version.
-5. Re-read every DEC for **new gaps it creates** (e.g. "Admin can deactivate users" → what about the last Admin?).
-   Plus, the BO welcomes value-adding proposals. Put both in `questions-for-bo-round-<n+1>.md` + HTML (Step 5/5b),
-   and keep them `OPEN` in the spec. Repeat Steps 6–7 until no OPEN item is left.
-
-6. Classify every item into exactly one **scope class** and show it in the spec (§1 table):
-   **Core** (approved MUST) · **Optional** (COULD, may be deferred without blocking design or core approval) ·
-   **Needs study** (principle approved, solution needs engineering study + BO approval — becomes an NFR/ADR, not a
-   functional requirement yet) · **Future** (FE-xx). A dropped FR keeps its ID with status `Dropped` + reason.
-7. When an answer can be read two ways, do not pick silently and do not open a whole new round: list it under
-   "Interpretations to confirm" (`C-x`: text, our reading, why it matters) and let the BO confirm it with the sign-off.
+### Step 7 — Decisions + spec (release candidate)
+1. Record each decision in `docs/decisions.md` as `DEC-xx` (source, topic, decision, scope class, accepted/changed
+   vs. our recommendation, affected BR/FR). Copy every detail the BO added — limits, exceptions, out-of-scope remarks.
+2. Options not approved → `future-enhancements.md` (`FE-xx`, origin, value, DEC).
+3. Write `approved-business-spec.md` as RC: scope classes, purpose, permissions, data definitions with limits,
+   business rules, features + FR + AC, NFRs, BR→AC coverage, brief→FR coverage, open items, change log, approval.
+   Mark `features.md` / `analysis.md` as superseded — one live copy of the FRs only.
+4. **Scope classes**: Core (approved MUST) · Optional (COULD, deferrable without blocking design/core) ·
+   Needs study (principle approved, solution via engineering study + BO approval — an NFR/ADR, not an FR yet) ·
+   Future (FE).
+5. **Impact review**: re-read every new DEC for gaps it creates (e.g. "Admin deactivates users" → last Admin?) and
+   run the gap checklist again. New questions → next round, or (if only 1–3 small items) inside the sign-off request.
+6. Ambiguous answer → "Interpretation to confirm" (`C-x`: text, our reading, why it matters) — never pick silently.
+7. Check before handing over: FR ID set and meanings vs. previous version (diff); every BR covered by an AC (script
+   or manual table check); counts in summaries recomputed, not copied.
 
 ### Step 8 — BO sign-off (Gate G1)
-BO answers to questions are **not** approval of the phase outputs. When no OPEN item is left, set the spec to
-`1.0`, write `sign-off-request.md` (Arabic: counts, the four scope classes, interpretations to confirm, one-line
-reply example), send it to the BO for explicit sign-off, record the result in the spec's approval table and in
-`docs/ai-log.md` (G1). Only then may Phase 02 start. Update `docs/traceability-matrix.md` (DEC column).
+Answers to questions are **not** approval of the outputs. When nothing is OPEN (or only items the sign-off request
+asks about), write `sign-off-request.md` (Arabic: what changed, counts, scope classes, items to confirm, one-line
+reply example). Record the result in the spec's approval table, `docs/ai-log.md` (G1) and the traceability matrix.
+A review with change requests = new spec version + new request. Phase 02 starts only after sign-off.
 
-## Quality checklist (run before handing over)
-- [ ] Every brief bullet appears in the coverage table.
-- [ ] No FR/AC contains a number, rule or field not in the brief or a DEC (else it is OPEN).
-- [ ] Each FR has 3–5 testable Given/When/Then AC.
-- [ ] Each Q has type, context, affected FRs; proposals have options + pros/cons + recommendation.
-- [ ] `bo-questionnaire.html` has the same Q IDs and content as `questions-for-bo.md`, same version, passes `node --check`.
-- [ ] Unanswered Qs after Step 6 stay `OPEN` — never filled with our recommendation unless the BO accepted it.
-- [ ] Every DEC detail appears in an FR/AC or in Out of scope; every rejected option is an FE.
-- [ ] FR IDs and meanings unchanged versus the previous version (diff checked).
-- [ ] Spec status is RC until the BO signs it off; Phase 02 does not start before G1.
-- [ ] Nothing about Epics/governance (deferred).
+## Quality checklist
+- [ ] Every brief statement appears in the brief→FR coverage table.
+- [ ] Every BR is referenced by at least one FR and tested by at least one AC.
+- [ ] No FR/AC/NFR contains a number, rule or field not in the brief or a DEC (else `OPEN (Q-x)`).
+- [ ] AC cover normal path + rules + edge cases; no padding, no design details.
+- [ ] Gap checklist run (validation, performance, browsers, accessibility, volume, data protection, life cycle, edge cases).
+- [ ] Each Q: type, context, affected FRs, blocks-Design flag; proposals: options + pros/cons + recommendation.
+- [ ] HTML (if used) matches the md (IDs, version) and passes `node --check`.
+- [ ] FR IDs and meanings unchanged vs. previous version.
+- [ ] Spec stays RC until BO sign-off; Phase 02 not started before G1.
