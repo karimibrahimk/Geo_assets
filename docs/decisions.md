@@ -83,3 +83,15 @@
 |---|---|---|---|---|---|---|
 | DEC-41 | Q-30 | Field limits | Username 3–30 characters: Latin letters, digits, `.` `_` `-`. Full name ≤ 100 characters, any language. Category Arabic and English names ≤ 50 characters each. Empty or spaces-only values are rejected in **all** mandatory fields. | Core | Accepted | BR-05, BR-14, BR-19, FR-004, FR-005, FR-020, FR-022 |
 | DEC-42 | Q-31 | Growth | Initial volume 50 accounts / 10,000 assets. The core architecture must scale to **250 accounts / 50,000 assets without redesign**. Not a maximum, and not 250 concurrent users. Mandatory performance targets (NFR-002, NFR-014) are measured at the **initial** volume; performance at the larger volume is **measured and documented** as a scalability check. No extra engineering complexity just for scalability. | Core | Accepted (+ clarifications) | NFR-001, NFR-015 |
+
+## G2 — 2026-12-13 (BO review of Phase 02 design)
+
+Source: `01-business/bo-answers/2026-12-13-g2-approval.md`.
+
+| ID | From | Topic | BO decision | Class | vs. our rec. | Affects |
+|---|---|---|---|---|---|---|
+| DEC-43 | G2 review | Design approval | **G2 approved** (design v0.4). Phase 03 Engineering Planning may start, in parallel with the remaining visual review of the design. **No implementation before the Engineering Planning & Technical Specification is presented and explicitly approved.** | Core | — | Phase 02 → 03, G3 |
+| DEC-44 | CR-01 | Category map icon | Good idea, recorded as a **Future Enhancement**; **not** in the current implementation scope | Enhancement | Not accepted for now (we recommended yes) | CR-01, DD-08, SCR-03, SCR-08 |
+| DEC-45 | CR-02 | Several values in one filter | Good idea, recorded as a **Future Enhancement**; filter behaviour stays as in the approved spec (FR-034) | Enhancement | Not accepted for now (we recommended yes) | CR-02, DD-13, FR-034, SCR-03, SCR-04 |
+| DEC-46 | G2 review | Prototype default | The **approved behaviour is the prototype default**; proposals can be viewed **separately** | Process | — | prototype, screens.md §1a |
+| DEC-47 | G2 review | Design follow-ups | (1) finish checking the design against every approved requirement; (2) keep base design and proposals clearly apart in documents and review reports; (3) map sources, licences, cost and alternatives studied in Engineering Planning; (4) keep developing `geo-ui-house-style` as a skill independent of GeoAssets; (5) explain how the skill's effect on design quality, time and tokens is checked; (6) record time spent on design, reviews and changes | Process | — | Phase 03 inputs, methodology §6, ai-log |

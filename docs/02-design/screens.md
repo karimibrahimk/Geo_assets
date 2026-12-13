@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.4 (house-style skill applied, for review) |
+| Version | 1.0 — **approved (G2, DEC-43)**; CR-01 / CR-02 kept apart as Future Enhancements (DEC-44, DEC-45) |
 | Date | 2026-12-13 |
 | Input | `approved-business-spec.md` v1.2, `user-flows.md` |
 | Prototype | `prototype/index.html` (open in a browser; internet needed for map tiles) · online: https://karimibrahimk.github.io/Geo_assets/docs/02-design/prototype/index.html (GitHub Pages, branch `main`) |
@@ -17,7 +17,8 @@ Every screen works in Arabic (RTL, default) and English (LTR), on phones (≈ 36
 2. Sign in as `admin1`, `admin2` or `viewer1` with any password (`viewer2` is deactivated — sign-in is refused).
    Shortcut links: `index.html?as=admin1`, `?as=viewer1&lang=en`, `?as=admin1&empty=1` (no data).
 3. The sun / moon button switches **light / dark**; `?theme=dark` opens directly in dark. The dark **Prototype panel** (bottom corner) switches role, shows the no-data, offline and slow-loading states,
-   and ends the session (deactivates the current account) to show UF-02.
+   and ends the session (deactivates the current account) to show UF-02. It also has **"Show future enhancements"**
+   (`?proposals=1`) — see §1a; off by default, so the prototype shows the approved design (DEC-46).
 4. Try: search «انارة»; filters; Map ↔ List; add an asset next to the light pole on King Fahd Rd (Riyadh) to see the
    **nearby warning**; pick a point outside Saudi Arabia; delete the "Trees" category (refused — it has an archived
    asset); deactivate the last Admin (refused).
@@ -26,6 +27,17 @@ Every screen works in Arabic (RTL, default) and English (LTR), on phones (≈ 36
 **Prototype limits (not design decisions):** date fields use the browser's native picker, whose display format follows the device (e.g. mm/dd/yyyy) — the build must show DD/MM/YYYY (BR-07) with a localised picker; MapLibre GL with Esri World Imagery (satellite) and OpenFreeMap (streets) make the map real for review — engine, providers, licence and cost are
 an ADR in Phase 03 (DEC-19 / NFR-010); the KSA border is an approximate outline (real boundary dataset in Phase 03); data lives in the
 page and resets on reload; the asset number format `A-000123` is a placeholder (DEC-04); no real authentication.
+
+## 1a. Approved design vs. future enhancements (DEC-46, DEC-47)
+
+| | Approved design (built in this release) | Future enhancements (not in scope) |
+|---|---|---|
+| What | Everything in this document except the rows marked FE | CR-01 category icon (DD-08), CR-02 several values in one filter (DD-13) — register: `docs/future-enhancements.md` |
+| Prototype | Default view | Only with "Show future enhancements" / `?proposals=1`; marked "Future enhancement (CR-xx) — not in the current scope" |
+| Map markers | Status shape (● ◆ ■) only, colour + shape + label | Category icon inside the shape |
+| Filters | One value per filter (FR-034): category, status, registration date | Several categories / statuses at once |
+| Screenshots | All files without prefix | Files starting with `fe-` |
+| Phase 03 | Planned, tasked and tested | Not planned |
 
 ## 1. Design decisions for review
 
@@ -38,11 +50,11 @@ page and resets on reload; the asset number format `A-000123` is a placeholder (
 | DD-05 | Status symbols | Shape **and** color **and** text label: Good = circle ●, Needs maintenance = diamond ◆, Out of service = square ■ (v0.2: diamond replaces triangle so a category icon fits inside the marker) | Required by FR-032 AC2 / NFR-013 (not color alone). |
 | DD-06 | Digits in Arabic UI | **A** — Western digits 0–9 in both languages · **B** — Arabic-Indic digits ٠–٩ in Arabic | **A**: asset numbers, counts and dates look the same in AR and EN and in search. B is more traditional; switching later is a display setting only. |
 | DD-07 | Light and dark appearance | **A** — both themes, switch in the top bar, remembered on the device, first visit follows the device setting · **B** — light only | **A** (requested by the team): dark suits long sessions and control-room screens; both themes meet the same contrast checks (design-system §1). No business data involved. |
-| DD-08 | Category icon on map markers | **A** — each marker shows its category icon (Bootstrap Icons) inside the status shape; Admin picks the icon per category · **B** — status shape only | **A** — makes the map readable at a glance. ⚠ Needs a new category attribute (icon), which is not in spec v1.2 → **CR-01, needs BO approval**. Until approved, the prototype marks it as a proposal. |
+| DD-08 | Category icon on map markers | **A** — each marker shows its category icon (Bootstrap Icons) inside the status shape; Admin picks the icon per category · **B** — status shape only **Decided: B** for this release. A was raised as CR-01 (new category attribute); the BO kept it as a **Future Enhancement** (DEC-44). Prototype default = B; A visible only in the future-enhancements view. |
 | DD-09 | Motion on the map | Markers "breathe" (gentle scale + halo) when zoomed in to street level; the selected marker pulses; clusters show the status mix as a ring | Draws the eye to what is being inspected; switched off when the device asks for reduced motion (NFR-013). |
 | DD-10 | Assets screen layout (v0.3) | **A** — spatial pattern: map fills the screen, floating title card + 4 KPI tiles (total / good / maintenance / out — tiles act as status filters), foldable filters panel, map tools (zoom, satellite / streets, whole kingdom), selected-asset card at the bottom · **B** — side panel next to the map (v0.1/v0.2) | **A** — the team's established pattern for GIS products (house style, design-system §0); more information visible without losing the map. On phones the map comes first and the panels stack below. |
 | DD-11 | Default basemap | **A** — satellite, switch to streets · **B** — streets | **A** (team's choice); licence / cost of the imagery provider decided in Phase 03 before any commitment (DEC-19). |
-| DD-13 | Several values inside one filter (category, status) | **A** — single value per filter, as approved (FR-034 AC5 does not say several) · **B** — pick several categories / statuses at once: a value matches if it is any of the picked ones (OR inside a filter), filters still combine with AND; the summary shows the picked names (or "n selected"); KPI status tiles toggle the same way | **B** — common need (e.g. "all out-of-service *and* needs-maintenance"), one click instead of repeating the search. ⚠ Changes filter behaviour not stated in spec v1.2 → **CR-02, needs BO approval**. The prototype shows B with a proposal tag; prototype panel "CR-02" (or `?cr02=0`) shows the approved behaviour A. List view keeps single-value selects and shows "n selected" when several were picked on the map. |
+| DD-13 | Several values inside one filter (category, status) | **A** — single value per filter, as approved (FR-034 AC5 does not say several) · **B** — pick several categories / statuses at once: a value matches if it is any of the picked ones (OR inside a filter), filters still combine with AND; the summary shows the picked names (or "n selected"); KPI status tiles toggle the same way **Decided: A** for this release (FR-034 as approved). B was raised as CR-02; the BO kept it as a **Future Enhancement** (DEC-45). Prototype default = A; B visible only in the future-enhancements view. |
 | DD-12 | Map screen structure (v0.4, `geo-ui-house-style`) | Canvas page: no top bar, app menu as a drawer from the title card; free-area padding (panels never hide the opening view); filter accordion with pills (category, status, registration date — the FR-034 filters, nothing added); map tools column: zoom, layers (show / hide the asset layer), basemap gallery (satellite, streets, dark streets, no basemap; fallback to "no basemap" with retry when tiles fail), whole kingdom; metric scale bar | Presentation only — same data and functions as spec v1.2. |
 
 **Deliberate deviations from the house style** (rule zero: the approved business and licences win)
@@ -199,7 +211,7 @@ tests, not messages.
 | Every BR the user can violate has a visible message | PASS | §2 messages, §4; scenario screenshot |
 | Every screen: empty, loading, error, no-permission; AR + EN; mobile + desktop | PASS (loading via "slow" toggle; error states specified, shown in prototype for no-access / offline / session ended) | screenshots |
 | NFR-013 basics: labels, visible focus, contrast (measured), status not by color alone, keyboard order | PASS for labels / focus / contrast / symbols; full keyboard and screen-reader pass is a QA test (Phase 05) | design-system §1, §5 |
-| No business behaviour added | PASS — all additions are layout choices DD-01…DD-06 | §1 |
+| No business behaviour added | PASS — layout choices only; the two business ideas (CR-01, CR-02) went to the BO and are Future Enhancements, shown only in a separate view (§1a) | §1, §1a |
 | Visual check at 390 px and 1280 px | PASS after fixes (4 layout defects found and fixed: map height, mobile overflow, mobile filters, admin tables on mobile) | screenshots |
 | Every screen reachable from the navigation on desktop and mobile | PASS after fix (Users was unreachable on mobile → "More" page) | mobile screenshot |
-| Rule checks in the prototype (v0.4) | `prototype/review-check.js` (Playwright, real browser): 24/24 PASS — 4 mobile no-scroll, 7 rule scenarios, 11 house-style checks (no top bar, drawer open / Esc / no map resize, opening view in free area, accordion drives tiles + map + count, one row open, fold enlarges free area and persists, no-basemap, layers toggle), 2 CR-02 checks (2 categories × 2 statuses give the expected count on list count and map, proposal tag shown; `cr02=0` keeps single-select). Earlier v0.3: 4 mobile no-scroll checks + 7 rule scenarios PASS (BR-03, BR-11, BR-13, BR-15, BR-16, BR-19, KPI status filter); 12/12 helper tests PASS; earlier: 12/12 helper tests + 4 scripted scenarios PASS (search normalisation, KSA inside/outside, 10 m distance, username rule; nearby warning, outside KSA, blank fields, category delete refused) | session log (`ai-log.md`) |
+| Rule checks in the prototype (v0.4) | `prototype/review-check.js` (Playwright, real browser): 25/25 PASS (after DEC-46) — 4 mobile no-scroll, 7 rule scenarios, 11 house-style checks (no top bar, drawer open / Esc / no map resize, opening view in free area, accordion drives tiles + map + count, one row open, fold enlarges free area and persists, no-basemap, layers toggle), **approved-default checks** (no category-icon field; single-value filter, status-shape pins, no proposal marks), **future-enhancements view** check (`proposals=1`: 2 categories × 2 statuses give the expected count on list count and map, marked as future enhancement). Before DEC-46: 24/24. Earlier v0.3: 4 mobile no-scroll checks + 7 rule scenarios PASS (BR-03, BR-11, BR-13, BR-15, BR-16, BR-19, KPI status filter); 12/12 helper tests PASS; earlier: 12/12 helper tests + 4 scripted scenarios PASS (search normalisation, KSA inside/outside, 10 m distance, username rule; nearby warning, outside KSA, blank fields, category delete refused) | session log (`ai-log.md`) |

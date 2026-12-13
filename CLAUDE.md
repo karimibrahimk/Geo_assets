@@ -67,6 +67,8 @@ docs/05-testing/      test cases, test report, bugs
 docs/06-release/      release notes, run guide
 docs/adr/             technical decisions (ADR-NNNN)
 docs/decisions.md     business decisions (DEC-xx)
+docs/future-enhancements.md  ideas the BO kept out of scope (CR-xx), not planned or built
 docs/methodology.md   how we work: lifecycle, statuses, change management, skills
+scripts/              helper scripts (e.g. measure-session.js: time and tokens from the session transcript)
 .claude/skills/       our phase skills (reused UI/QA skills are local-only, see docs/methodology.md §2.2)
 ```

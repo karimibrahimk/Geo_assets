@@ -180,6 +180,17 @@ how to cite brief statements, where gap results go, explicit role limits, mergin
 sentence in the existing steps — no new step, no new rule set.
 
 
+### 6.4b Checking `geo-ui-house-style` (DEC-47)
+| Measure | How | Now |
+|---|---|---|
+| Quality | Skill §7 checklist turned into browser checks (`docs/02-design/prototype/review-check.js`); review rounds until accepted | 11 house-style checks PASS; 0 rejections after the house style vs. 2 before |
+| Time | Transcript timestamps per iteration (`scripts/measure-session.js`) | ai-log "Phase 02 — measured" |
+| Tokens | Same transcript: output, new input, cache read | same table |
+| Controlled test | Blind A/B: two fresh agents, same spec + screen brief, with / without the skill; blind reviewer picks; compare checklist score, time, tokens | **Not run yet** — proposed; the single-project numbers are not proof (later iterations also learned from earlier ones) |
+
+The skill holds no project data: the project supplies its approved indicators, filters, item actions and basemap
+licences (skill §0), so the same file can be copied to another map product.
+
 ### 6.5 Reusable vs. project-specific
 | Reusable in any project | GeoAssets-only |
 |---|---|

@@ -97,8 +97,8 @@ Status colours are used for **shapes, rings and bars** (≥ 3:1 in both themes).
 - Engine in the prototype: **MapLibre GL** (team standard). Final engine and providers = Phase 03 ADR (NFR-010).
 - Basemaps: **satellite** (default, Esri World Imagery in the prototype — licence / cost to be decided in the ADR,
   DEC-19) and **streets** (OpenFreeMap vector: Liberty in light, Dark in dark). Switch in the map tools.
-- Markers: status shape filled with the status colour, **category icon** inside (Bootstrap Icons — DD-08, CR-01),
-  2 px ring in the surface colour; 30 px, 40 px with a gold ring when selected.
+- Markers (approved): status shape filled with the status colour, no icon; 22 px, 32 px with a gold ring when selected.
+  *Future enhancement CR-01 (DEC-44, not in scope):* category icon inside the shape, 30 / 40 px.
 - Clusters: ring split by status share (good / maintenance / out), count in the centre (team pattern).
 - Controls: grouped, 12 px radius, soft shadow; attribution 9 px.
 - RTL: the map canvas stays LTR (coordinates never mirror); the panels on top are RTL.

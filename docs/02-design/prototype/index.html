@@ -177,6 +177,7 @@ main{flex:1;min-height:0;overflow:auto}
 .pin.MAINT{--c:var(--st-maint)}.pin.MAINT::before{inset:3px;transform:rotate(45deg);border-radius:5px}
 .pin.OUT{--c:var(--st-out)}.pin.OUT::before{inset:2px;border-radius:6px}
 .pin .bi{position:relative}
+.pin.plain{width:22px;height:22px}.pin.plain.on{width:32px;height:32px}
 .pin::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--c);opacity:0;pointer-events:none}
 .near .pin{animation:breath 2.6s ease-in-out infinite;animation-delay:var(--d,0s)}
 .near .pin::after{animation:halo 2.6s ease-out infinite;animation-delay:var(--d,0s)}
@@ -354,7 +355,7 @@ dialog h2{margin:0 0 8px;font-weight:800;font-size:17px;display:flex;align-items
   <label><input type="checkbox" id="pcpEmpty"> <span id="pcpEmptyL"></span></label>
   <label><input type="checkbox" id="pcpOffline"> <span id="pcpOfflineL"></span></label>
   <label><input type="checkbox" id="pcpSlow"> <span id="pcpSlowL"></span></label>
-  <label><input type="checkbox" id="pcpCr02" checked> <span id="pcpCr02L"></span></label>
+  <label><input type="checkbox" id="pcpProps"> <span id="pcpPropsL"></span></label>
   <button class="btn sm" id="pcpSession" style="margin-top:6px"></button>
 </details>
 
@@ -398,7 +399,7 @@ const T = {
   lastAdmin:"يجب وجود مدير نظام نشط واحد على الأقل.", deactQ:n=>`إيقاف ${n}؟ لن يتمكن من تسجيل الدخول.`,
   pwReset:"تم تعيين كلمة المرور الجديدة.", noAccess:"ليس لديك صلاحية الوصول إلى هذه الصفحة.", home:"العودة للرئيسية",
   loading:"جارٍ التحميل…", pcp:"لوحة النموذج", pcpRole:"تسجيل الدخول كـ", pcpEmpty:"بدون بيانات", pcpOffline:"بدون اتصال", pcpSlow:"تحميل بطيء", pcpSession:"إنهاء الجلسة (إيقاف الحساب)",
-  lang:"English", theme:"تبديل المظهر", satellite:"صورة فضائية", streets:"خريطة الشوارع", homeView:"عرض المملكة", menu:"القائمة", layers:"الطبقات", basemap:"خريطة الأساس", darkMap:"شوارع داكنة", noBase:"بدون خريطة", tilesFailed:"تعذّر تحميل خريطة الأساس، تم التحويل إلى «بدون خريطة».", retry:"إعادة المحاولة", clearAll:"مسح كل الفلاتر", icon:"أيقونة الخريطة", iconProp:"مقترح — يحتاج موافقة الـ Business Owner (CR-01)", multiProp:"مقترح: اختيار أكثر من قيمة — يحتاج موافقة الـ Business Owner (CR-02)", nSel:n=>`${n} مختارة`, pcpCr02:"CR-02: اختيار متعدد في الفلاتر", mapOf:"أصول المرافق", subOf:(n,c)=>`${n} أصل نشط في ${c} مدن`, onMap:n=>`أصل مطابق`, signTitle:"حصر أصول المرافق على الخريطة", signSub:"سجّل الأصول، وتابع حالتها، وتجنّب التكرار.", welcome:"مرحبًا بك", coords:"الإحداثيات", numFmt:"(شكل الرقم يُحدد في مرحلة الـ Planning)"},
+  lang:"English", theme:"تبديل المظهر", satellite:"صورة فضائية", streets:"خريطة الشوارع", homeView:"عرض المملكة", menu:"القائمة", layers:"الطبقات", basemap:"خريطة الأساس", darkMap:"شوارع داكنة", noBase:"بدون خريطة", tilesFailed:"تعذّر تحميل خريطة الأساس، تم التحويل إلى «بدون خريطة».", retry:"إعادة المحاولة", clearAll:"مسح كل الفلاتر", icon:"أيقونة الخريطة", iconProp:"تحسين مستقبلي (CR-01) — خارج نطاق التنفيذ الحالي", multiProp:"تحسين مستقبلي (CR-02): اختيار أكثر من قيمة — خارج نطاق التنفيذ الحالي", nSel:n=>`${n} مختارة`, pcpProps:"عرض التحسينات المستقبلية (CR-01، CR-02)", propsNote:" · وضع عرض التحسينات المستقبلية (CR-01، CR-02): غير معتمدة للتنفيذ الحالي.", mapOf:"أصول المرافق", subOf:(n,c)=>`${n} أصل نشط في ${c} مدن`, onMap:n=>`أصل مطابق`, signTitle:"حصر أصول المرافق على الخريطة", signSub:"سجّل الأصول، وتابع حالتها، وتجنّب التكرار.", welcome:"مرحبًا بك", coords:"الإحداثيات", numFmt:"(شكل الرقم يُحدد في مرحلة الـ Planning)"},
  en:{proto:"Prototype for review — demo data. The map is for illustration only; the map technology is chosen in the Planning phase.",
   app:"GeoAssets", assets:"Assets", dashboard:"Dashboard", categories:"Categories", users:"Users", more:"More",
   signout:"Sign out", signin:"Sign in", username:"Username", password:"Password", show:"Show",
@@ -434,7 +435,7 @@ const T = {
   lastAdmin:"At least one active Admin is required.", deactQ:n=>`Deactivate ${n}? They will not be able to sign in.`,
   pwReset:"New password set.", noAccess:"You do not have access to this page.", home:"Back to home",
   loading:"Loading…", pcp:"Prototype panel", pcpRole:"Signed in as", pcpEmpty:"No data", pcpOffline:"Offline", pcpSlow:"Slow loading", pcpSession:"End session (deactivate account)",
-  lang:"العربية", theme:"Switch appearance", satellite:"Satellite", streets:"Streets", homeView:"Whole kingdom", menu:"Menu", layers:"Layers", basemap:"Basemap", darkMap:"Dark streets", noBase:"No basemap", tilesFailed:"The basemap could not load; switched to “No basemap”.", retry:"Retry", clearAll:"Clear all filters", icon:"Map icon", iconProp:"Proposal — needs Business Owner approval (CR-01)", multiProp:"Proposal: pick several values — needs Business Owner approval (CR-02)", nSel:n=>`${n} selected`, pcpCr02:"CR-02: multi-select filters", mapOf:"Utility assets", subOf:(n,c)=>`${n} active assets in ${c} cities`, onMap:n=>`matching assets`, signTitle:"Field assets inventory on the map", signSub:"Register assets, follow their condition, avoid duplicates.", welcome:"Welcome back", coords:"Coordinates", numFmt:"(number format decided in the Planning phase)"}
+  lang:"العربية", theme:"Switch appearance", satellite:"Satellite", streets:"Streets", homeView:"Whole kingdom", menu:"Menu", layers:"Layers", basemap:"Basemap", darkMap:"Dark streets", noBase:"No basemap", tilesFailed:"The basemap could not load; switched to “No basemap”.", retry:"Retry", clearAll:"Clear all filters", icon:"Map icon", iconProp:"Future enhancement (CR-01) — not in the current scope", multiProp:"Future enhancement (CR-02): pick several values — not in the current scope", nSel:n=>`${n} selected`, pcpProps:"Show future enhancements (CR-01, CR-02)", propsNote:" · Future-enhancements view (CR-01, CR-02): not approved for the current build.", mapOf:"Utility assets", subOf:(n,c)=>`${n} active assets in ${c} cities`, onMap:n=>`matching assets`, signTitle:"Field assets inventory on the map", signSub:"Register assets, follow their condition, avoid duplicates.", welcome:"Welcome back", coords:"Coordinates", numFmt:"(number format decided in the Planning phase)"}
 };
 let lang = localStorage.getItem("ga-lang") || "ar";           // BR-18: Arabic default, remembered on device
 let theme = localStorage.getItem("ga-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); // DD-07
@@ -472,14 +473,15 @@ let users = [
 let me = null, sessionEndedFlag = false;
 const F = {q:"",cat:"",status:"",from:"",to:""};
 let view = "map", page = 0, selected = null;
-const proto = {empty:false, offline:false, slow:false, cr02:true};
-// CR-02 PROPOSAL (not in approved spec v1.2): several values inside one filter (OR within a filter, AND across filters).
-// F.cat / F.status hold one value, or a comma list while CR-02 is on. Turning CR-02 off keeps the first value only.
+const proto = {empty:false, offline:false, slow:false, proposals:false};
+// Default = APPROVED behaviour (spec v1.2). proto.proposals shows the Future Enhancements CR-01 (category icon) and
+// CR-02 (several values in one filter) for viewing only — DEC-43/44/45, not in the implementation scope.
+// F.cat / F.status hold one value, or a comma list while proposals are shown. Turning them off keeps the first value only.
 const fList = k => F[k] ? String(F[k]).split(",") : [];
 const fHas = (k, v) => !F[k] || fList(k).includes(String(v));
 function fToggle(k, v){
   if (v === "" ) { F[k] = ""; return; }
-  if (!proto.cr02) { F[k] = (k === "status" && F[k] === v) ? "" : v; return; }
+  if (!proto.proposals) { F[k] = (k === "status" && F[k] === v) ? "" : v; return; }
   const l = fList(k), i = l.indexOf(String(v)); i < 0 ? l.push(String(v)) : l.splice(i, 1); F[k] = l.join(",");
 }
 function fSummary(k, nameOf){ const l = fList(k); if (!l.length) return t("all"); return l.length <= 2 ? l.map(nameOf).join(lang==="ar"?"، ":", ") : t("nSel")(l.length); }
@@ -500,6 +502,7 @@ function symSvg(st, size=16){
   return `<svg class="sym" width="${s}" height="${s}" viewBox="0 0 ${s} ${s}" aria-hidden="true"><g style="fill:var(${v})">${shape}</g></svg>`;
 }
 const catIcon = id => (cats.find(c=>c.id===id)||{}).icon || "geo-alt";
+const catIco = c => proto.proposals ? `<span class="ci"><i class="bi bi-${c.icon||"geo-alt"}" aria-hidden="true"></i></span>` : "";   // CR-01 (Future Enhancement)
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const statusHtml = st => `<span class="status">${symSvg(st)}${esc(t("st")[st])}</span>`;
 function toast(msg){ const el = document.getElementById("toast"); el.textContent = msg; el.style.display="block"; clearTimeout(toast.h); toast.h=setTimeout(()=>el.style.display="none",3500); }
@@ -566,8 +569,8 @@ function applyTheme(){ document.documentElement.dataset.theme = theme; }
 function toggleTheme(){ theme = theme==="dark"?"light":"dark"; localStorage.setItem("ga-theme",theme); applyTheme(); route(); }
 function setLang(l){ lang=l; localStorage.setItem("ga-lang",l); document.documentElement.lang=l; document.documentElement.dir = l==="ar"?"rtl":"ltr"; staticTexts(); route(); }
 function staticTexts(){
-  document.getElementById("protoNote").textContent = t("proto");
-  ["pcp","pcpRole","pcpEmpty","pcpOffline","pcpSlow","pcpCr02"].forEach(k=>{ const el=document.getElementById(k==="pcp"?"pcpTitle":k+"L"); el.textContent=t(k); });
+  document.getElementById("protoNote").textContent = t("proto") + (proto.proposals ? t("propsNote") : "");
+  ["pcp","pcpRole","pcpEmpty","pcpOffline","pcpSlow","pcpProps"].forEach(k=>{ const el=document.getElementById(k==="pcp"?"pcpTitle":k+"L"); el.textContent=t(k); });
   document.getElementById("pcpSession").textContent = t("pcpSession");
 }
 
@@ -625,7 +628,8 @@ function styleFor(){
 function newMap(el, opts){ return new maplibregl.Map({container:el, style:styleFor(), attributionControl:true, dragRotate:false, pitchWithRotate:false, ...opts}); }
 const byId = id => assets.find(a => a.id === id);
 const geo = rows => ({type:"FeatureCollection", features: rows.map(a => ({type:"Feature", geometry:{type:"Point", coordinates:[a.lng,a.lat]}, properties:{id:a.id, st:a.status}}))});
-function pinHtml(a, on){ return `<div class="pin ${a.status}${on?" on":""}" style="--d:${(a.id%13)/5}s"><i class="bi bi-${catIcon(a.cat)}" aria-hidden="true"></i></div>`; }
+function pinHtml(a, on){ return proto.proposals ? `<div class="pin ${a.status}${on?" on":""}" style="--d:${(a.id%13)/5}s"><i class="bi bi-${catIcon(a.cat)}" aria-hidden="true"></i></div>`
+  : `<div class="pin plain ${a.status}${on?" on":""}" style="--d:${(a.id%13)/5}s"></div>`; }   // approved: status shape only
 function pinEl(a, on){ const el = document.createElement("div"); el.innerHTML = pinHtml(a, on); el.setAttribute("role","button"); el.tabIndex = 0;
   el.setAttribute("aria-label", `${a.number} — ${a.name} — ${t("st")[a.status]}`); return el; }
 function donutEl(p){ // team pattern: cluster ring split by status share
@@ -827,7 +831,7 @@ function renderFilterPanel(){
   const row = (id, icon, name, value, isSet, opts) => `<div class="frow" data-open="${openRow===id}" data-row="${id}">
      <button type="button" aria-expanded="${openRow===id}" data-toggle="${id}"><span class="itile sm"><i class="bi bi-${icon}" aria-hidden="true"></i></span><span style="min-width:0"><span class="ft">${name}</span><span class="fv${isSet?" set":""}">${value}</span></span><i class="bi bi-chevron-down chev" aria-hidden="true"></i></button>
      <div class="opts">${opts}</div></div>`;
-  const prop = proto.cr02 ? `<div class="propnote"><span class="tag">${t("multiProp")}</span></div>` : "";
+  const prop = proto.proposals ? `<div class="propnote"><span class="tag">${t("multiProp")}</span></div>` : "";
   const dateVal = F.from || F.to ? `${F.from?fmtDate(new Date(F.from+"T00:00")):"…"} – ${F.to?fmtDate(new Date(F.to+"T00:00")):"…"}` : t("all");
   document.getElementById("fpb").innerHTML = `
     <div class="field search" style="margin-bottom:8px"><label for="fq" class="sr">${t("search")}</label><i class="bi bi-search" aria-hidden="true"></i><input id="fq" value="${esc(F.q)}" type="search" placeholder="${t("search")}"></div>
@@ -896,7 +900,7 @@ const showSummary = select;   // kept name used by review harnesses
 function renderSel(a){
   const sc = document.getElementById("selcard"); if (!sc) return;
   sc.innerHTML = `<div class="glass selcard page-fade" aria-live="polite">
-    <div class="top"><span class="itile" style="background:color-mix(in srgb, var(${STV[a.status]}) 16%, transparent);color:var(--text)"><i class="bi bi-${catIcon(a.cat)}" aria-hidden="true"></i></span>
+    <div class="top"><span class="itile" style="background:color-mix(in srgb, var(${STV[a.status]}) 16%, transparent);color:var(--text)">${proto.proposals?`<i class="bi bi-${catIcon(a.cat)}" aria-hidden="true"></i>`:symSvg(a.status,16)}</span>
       <div style="flex:1;min-width:0"><div class="nm">${esc(a.name)}</div><div class="id"><span class="num">${esc(a.number)}</span> · ${esc(catName(a.cat))}</div></div>
       <button class="fold" id="selClose" aria-label="${t("cancel")}"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
     <div class="stats"><div><span>${t("status")}</span>${statusHtml(a.status)}</div><div><span>${t("regDate")}</span><b class="num">${fmtDate(a.date)}</b></div><div><span>${t("image")}</span>${a.img?`<i class="bi bi-image"></i>`:t("noImage")}</div></div>
@@ -913,7 +917,7 @@ function drawList(){
   if(!rows.length){ body.innerHTML = emptyMsg(); const b=document.getElementById("emptyClear"); b && (b.onclick=()=>{Object.keys(F).forEach(k=>F[k]="");route();}); return; }
   const pages = Math.ceil(rows.length/PAGE); page = Math.min(page,pages-1); const slice = rows.slice(page*PAGE,(page+1)*PAGE);
   const act = a => `<a href="#/asset/${a.id}">${t("details")}</a> · <a href="#/assets" data-focus="${a.id}">${t("showOnMap")}</a>${isAdmin()?` · <a href="#/asset/${a.id}/edit">${t("edit")}</a>`:""}`;
-  const cat = a => `<span style="display:inline-flex;align-items:center;gap:8px"><span class="ci"><i class="bi bi-${catIcon(a.cat)}"></i></span>${esc(catName(a.cat))}</span>`;
+  const cat = a => `<span style="display:inline-flex;align-items:center;gap:8px">${catIco(cats.find(c=>c.id===a.cat)||{})}${esc(catName(a.cat))}</span>`;
   body.innerHTML = `
   <div class="tablewrap resp"><table class="resp"><thead><tr><th>${t("number")}</th><th>${t("name")}</th><th>${t("category")}</th><th>${t("status")}</th><th>${t("regDate")}</th><th></th></tr></thead>
   <tbody>${slice.map(a=>`<tr><td class="num">${esc(a.number)}</td><td style="font-weight:500">${esc(a.name)}</td><td>${cat(a)}</td><td>${statusHtml(a.status)}</td><td class="num">${fmtDate(a.date)}</td><td style="font-size:14px">${act(a)}</td></tr>`).join("")}</tbody></table></div>
@@ -1064,7 +1068,7 @@ function renderDashboard(){
        <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><svg width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="${t("byStatus")}">${donut}<text x="70" y="64" text-anchor="middle" font-size="26" font-weight="800" style="fill:var(--text);font-family:Tajawal">${total}</text><text x="70" y="86" text-anchor="middle" font-size="11" style="fill:var(--text-2);font-family:Tajawal">${t("total")}</text></svg>
        <div style="display:grid;gap:8px;font-size:12px;flex:1">${byS.map(([s,n])=>`<div style="display:flex;justify-content:space-between;gap:10px">${statusHtml(s)}<b class="num">${n}</b></div>`).join("")}</div></div></div>
      <div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span class="itile"><i class="bi bi-bar-chart-line"></i></span><b style="font-size:13px">${t("byCat")}</b></div>
-       <div style="display:grid;gap:10px">${byC.map(([c,n])=>`<div style="display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,2fr) 44px;gap:10px;align-items:center;font-size:12px"><span style="display:flex;align-items:center;gap:8px"><span class="ci"><i class="bi bi-${c.icon||"geo-alt"}"></i></span>${esc(lang==="ar"?c.ar:c.en)}</span><div class="meter" style="height:8px;margin:0" aria-hidden="true"><i style="width:${n*100/maxC}%;background:var(--primary)"></i></div><b class="num" style="text-align:end">${n}</b></div>`).join("")}</div></div>
+       <div style="display:grid;gap:10px">${byC.map(([c,n])=>`<div style="display:grid;grid-template-columns:minmax(110px,1fr) minmax(0,2fr) 44px;gap:10px;align-items:center;font-size:12px"><span style="display:flex;align-items:center;gap:8px">${catIco(c)}${esc(lang==="ar"?c.ar:c.en)}</span><div class="meter" style="height:8px;margin:0" aria-hidden="true"><i style="width:${n*100/maxC}%;background:var(--primary)"></i></div><b class="num" style="text-align:end">${n}</b></div>`).join("")}</div></div>
    </div></div>`);
   bindShell();
 }
@@ -1074,8 +1078,8 @@ function renderCategories(){
   if(!isAdmin()) return renderNoAccess();
   const act = id => visibleAssets().filter(a=>a.cat===id).length;
   app.innerHTML = shell("categories", `<div class="page"><div class="head"><h1>${t("categories")}</h1><button class="btn primary" id="cAdd"><i class="bi bi-plus-lg"></i>${t("addCat")}</button></div>
-   ${!cats.length?`<div class="empty">${t("noCats")}</div>`:`<div class="tablewrap"><table class="stack"><thead><tr><th>${t("icon")}</th><th>${t("catAr")}</th><th>${t("catEn")}</th><th>${t("activeAssets")}</th><th></th></tr></thead><tbody>
-   ${cats.map(c=>`<tr><td><span class="ci"><i class="bi bi-${c.icon||"geo-alt"}" aria-hidden="true"></i></span></td><td data-label="${t("catAr")}">${esc(c.ar)}</td><td data-label="${t("catEn")}">${esc(c.en)}</td><td data-label="${t("activeAssets")}"><span class="num">${act(c.id)}</span></td><td class="acts"><button class="btn sm" data-ren="${c.id}">${t("rename")}</button> <button class="btn sm" data-del="${c.id}">${t("del")}</button></td></tr>`).join("")}</tbody></table></div><p style="margin-top:10px"><span class="tag">${t("iconProp")}</span></p>`}</div>`);
+   ${!cats.length?`<div class="empty">${t("noCats")}</div>`:`<div class="tablewrap"><table class="stack"><thead><tr>${proto.proposals?`<th>${t("icon")}</th>`:""}<th>${t("catAr")}</th><th>${t("catEn")}</th><th>${t("activeAssets")}</th><th></th></tr></thead><tbody>
+   ${cats.map(c=>`<tr>${proto.proposals?`<td>${catIco(c)}</td>`:""}<td data-label="${t("catAr")}">${esc(c.ar)}</td><td data-label="${t("catEn")}">${esc(c.en)}</td><td data-label="${t("activeAssets")}"><span class="num">${act(c.id)}</span></td><td class="acts"><button class="btn sm" data-ren="${c.id}">${t("rename")}</button> <button class="btn sm" data-del="${c.id}">${t("del")}</button></td></tr>`).join("")}</tbody></table></div>${proto.proposals?`<p style="margin-top:10px"><span class="tag">${t("iconProp")}</span></p>`:""}`}</div>`);
   bindShell();
   document.getElementById("cAdd").onclick = () => catDialog(null);
   document.querySelectorAll("[data-ren]").forEach(b=>b.onclick=()=>catDialog(cats.find(c=>c.id===+b.dataset.ren)));
@@ -1090,7 +1094,7 @@ function catDialog(c){
   openDialog(`<h2 id="dlgTitle">${c?t("rename"):t("addCat")}</h2><form id="cf" novalidate>
     <div class="field" id="g-ar"><div class="row"><label for="car">${t("catAr")} *</label><span class="hint" id="kar"></span></div><input id="car" value="${esc(c?.ar||"")}" dir="rtl"><div class="err-text" id="x-ar"></div></div>
     <div class="field" id="g-en"><div class="row"><label for="cen">${t("catEn")} *</label><span class="hint" id="ken"></span></div><input id="cen" value="${esc(c?.en||"")}" dir="ltr"><div class="err-text" id="x-en"></div></div>
-    <div class="field"><span class="lbl" id="icl">${t("icon")}</span><div class="iconpick" role="group" aria-labelledby="icl">${ICONS.map(i=>`<button type="button" data-ic="${i}" aria-pressed="${(c?.icon||"geo-alt")===i}" aria-label="${i}"><i class="bi bi-${i}" aria-hidden="true"></i></button>`).join("")}</div><div style="margin-top:6px"><span class="tag">${t("iconProp")}</span></div></div>
+    ${proto.proposals?`<div class="field"><span class="lbl" id="icl">${t("icon")}</span><div class="iconpick" role="group" aria-labelledby="icl">${ICONS.map(i=>`<button type="button" data-ic="${i}" aria-pressed="${(c?.icon||"geo-alt")===i}" aria-label="${i}"><i class="bi bi-${i}" aria-hidden="true"></i></button>`).join("")}</div><div style="margin-top:6px"><span class="tag">${t("iconProp")}</span></div></div>`:""}
     <div class="actions"><button class="btn primary">${t("save")}</button><button type="button" class="btn" data-close>${t("cancel")}</button></div></form>`, d => {
     let icon = c?.icon || "geo-alt";
     d.querySelectorAll("[data-ic]").forEach(b=>b.onclick=()=>{ icon=b.dataset.ic; d.querySelectorAll("[data-ic]").forEach(x=>x.setAttribute("aria-pressed",x===b)); });
@@ -1184,14 +1188,14 @@ document.getElementById("pcpRole").onchange = e => { const u=users.find(x=>x.u==
 document.getElementById("pcpEmpty").onchange = e => { proto.empty=e.target.checked; route(); };
 document.getElementById("pcpOffline").onchange = e => { proto.offline=e.target.checked; route(); };
 document.getElementById("pcpSlow").onchange = e => { proto.slow=e.target.checked; route(); };
-document.getElementById("pcpCr02").onchange = e => { proto.cr02=e.target.checked; if(!proto.cr02){ F.cat=fList("cat")[0]||""; F.status=fList("status")[0]||""; } route(); };
+document.getElementById("pcpProps").onchange = e => { proto.proposals=e.target.checked; resetMarkers(); staticTexts(); if(!proto.proposals){ F.cat=fList("cat")[0]||""; F.status=fList("status")[0]||""; } route(); };
 document.getElementById("pcpSession").onclick = () => { if(!me) return; const u=users.find(x=>x.u===me.u);
   if(u.role==="admin" && users.filter(x=>x.role==="admin"&&x.active).length<=1) return toast(t("lastAdmin"));
   u.active=false; toast("✓"); }; // next protected action ends the session (BR-02)
-// review shortcut: ?as=admin1|viewer1 & lang=ar|en & empty=1 & cr02=0 (approved single-select behaviour)  (prototype only — the real app has no such bypass)
+// review shortcut: ?as=admin1|viewer1 & lang=ar|en & empty=1 & proposals=1 (show Future Enhancements CR-01/CR-02; default = approved behaviour)  (prototype only — the real app has no such bypass)
 const qs = new URLSearchParams(location.search);
 if(qs.get("lang")==="en"||qs.get("lang")==="ar"){ lang = qs.get("lang"); }
-if(qs.get("cr02")==="0"){ proto.cr02 = false; document.getElementById("pcpCr02").checked = false; }
+if(qs.get("proposals")==="1"){ proto.proposals = true; document.getElementById("pcpProps").checked = true; }
 if(qs.get("empty")==="1"){ proto.empty = true; document.getElementById("pcpEmpty").checked = true; }
 if(qs.get("theme")==="dark"||qs.get("theme")==="light") theme = qs.get("theme");
 const qu = users.find(x=>x.u===qs.get("as") && x.active);

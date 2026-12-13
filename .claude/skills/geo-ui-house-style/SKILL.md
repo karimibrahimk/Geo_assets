@@ -13,8 +13,10 @@ written screen spec. Written in our own words; the original spec stays private.
 - A pattern that needs data, indicators or functions the approved spec does not have is **left out**, or raised as a
   change request to the Business Owner. Example: a chart in an "analytics" panel that shows a measure nobody approved.
 - When a style rule conflicts with an approved acceptance criterion, **the criterion wins**; record the deviation
-  (screen spec "deviations" table). Example (GeoAssets): the style allows two actions on the selected-item card, but
-  FR-033 requires Edit and Delete there for Admins → three actions.
+  (screen spec "deviations" table). Example: the style allows two actions on the selected-item card, but an approved
+  criterion requires Details, Edit and Delete there → three actions.
+- An idea the style suggests but the spec lacks is a **proposal**: show it only in a separate, clearly marked
+  prototype view (off by default), never in the approved default.
 - Licences win over style: keep the map credit visible when the provider requires it.
 
 ## 1. Canvas map page
@@ -74,6 +76,15 @@ All floating parts are glass panels: surface at ~95 % opacity, backdrop blur, 1 
   top row → filters → selected item → others. No insets.
 - Phones: KPI grid 2 columns; any floating legend or theme panel starts collapsed.
 
+## 0. Inputs the project must give (nothing project-specific lives in this skill)
+| Input | Taken from | Used in |
+|---|---|---|
+| Approved indicators (KPI tiles, max 6) | approved spec | §3 KPI row |
+| Approved filters and their values | approved spec | §3 filter accordion |
+| Actions allowed on a selected item, per role | approved spec | §3 selected-item card |
+| Basemap providers and their licence terms | technical decision (ADR) | §4 gallery, credit |
+| Brand colour, if the team overrides teal | product owner | §5 tokens |
+
 ## 7. Acceptance checklist
 - [ ] At 1440 × 900 the opening view sits in the free area between panels, not under them.
 - [ ] Folding a panel enlarges the free area, the map re-pads, and the fold survives a reload.
@@ -83,3 +94,15 @@ All floating parts are glass panels: surface at ~95 % opacity, backdrop blur, 1 
 - [ ] RTL: start column on the right, end column on the left, logical properties only.
 - [ ] Mobile: no horizontal scroll; map first, panels below.
 - [ ] Rule zero: nothing shown that the approved spec does not contain; deviations recorded.
+- [ ] Proposals (ideas not in the spec) only in a separate marked view, off by default.
+
+## 8. How to check that this skill helps
+Measure every use; keep the numbers in the project's AI log.
+- **Quality:** share of the §7 checklist met at first review (automate what can be: a browser script that opens the
+  page and asserts each item); number of review rounds before the owner accepts the design; deviations recorded.
+- **Time:** wall-clock and AI working time per design iteration, taken from the session transcript timestamps
+  (not estimated).
+- **Tokens:** output, new input and cache-read tokens per iteration, from the same transcript.
+- **Controlled comparison (blind A/B):** two fresh agents get the same approved spec and the same screen brief;
+  one has this skill, one does not. Compare checklist score, a blind reviewer's choice, time and tokens.
+  Observational data from a single project is not proof — earlier iterations also taught the agent.

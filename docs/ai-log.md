@@ -33,12 +33,32 @@ Feeds the final report (time, challenges, results). One row per working session 
 | 2026-12-13 | 02 Design | GitHub Pages enabled (branch `main`, root) so the BO opens the prototype from a link for the G2 review: https://karimibrahimk.github.io/Geo_assets/docs/02-design/prototype/index.html | ~0.2h | `gh api` | Checked on the live link in a real browser: sign-in shows, map loads 411 assets, no page errors |
 | 2026-12-13 | 02 Design | User asked for multi-select filters. Checked spec: FR-034 AC5 combines filters but says nothing about several values in one filter → not decided by us, raised as **CR-02** (DD-13) and shown in the prototype as a marked proposal with a switch back to the approved behaviour | ~0.5h | Prototype change + 2 Playwright checks (24/24 PASS) | Timing chosen before G2 so Planning and tests are built on the BO's answer, not reworked later |
 | 2026-12-13 | 02 Design | Design v0.4: canvas page + drawer, free-area padding (ResizeObserver + setPadding), filter accordion with pills, layers popover, basemap gallery with no-basemap fallback + retry, scale bar, 300 px selected card | ~1.5h | Implementation; Playwright review suite 22/22 PASS | Found by the suite: folded panel did not enlarge the free area (fixed: folded panel counts as top band); long test runs exhausted WebGL contexts (fixed: close each page) |
+| 2026-12-13 | 02 Design | **G2 approved** (DEC-43). CR-01, CR-02 → Future Enhancements (DEC-44, 45). Follow-ups: approved behaviour made the prototype default, proposals behind one switch (`?proposals=1`, DEC-46); `future-enhancements.md`; screens.md §1a separates base design and enhancements; skill made project-independent (§0 inputs) + §8 how to measure it; time and tokens measured from the transcript | measured at next gate | Prototype + docs; Playwright 25/25 PASS | **Correction:** the Phase 02 times above were estimates (sum ≈ 10 h); measured wall-clock was **2 h 17 min** (table below). From now on times come from `scripts/measure-session.js`, not estimates |
+
+## Phase 02 — measured time and tokens (from the session transcript)
+
+Source: local Claude Code transcript, read with `scripts/measure-session.js`. *Wall* = from the user's request to
+the next user message (includes the user's own review time); *AI* = from the request to the last AI answer before
+the next message. Tokens: *output*, *new input* (not cached) and *cache read* (context re-read on every call).
+
+| Iteration | Wall | AI | Owner / user review (wall − AI) | Output tokens | New input | Cache read | Outcome |
+|---|---|---|---|---|---|---|---|
+| v0.1 flows, screens, design system, prototype | 31 min | 14 min | 17 min | 83.5k | 107k | 23.7M | User: "very weak" |
+| v0.2 3 directions (`variant`) + redesign | 21 min | 15 min | 6 min | 78.5k | 134k | 27.9M | User: "far from our designs" |
+| v0.3 house style from team md / CSS | 29 min | 22 min | 7 min | 75.9k | 123k | 36.5M | Accepted, spec shared |
+| v0.4 `geo-ui-house-style` skill + apply | 34 min | 32 min | 2 min | 51.4k | 82k | 22.1M | Accepted |
+| CR-02, G2 message, Pages | 21 min | 7 min | 14 min | 20.2k | 83k | 2.8M | Sent to BO |
+| **Total Phase 02 (to G2 request)** | **2 h 17 min** | **1 h 30 min** | **47 min** | **310k** | **530k** | **113M** | **G2 approved** |
+
+Reading it: the two rejected iterations (v0.1, v0.2) cost 52 min wall and 162k output tokens. Changes after the
+house style existed (v0.3 → v0.4) were accepted. Single-project data, not a controlled test — see methodology §6.7.
+Phase 00–01 (03:47 → 12:41) took ≈ 8 h 54 min wall, mostly waiting for BO rounds; its rows above are estimates.
 
 ## Gates
 | Gate | Date | Result | Evidence |
 |---|---|---|---|
 | G1 Business approved | 2026-12-13 | **APPROVED** — spec v1.2 (after 2 question rounds + 2 reviews) | bo-answers/2026-12-13-g1-approval.md |
-| G2 Design approved | — | Ready for BO review | docs/02-design/, prototype, screenshots |
+| G2 Design approved | 2026-12-13 | **APPROVED** — design v0.4 (CR-01, CR-02 → Future Enhancements) | bo-answers/2026-12-13-g2-approval.md, DEC-43…47 |
 | G3 Readiness (before manager review) | — | — | — |
 | G4 Implementation done | — | — | — |
 | G5 QA exit | — | — | — |

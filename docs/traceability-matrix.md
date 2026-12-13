@@ -3,7 +3,7 @@
 > **Single source of truth for status and progress.** How it is used (statuses, done rules, bugs, change requests,
 > release readiness): `docs/methodology.md` §3–§5. Bugs live as GitHub Issues (`bug` label) and are referenced here by `#n`.
 > Updated at every phase gate and whenever a task, test or bug changes state.
-> State: **G1 approved — Phase 02 design ready for BO review (G2)** (2026-12-13).
+> State: **G2 approved (DEC-43) — Phase 03 Engineering Planning in progress; no implementation before its explicit approval** (2026-12-13).
 
 ## A. Feature tracker
 
@@ -12,13 +12,13 @@ A feature is `Done` only when the Definition of Done (methodology §3.2) holds.
 
 | Feature | Status | MUST FRs | Rules | Tasks done / total | Mandatory TC passed / total | Open bugs | Progress | Verified |
 |---|---|---|---|---|---|---|---|---|
-| F-01 Sign-in & users | Designed (G2 pending) | 9 | BR-01…05, 19 | – | – | – | – | – |
-| F-02 Assets | Designed (G2 pending) | 9 | BR-06…10, 12, 17, 19 | – | – | – | – | – |
-| F-03 Categories | Designed (G2 pending) | 5 | BR-14, 15, 19 | – | – | – | – | – |
-| F-04 Map | Designed (G2 pending) | 7 (+1 COULD) | BR-07, 11…13, 16 | – | – | – | – | – |
-| F-05 Dashboard | Designed (G2 pending) | 3 | BR-09, 12 | – | – | – | – | – |
-| F-06 Bilingual | Designed (G2 pending) | 2 | BR-07, 17, 18 | – | – | – | – | – |
-| F-07 Responsive | Designed (G2 pending) | 1 | — | – | – | – | – | – |
+| F-01 Sign-in & users | Designed (G2 approved) | 9 | BR-01…05, 19 | – | – | – | – | – |
+| F-02 Assets | Designed (G2 approved) | 9 | BR-06…10, 12, 17, 19 | – | – | – | – | – |
+| F-03 Categories | Designed (G2 approved) | 5 | BR-14, 15, 19 | – | – | – | – | – |
+| F-04 Map | Designed (G2 approved) | 7 (+1 COULD) | BR-07, 11…13, 16 | – | – | – | – | – |
+| F-05 Dashboard | Designed (G2 approved) | 3 | BR-09, 12 | – | – | – | – | – |
+| F-06 Bilingual | Designed (G2 approved) | 2 | BR-07, 17, 18 | – | – | – | – | – |
+| F-07 Responsive | Designed (G2 approved) | 1 | — | – | – | – | – | – |
 
 ## B. Requirement chain
 
@@ -90,5 +90,5 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 
 | CR | Date | Change | Impacted (from this matrix) | Re-approval | Status |
 |---|---|---|---|---|---|
-| CR-01 | 2026-12-13 | Category gets a map icon (Admin picks one per category); markers show it (DD-08) | BR-14 (category data), FR-020, FR-022, FR-024, FR-031, FR-033; SCR-03, SCR-08 | **Yes — new data attribute → BO** | Proposed with G2 |
-| CR-02 | 2026-12-13 | Filters accept several values: several categories and/or several statuses at once (OR inside a filter, AND across filters); KPI status tiles toggle (DD-13). Requested by the user | FR-034 (AC5, new AC if approved), FR-016, NFR-014; SCR-03, SCR-04; UF-04 | **Yes — filter behaviour not stated in spec v1.2 → BO** | Proposed with G2 |
+| CR-01 | 2026-12-13 | Category gets a map icon (Admin picks one per category); markers show it (DD-08) | BR-14 (category data), FR-020, FR-022, FR-024, FR-031, FR-033; SCR-03, SCR-08 | **Yes — new data attribute → BO** | **Future Enhancement** (DEC-44) — not in scope |
+| CR-02 | 2026-12-13 | Filters accept several values: several categories and/or several statuses at once (OR inside a filter, AND across filters); KPI status tiles toggle (DD-13). Requested by the user | FR-034 (AC5, new AC if approved), FR-016, NFR-014; SCR-03, SCR-04; UF-04 | **Yes — filter behaviour not stated in spec v1.2 → BO** | **Future Enhancement** (DEC-45) — FR-034 unchanged |
