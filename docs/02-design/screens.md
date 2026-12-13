@@ -5,7 +5,7 @@
 | Version | 0.4 (house-style skill applied, for review) |
 | Date | 2026-12-13 |
 | Input | `approved-business-spec.md` v1.2, `user-flows.md` |
-| Prototype | `prototype/index.html` (open in a browser; internet needed for map tiles) |
+| Prototype | `prototype/index.html` (open in a browser; internet needed for map tiles) · online: https://karimibrahimk.github.io/Geo_assets/docs/02-design/prototype/index.html (GitHub Pages, branch `main`) |
 | Skill | `product-designer` |
 
 Every screen works in Arabic (RTL, default) and English (LTR), on phones (≈ 360–430 px) and desktop.
