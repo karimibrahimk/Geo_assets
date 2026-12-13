@@ -26,7 +26,7 @@ M4 Find            T-22 → T-23 → T-24 → T-25                    (after T-1
 M5 Dashboard       T-26                                         (after T-13)
 M6 Cross-cutting   T-27 … T-33                                  (after the screens they touch)
 M7 Measure + ship  T-34 → T-35                                  (after everything above)
-Optional / pending T-36 (COULD) · T-37 (needs BO: NFR-012) · T-38 (needs BO: satellite)
+Optional / pending T-36 (COULD) · T-37 (needs BO: NFR-012) · T-38 Dropped (merged into T-13)
 ```
 Critical path: T-01…T-05 → T-10 → T-13…T-18 → T-22…T-25 → T-34 → T-35.
 
@@ -103,9 +103,9 @@ Depends on: T-10, T-18 (archived case) · Files: categories module
 ### M3 — Assets core (F-02, F-04)
 
 ### T-13 — Map screen with all active assets   Size: M (2 h)   Feature: F-04   FRs: FR-031, FR-032   NFRs: NFR-006   AC: FR-031 AC1, AC3, FR-032 AC1–AC2, FR-003 AC1   Rules: BR-09, BR-12   ADR: 0005, 0012
-SCR-03 canvas page (geo-ui-house-style): MapLibre, streets basemap (OpenFreeMap) + dark streets + "no basemap"
-with retry; free-area padding; KSA home view; clusters with per-status counts in the accessible label
-(design-verification D-02); status shapes; legend; empty state. Satellite only after T-38.
+SCR-03 canvas page (geo-ui-house-style): MapLibre, basemap gallery — satellite default (Esri World Imagery, team standard), streets + dark streets (OpenFreeMap), "no basemap"
+with retry, attribution + Esri terms link; free-area padding; KSA home view; clusters with per-status counts in the accessible label
+(design-verification D-02); status shapes; legend; empty state.
 Verification: API — archived never returned; E2E (as Admin and as Viewer) — markers = active count, legend present, cluster label lists status counts, empty DB shows KSA + empty message.
 Depends on: T-05, T-10 · Files: `src/client/map/*`, `src/server/assets/query.ts`
 
@@ -241,11 +241,9 @@ Depends on: T-17 · Last task; may be dropped without affecting completion (DEC-
 Verification: API — two sessions edit the same record, the second save is refused with the agreed message, nothing lost; E2E for the asset form.
 Depends on: T-20, T-11, T-07
 
-### T-38 — Satellite basemap through the approved provider   Size: S (1 h)   Feature: F-04   NFRs: NFR-006, NFR-010   ADR: 0005
-**Only if the BO approves the satellite option in ADR-0005.** Key from environment variable, usage alert set up,
-satellite as default per DD-11; otherwise streets stays the default.
-Verification: E2E with a key: satellite tiles load, attribution shown; without a key the gallery hides satellite.
-Depends on: T-13
+### T-38 — Dropped   Feature: F-04   NFRs: NFR-006, NFR-010   ADR: 0005
+Was "satellite through an approved keyed provider". Dropped: the team chose its standard keyless Esri World Imagery
+source (ADR-0005 decision), now part of T-13. Verification: covered by T-13 (satellite tiles load, attribution and terms link shown).
 
 ## Totals
 | Milestone | Tasks | Estimate |
@@ -259,4 +257,4 @@ Depends on: T-13
 | M6 Cross-cutting | 7 | 9.0 h |
 | M7 Measure + ship | 2 | 3.0 h |
 | **Core total** | **35** | **≈ 50.5 h** |
-| Optional / pending | 3 | 3.5 h |
+| Optional / pending | 2 (T-36, T-37) + T-38 dropped | 2.5 h |

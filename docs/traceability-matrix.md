@@ -75,11 +75,11 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 | NFR-003 Server-side authorization | Core | DEC-22 | 0007, 0009 | T-05, T-32 | NOT RUN |
 | NFR-004 Data protection | Core | DEC-21 | 0007, 0009 | T-32 | NOT RUN |
 | NFR-005 Simple UX | Core | — | 0002 | T-03 | NOT RUN |
-| NFR-006 KSA map coverage | Core | DEC-19 | 0005, 0012 | T-13, T-38 | NOT RUN |
+| NFR-006 KSA map coverage | Core | DEC-19 | 0005, 0012 | T-13 | NOT RUN |
 | NFR-007 Browsers | Core | DEC-35 | 0013 | T-29 | NOT RUN |
 | NFR-008 Logs | Core | DEC-15 | 0011 | T-31 | NOT RUN |
 | NFR-009 Demo data | Core | DEC-16 | 0004, 0008, 0014 | T-02 | NOT RUN |
-| NFR-010 No unapproved cost | Core | DEC-19 | 0005 | T-38 | NOT RUN |
+| NFR-010 No unapproved cost | Core | DEC-19 | 0005 | T-13 (no cost, no account) | NOT RUN |
 | NFR-011 Runnable deliverable | Core | DEC-19 | 0001, 0002, 0003, 0013, 0014 | T-01, T-35 | NOT RUN |
 | NFR-012 No silent lost update | Needs study | DEC-28 | 0010 (proposed → BO) | T-37 | — |
 | NFR-013 Accessibility basics | Core | DEC-38 | 0013, 0015 | T-30 | NOT RUN |

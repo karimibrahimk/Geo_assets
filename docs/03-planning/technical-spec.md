@@ -18,7 +18,7 @@ Not in scope: Future Enhancements CR-01, CR-02 (DEC-44/45) and every FE listed i
 Browser (React SPA, MapLibre)  ──HTTPS/JSON──►  Node.js 24 + Fastify (one process)  ──►  SQLite file (data/geoassets.db)
       │  basemap tiles                              │  static SPA files                      data/images/ (asset photos)
       ▼                                             │  KSA border polygon (in memory)        logs/ (JSON lines)
-OpenFreeMap (streets, free) · satellite per ADR-0005 decision
+Esri World Imagery (satellite, default) · OpenFreeMap (streets)
 ```
 | Component | Responsibility | ADR |
 |---|---|---|
@@ -26,7 +26,7 @@ OpenFreeMap (streets, free) · satellite per ADR-0005 decision
 | API (`src/server`) | Sessions, current-user guard on every route (BR-02), every business rule, queries, images, logs | 0003, 0007, 0011 |
 | Shared rules (`src/shared`) | Field limits, username rule, search folding, date format — one source for UI and API | 0003, 0012, 0015 |
 | Database | SQLite in WAL mode, migrations at start | 0004 |
-| Map | MapLibre GL JS; streets + dark streets (OpenFreeMap); "no basemap" fallback; satellite only if approved | 0005 |
+| Map | MapLibre GL JS; satellite default (Esri World Imagery, team standard), streets + dark streets (OpenFreeMap); "no basemap" fallback | 0005 |
 | Border check | geoBoundaries SAU ADM0, point-in-polygon on the server (and in the UI for the message) | 0006 |
 
 Scalability (NFR-015): the same design serves 250 accounts / 50,000 assets — more rows, same process, same queries;
@@ -69,7 +69,7 @@ Fields the client must not set (`number`, `registered_on`, `archived`) are ignor
 - Cookie `HttpOnly; Secure (outside localhost); SameSite=Strict`; API accepts JSON only (uploads: multipart with
   same-origin check); security headers with a Content-Security-Policy listing only our origin and the map sources.
 - Images: signature check, 5 MB = **5,242,880 bytes** (design-verification Q-c), served only to signed-in users.
-- Secrets (satellite API key, if approved) only in environment variables; `.env` is git-ignored; no default password
+- Secrets only in environment variables; `.env` is git-ignored; no default password
   — the first Admin is created by a one-time setup command (ADR-0014).
 - Dependency check: `npm audit --audit-level=high` = 0 before release.
 
@@ -103,7 +103,7 @@ Script: `tests/perf/` (T-34); report kept as Phase 05 evidence.
 | `npm run build` | Build SPA + server |
 | `npm run migrate` · `npm run seed [-- --assets N]` | Create / update the database · load demo data (NFR-009) |
 | `npm run setup-admin` | Create the first Admin with a one-time password (printed once) |
-| `npm start` | Run the built app (`PORT`, `DATA_DIR`, `LOG_DIR`, `NODE_ENV`, `SATELLITE_KEY` optional) |
+| `npm start` | Run the built app (`PORT`, `DATA_DIR`, `LOG_DIR`, `NODE_ENV`) |
 
 ## 10. Project structure
 ```
@@ -139,13 +139,12 @@ names in English, user texts only in the dictionaries; commit messages `T-xx: �
 - **Always:** enforce every rule on the server; keep AR/EN texts in the dictionaries; test every AC; log security events.
 - **Ask first:** any new dependency or external service not in the ADRs; any change to behaviour (→ CR / Q to the BO);
   any cost (NFR-010).
-- **Never:** commit secrets, keys, passwords or real personal data; use the keyless Esri endpoint in the product;
-  start implementation before G3 approval (DEC-43).
+- **Never:** commit secrets, keys, passwords or real personal data;
+  start implementation before G3 approval (DEC-43); hide the map attribution.
 
 ## 14. Open questions
 | ID | For | Question | Blocks |
 |---|---|---|---|
-| ADR-0005 | BO | Approve a free ArcGIS Location Platform account (Esri World Imagery, 2,000,000 tiles/month free, cost only above that) for the satellite basemap — or keep streets as the default without satellite? | T-38 only |
 | ADR-0010 | BO | Approve the concurrent-edit rule (second save refused with a message, input kept) — NFR-012 | T-37 only |
 | Q-32 | BO | Should spaces at the start / end of a name be removed before saving and before the duplicate check (e.g. "Trees " vs "Trees")? Today's spec says text is stored exactly as entered | T-06, T-10, T-16 (one shared rule) |
 | Q-33 | BO | Photos may carry hidden location / camera data (EXIF). Remove it when saving, or keep the file as uploaded? | T-21 |

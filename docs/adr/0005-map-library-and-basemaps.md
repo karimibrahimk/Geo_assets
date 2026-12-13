@@ -1,6 +1,6 @@
 # 0005. Map library and basemap sources
 
-Status: **proposed — BO decision needed on the satellite source (NFR-010, DEC-19)**      Date: 2026-12-13
+Status: proposed (G3) — satellite source chosen by the team (2026-12-13), see "Decision"      Date: 2026-12-13
 Related: NFR-006, NFR-010, FR-030…FR-033, FR-050, DD-11 (satellite default), DEC-19, DEC-47 (3)
 
 ## Context
@@ -44,7 +44,7 @@ Expected use under E1: one map session loads roughly a few hundred tiles; 2,000,
 map sessions/month, well above what 50 (or 250) internal users generate. Exceeding it costs money, so E1 must be
 set up with usage monitoring and an alert (whether a hard spending cap exists is **not verified**).
 
-## Recommendation
+## Recommendation (first draft, superseded by the team's decision below)
 - Library: **MapLibre GL JS** (free, no account, Arabic labels, clustering, team standard).
 - Streets and dark streets: **OpenFreeMap** (free, no account, commercial use allowed). The approved "no basemap"
   fallback with retry already covers its no-SLA risk; a self-hosted Protomaps extract is the fallback if it is ever
@@ -58,13 +58,23 @@ set up with usage monitoring and an alert (whether a hard spending cap exists is
 - **E0 (keyless Esri URL) is not used in the product.** The public online prototype uses it for review only; see
   "Consequences".
 
+## Decision (team, 2026-12-13)
+- Library **MapLibre GL JS**; streets and dark streets **OpenFreeMap**; "no basemap" fallback with retry.
+- Satellite: **E0 — Esri World Imagery tiles from `server.arcgisonline.com`, no account**, satellite as the default
+  (DD-11). This is the **team's standard basemap set**, used the same way in its earlier products (`building_fix`,
+  `mosque_manage`, `iscope_map`, `dashboard_eastern`).
+- Why no BO approval: there is no cost and no subscription (the DEC-19 / NFR-010 trigger).
+- **Known risk, kept visible:** Esri's terms do not clearly grant keyless use in a product (research above). Mitigation:
+  attribution "Source: Esri, Maxar, Earthstar Geographics, and the GIS User Community" + a link to Esri's terms on the
+  map (as in `mosque_manage`); the source is one configuration entry, so moving to the keyed free tier (E1) later
+  is a settings change, not a redesign; if Esri ever refuses keyless access, the app falls back to "no basemap" /
+  streets automatically (approved fallback).
+
 ## Consequences
 - Basemaps defined in one configuration file (provider URLs, attribution, API key from an environment variable —
   never committed).
 - Attribution stays visible on every map (design-system §5 deviation already records this).
-- **Prototype:** the published review prototype (GitHub Pages) uses the keyless Esri URL. Its terms are unclear, so
-  the recommendation is to switch the online prototype's default to streets after G3, or to the keyed service if
-  E1 is approved.
+- **Prototype:** keeps the same keyless Esri source (same as the product).
 - Before opening any account: re-check the free allowance and the commercial-use conditions of the free tier.
 
 ## Sources (fetched 2026-12-13)

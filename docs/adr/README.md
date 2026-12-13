@@ -13,7 +13,7 @@ the BO's decision (NFR-010, DEC-19, DEC-28) and say so in their status line.
 | 0002 | Front end: React + TypeScript + Vite, CSS from the design system | — |
 | 0003 | Back end: Node.js 24 LTS + Fastify + TypeScript | — |
 | 0004 | Database: SQLite (one file), spatial checks in code | — |
-| 0005 | Map library and basemap sources | **Yes — only if a paid / account-bound source is chosen** |
+| 0005 | Map library and basemap sources (team standard: OpenFreeMap + Esri World Imagery) | — (no cost; licence risk noted) |
 | 0006 | Saudi border dataset and inside-KSA check | — |
 | 0007 | Sign-in, sessions and password storage | — |
 | 0008 | Asset number format and generation | — |
