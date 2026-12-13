@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.3 (team house style) |
+| Version | 0.4 (team house style, skill-based) |
 | Date | 2026-12-13 |
 | Covers | NFR-005 (simple UX), NFR-013 (accessibility basics), FR-032 (status not by color alone), FR-050 (AR/EN, RTL/LTR) |
 | Source | Common factors of the team's earlier GIS products (iscope / garden dashboard, building_fix, mosque_manage) — §0 |
@@ -23,6 +23,10 @@ what the team's three recent GIS products share (read from their design docs and
 | Written screen patterns (spatial, executive, register) | §4 |
 | Functional motion 120–250 ms, reduced-motion respected | §6 |
 | A written direction with "yes / no" | below |
+
+The house style is now captured as a reusable skill: `.claude/skills/geo-ui-house-style/` (canvas map page, free
+area, floating components, map tools, look, responsive, acceptance checklist, and **rule zero: style never changes the
+business**). This document holds the GeoAssets values; the skill holds the patterns.
 
 **Direction — "calm operations map".** A modern municipal operations tool, not a portal.
 

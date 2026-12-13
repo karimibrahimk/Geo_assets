@@ -25,6 +25,7 @@ Business spec signed off (G1 recorded in `docs/ai-log.md`). Otherwise stop.
    patterns, map conventions, motion, the written "yes / no" direction. Start the design system from them and write
    where each rule came from (design-system §0). Only invent what the house style does not cover.
    GeoAssets lesson: v0.1/v0.2 were invented from generic principles and rejected as "far from our designs".
+   For map products the house style is the `geo-ui-house-style` skill — apply it and record deviations.
 1. Map every FR:
    - **User-facing FR** → at least one `SCR-xx`.
    - **Back-end / rule-only FR** (server checks, data rules, security) → `SCR: n/a` + how it will be verified

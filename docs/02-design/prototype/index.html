@@ -153,7 +153,7 @@ main{flex:1;min-height:0;overflow:auto}
 .botrow{display:flex;gap:8px;align-items:flex-end;justify-content:space-between}
 .legend{display:flex;gap:12px;padding:6px 12px;font-size:11px;flex-wrap:wrap}
 .legend div{display:flex;align-items:center;gap:5px}
-.selcard{width:320px;max-width:100%;padding:12px;margin-inline:auto}
+.selcard{width:300px;max-width:100%;padding:12px;margin-inline:auto}
 .selcard .top{display:flex;gap:10px;align-items:flex-start}
 .selcard .nm{font-size:14px;font-weight:700;line-height:1.35}
 .selcard .id{font-size:11px;color:var(--text-2)}
@@ -162,6 +162,7 @@ main{flex:1;min-height:0;overflow:auto}
 .selcard .stats span{display:block;color:var(--text-2);font-size:10px}
 .selcard img{width:100%;max-height:120px;object-fit:cover;border-radius:10px;margin-top:8px}
 .addfab{position:absolute;z-index:5}
+.hide-assets .maplibregl-marker{display:none}
 /* MapLibre */
 .maplibregl-map{font-family:var(--font)}
 .maplibregl-ctrl-attrib{font-size:9px!important;background:var(--glass)!important;color:var(--text-2)!important;border-radius:8px}
@@ -187,6 +188,60 @@ main{flex:1;min-height:0;overflow:auto}
 .clu{cursor:pointer}
 .clu svg{display:block;filter:drop-shadow(0 4px 8px rgb(4 40 42/.3));transition:transform .15s}
 @media (hover:hover){.clu:hover svg{transform:scale(1.08)}}
+
+/* ---------- canvas page (A1): side menu as a drawer over the page ---------- */
+.scrim{position:fixed;inset:0;background:var(--scrim);z-index:2400;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;inset-block:0;inset-inline-start:0;width:264px;z-index:2500;background:var(--surface);border-inline-end:1px solid var(--border);box-shadow:var(--shadow-overlay);display:flex;flex-direction:column;--dx:-100%;transform:translateX(var(--dx));transition:transform .2s cubic-bezier(.2,0,0,1);visibility:hidden}
+[dir=rtl] .drawer{--dx:100%}
+.drawer.on{transform:none;visibility:visible}
+.drawer .dh{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border)}
+.drawer nav{display:flex;flex-direction:column;gap:2px;padding:10px}
+.drawer nav a,.drawer .row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--radius-field);text-decoration:none;color:var(--text);font-size:13px;font-weight:500}
+.drawer nav a[aria-current=page]{background:var(--primary-soft);color:var(--primary);font-weight:700}
+.drawer .foot{margin-top:auto;border-top:1px solid var(--border);padding:10px;display:flex;flex-direction:column;gap:6px}
+.menubtn{all:unset;cursor:pointer;width:28px;height:28px;flex:none;border:1px solid var(--border);border-radius:var(--radius-field);display:grid;place-items:center;font-size:15px}
+.menubtn:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+/* filter accordion (A7) */
+.facc{display:flex;flex-direction:column;gap:6px}
+.frow{border:1px solid var(--border);border-radius:var(--radius-field);background:var(--surface)}
+.frow>button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;gap:8px;padding:6px 8px}
+.frow>button:focus-visible{outline:2px solid var(--primary);outline-offset:-2px;border-radius:var(--radius-field)}
+.frow .ft{font-size:12px;font-weight:500;display:block}
+.frow .fv{font-size:11px;color:var(--text-2);display:block}
+.frow .fv.set{color:var(--primary);font-weight:700}
+.frow .chev{margin-inline-start:auto;transition:transform .15s;font-size:11px;color:var(--text-2)}
+.frow[data-open=true] .chev{transform:rotate(180deg)}
+.frow .opts{display:none;flex-wrap:wrap;gap:5px;padding:0 8px 8px}
+.frow[data-open=true] .opts{display:flex}
+.pillb{all:unset;cursor:pointer;border:1px solid var(--border);border-radius:999px;padding:2px 9px;font-size:11px;display:inline-flex;align-items:center;gap:4px}
+.pillb[aria-pressed=true]{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:700}
+.pillb:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.frow .opts .field{margin:0;flex:1;min-width:120px}
+.itile.sm{width:28px;height:28px;font-size:14px}
+/* map tools (A9): positioned in the free area through the inset variables */
+.map-root .maplibregl-ctrl-top-left{top:var(--map-inset-top,0px);left:var(--map-inset-left,0px)}
+.map-root .maplibregl-ctrl-bottom-left{bottom:var(--map-inset-bottom,0px);left:var(--map-inset-left,0px)}
+.map-root .maplibregl-ctrl-bottom-right{bottom:var(--map-inset-bottom,0px);right:var(--map-inset-right,0px)}
+.maplibregl-ctrl-scale{font:10px var(--font)!important;background:var(--glass)!important;color:var(--text)!important;border-color:var(--text-2)!important}
+.mapcol{position:absolute;z-index:6;top:calc(var(--map-inset-top,0px) + 86px);left:calc(var(--map-inset-left,0px) + 10px);display:flex;flex-direction:column;gap:6px;direction:ltr}
+.mbtn{all:unset;cursor:pointer;width:29px;height:29px;border-radius:4px;background:var(--surface);color:var(--text);display:grid;place-items:center;font-size:15px;box-shadow:0 0 0 2px rgb(0 0 0/.1)}
+.mbtn[aria-expanded=true]{color:var(--primary);background:var(--primary-soft)}
+.mbtn:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.pop{position:absolute;inset-inline-start:39px;top:0;z-index:7;padding:8px;direction:rtl}
+[dir=ltr] .pop{direction:ltr}
+.pop h3{font-size:12px;margin:2px 4px 8px;font-weight:700}
+.pop.layers{width:230px}
+.pop.layers label{display:flex;align-items:center;gap:8px;padding:5px 4px;font-size:12px;cursor:pointer}
+.pop.layers label .n{margin-inline-start:auto;color:var(--text-2)}
+.pop.layers input{accent-color:var(--primary)}
+.pop.gallery{width:286px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pop.gallery h3{grid-column:1/-1}
+.thumb{all:unset;cursor:pointer;border:2px solid transparent;border-radius:10px;overflow:hidden;font-size:11px;text-align:center}
+.thumb span{display:block;height:72px;background-size:cover;background-position:center}
+.thumb[aria-pressed=true]{border-color:var(--primary);font-weight:700}
+.thumb:focus-visible{outline:2px solid var(--primary)}
+
 /* list / tables */
 .tablewrap{overflow-x:auto;border-radius:var(--radius-card);border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow-card)}
 table{width:100%;border-collapse:collapse}
@@ -234,7 +289,8 @@ dialog::backdrop{background:var(--scrim)}
 dialog h2{margin:0 0 8px;font-weight:800;font-size:17px;display:flex;align-items:center;gap:8px}
 .toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:2000;display:none;box-shadow:var(--shadow-overlay);font-weight:500;font-size:13px}
 /* prototype control panel (outside the design system) */
-.pcp{position:fixed;bottom:12px;inset-inline-end:12px;z-index:3000;background:#141414;color:#fff;border-radius:12px;font:12px/1.4 system-ui,sans-serif;padding:7px 11px;max-width:250px;box-shadow:0 4px 16px rgb(0 0 0/.3);direction:ltr}
+[dir=rtl] .pcp{right:auto;left:12px}
+.pcp{position:fixed;bottom:12px;right:12px;z-index:3000;background:#141414;color:#fff;border-radius:12px;font:12px/1.4 system-ui,sans-serif;padding:7px 11px;max-width:250px;box-shadow:0 4px 16px rgb(0 0 0/.3);direction:ltr}
 .pcp summary{cursor:pointer;font-weight:600}
 .pcp label{display:flex;gap:6px;align-items:center;margin-top:6px}
 .pcp select{color:#000}
@@ -339,7 +395,7 @@ const T = {
   lastAdmin:"يجب وجود مدير نظام نشط واحد على الأقل.", deactQ:n=>`إيقاف ${n}؟ لن يتمكن من تسجيل الدخول.`,
   pwReset:"تم تعيين كلمة المرور الجديدة.", noAccess:"ليس لديك صلاحية الوصول إلى هذه الصفحة.", home:"العودة للرئيسية",
   loading:"جارٍ التحميل…", pcp:"لوحة النموذج", pcpRole:"تسجيل الدخول كـ", pcpEmpty:"بدون بيانات", pcpOffline:"بدون اتصال", pcpSlow:"تحميل بطيء", pcpSession:"إنهاء الجلسة (إيقاف الحساب)",
-  lang:"English", theme:"تبديل المظهر", satellite:"صورة فضائية", streets:"خريطة الشوارع", homeView:"عرض المملكة", icon:"أيقونة الخريطة", iconProp:"مقترح — يحتاج موافقة الـ Business Owner (CR-01)", mapOf:"أصول المرافق", subOf:(n,c)=>`${n} أصل نشط في ${c} مدن`, onMap:n=>`أصل مطابق`, signTitle:"حصر أصول المرافق على الخريطة", signSub:"سجّل الأصول، وتابع حالتها، وتجنّب التكرار.", welcome:"مرحبًا بك", coords:"الإحداثيات", numFmt:"(شكل الرقم يُحدد في مرحلة الـ Planning)"},
+  lang:"English", theme:"تبديل المظهر", satellite:"صورة فضائية", streets:"خريطة الشوارع", homeView:"عرض المملكة", menu:"القائمة", layers:"الطبقات", basemap:"خريطة الأساس", darkMap:"شوارع داكنة", noBase:"بدون خريطة", tilesFailed:"تعذّر تحميل خريطة الأساس، تم التحويل إلى «بدون خريطة».", retry:"إعادة المحاولة", clearAll:"مسح كل الفلاتر", icon:"أيقونة الخريطة", iconProp:"مقترح — يحتاج موافقة الـ Business Owner (CR-01)", mapOf:"أصول المرافق", subOf:(n,c)=>`${n} أصل نشط في ${c} مدن`, onMap:n=>`أصل مطابق`, signTitle:"حصر أصول المرافق على الخريطة", signSub:"سجّل الأصول، وتابع حالتها، وتجنّب التكرار.", welcome:"مرحبًا بك", coords:"الإحداثيات", numFmt:"(شكل الرقم يُحدد في مرحلة الـ Planning)"},
  en:{proto:"Prototype for review — demo data. The map is for illustration only; the map technology is chosen in the Planning phase.",
   app:"GeoAssets", assets:"Assets", dashboard:"Dashboard", categories:"Categories", users:"Users", more:"More",
   signout:"Sign out", signin:"Sign in", username:"Username", password:"Password", show:"Show",
@@ -375,7 +431,7 @@ const T = {
   lastAdmin:"At least one active Admin is required.", deactQ:n=>`Deactivate ${n}? They will not be able to sign in.`,
   pwReset:"New password set.", noAccess:"You do not have access to this page.", home:"Back to home",
   loading:"Loading…", pcp:"Prototype panel", pcpRole:"Signed in as", pcpEmpty:"No data", pcpOffline:"Offline", pcpSlow:"Slow loading", pcpSession:"End session (deactivate account)",
-  lang:"العربية", theme:"Switch appearance", satellite:"Satellite", streets:"Streets", homeView:"Whole kingdom", icon:"Map icon", iconProp:"Proposal — needs Business Owner approval (CR-01)", mapOf:"Utility assets", subOf:(n,c)=>`${n} active assets in ${c} cities`, onMap:n=>`matching assets`, signTitle:"Field assets inventory on the map", signSub:"Register assets, follow their condition, avoid duplicates.", welcome:"Welcome back", coords:"Coordinates", numFmt:"(number format decided in the Planning phase)"}
+  lang:"العربية", theme:"Switch appearance", satellite:"Satellite", streets:"Streets", homeView:"Whole kingdom", menu:"Menu", layers:"Layers", basemap:"Basemap", darkMap:"Dark streets", noBase:"No basemap", tilesFailed:"The basemap could not load; switched to “No basemap”.", retry:"Retry", clearAll:"Clear all filters", icon:"Map icon", iconProp:"Proposal — needs Business Owner approval (CR-01)", mapOf:"Utility assets", subOf:(n,c)=>`${n} active assets in ${c} cities`, onMap:n=>`matching assets`, signTitle:"Field assets inventory on the map", signSub:"Register assets, follow their condition, avoid duplicates.", welcome:"Welcome back", coords:"Coordinates", numFmt:"(number format decided in the Planning phase)"}
 };
 let lang = localStorage.getItem("ga-lang") || "ar";           // BR-18: Arabic default, remembered on device
 let theme = localStorage.getItem("ga-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); // DD-07
@@ -548,9 +604,10 @@ if (maplibregl.getRTLTextPluginStatus && maplibregl.getRTLTextPluginStatus() ===
   maplibregl.setRTLTextPlugin("https://unpkg.com/@mapbox/mapbox-gl-rtl-text@0.2.3/mapbox-gl-rtl-text.min.js", true);
 function styleFor(){
   if (basemap === "sat") return {version:8, glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
-    sources:{sat:{type:"raster",tileSize:256,maxzoom:19,tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+    sources:{sat:{type:"raster",tileSize:256,maxzoom:18,tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
       attribution:"Imagery © Esri, Maxar, Earthstar Geographics"}}, layers:[{id:"sat",type:"raster",source:"sat"}]};
-  return theme === "dark" ? "https://tiles.openfreemap.org/styles/dark" : "https://tiles.openfreemap.org/styles/liberty";
+  if (basemap === "none") return {version:8, glyphs:"https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf", sources:{}, layers:[{id:"bg",type:"background",paint:{"background-color":cssVar("--surface-2")||"#E7F0F0"}}]};
+  return basemap === "dark" ? "https://tiles.openfreemap.org/styles/dark" : "https://tiles.openfreemap.org/styles/liberty";
 }
 function newMap(el, opts){ return new maplibregl.Map({container:el, style:styleFor(), attributionControl:true, dragRotate:false, pitchWithRotate:false, ...opts}); }
 const byId = id => assets.find(a => a.id === id);
@@ -588,13 +645,6 @@ function updateMarkers(){
   for (const k in onScreen) if (!next[k]) onScreen[k].remove();
   onScreen = next;
 }
-function mapPadding(){
-  if (innerWidth < 1024) return 24;
-  const st = document.getElementById("stage").getBoundingClientRect(), tr = document.querySelector(".toprow").getBoundingClientRect(),
-        fp = document.getElementById("fp").getBoundingClientRect(), br = document.querySelector(".botrow").getBoundingClientRect(), rtl = document.dir === "rtl" || lang === "ar";
-  return {top: tr.bottom - st.top + 16, bottom: st.bottom - br.top + 16, right: rtl ? st.right - fp.left + 16 : 72, left: rtl ? 72 : fp.right - st.left + 16};
-}
-function homeView(animate){ map.fitBounds(KSA_BOUNDS, {padding: mapPadding(), animate: !!animate, duration: 600}); }
 
 /* ===================== SCR-03 / SCR-04 assets ===================== */
 function baseRows(){ const q = norm(F.q.trim()); return visibleAssets().filter(a => (!q||norm(a.number).includes(q)||norm(a.name).includes(q)) && (!F.cat||a.cat===+F.cat) &&
@@ -641,48 +691,52 @@ function renderAssets(mode){
   const add = isAdmin()?`<a class="btn primary sm" href="#/new"><i class="bi bi-plus-lg" aria-hidden="true"></i>${t("addAsset")}</a>`:"";
   if(mode === "map"){
     const folded = localStorage.getItem("ga-fold") === "1";
-    app.innerHTML = shell("assets", `
+    app.innerHTML = canvasShell("assets", `
     <div class="stage" id="stage">
       <div id="map" class="map-root" role="region" aria-label="${t("map")}"></div>
+      <div class="mapcol" id="mapcol">
+        <button class="mbtn" id="bLayers" aria-expanded="false" aria-label="${t("layers")}" title="${t("layers")}"><i class="bi bi-layers" aria-hidden="true"></i></button>
+        <button class="mbtn" id="bBase" aria-expanded="false" aria-label="${t("basemap")}" title="${t("basemap")}"><i class="bi bi-map" aria-hidden="true"></i></button>
+        <button class="mbtn" id="bHome" aria-label="${t("homeView")}" title="${t("homeView")}"><i class="bi bi-house" aria-hidden="true"></i></button>
+        <div id="popHost"></div>
+      </div>
       <div class="overlay">
         <div class="toprow">
-          <div class="titlecard glass pe"><div class="t"><span class="itile"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span><div style="flex:1;min-width:0"><h1>${t("mapOf")}</h1><div class="s">${t("subOf")(visibleAssets().length, proto.empty?0:3)}</div></div></div>
+          <div class="titlecard glass pe"><div class="t"><button class="menubtn" id="menuBtn" aria-label="${t("menu")}" aria-controls="drawer" aria-expanded="false"><i class="bi bi-list" aria-hidden="true"></i></button><div style="flex:1;min-width:0"><h1>${t("mapOf")}</h1><div class="s">${t("subOf")(visibleAssets().length, proto.empty?0:3)}</div></div></div>
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">${seg}${add}</div></div>
           <div class="kpirow" id="kpis">${kpisHtml()}</div>
         </div>
         <div class="midrow">
           <section class="fpanel glass pe" id="fp" data-folded="${folded}" aria-labelledby="fpt">
-            <div class="ph"><span class="itile"><i class="bi bi-funnel" aria-hidden="true"></i></span><b id="fpt">${t("filters")}</b>
+            <div class="ph"><span class="itile sm"><i class="bi bi-funnel" aria-hidden="true"></i></span><b id="fpt"></b>
               <button class="fold" id="foldBtn" aria-expanded="${!folded}" aria-controls="fpb" aria-label="${t("filters")}"><i class="bi bi-chevron-${folded?"down":"up"}" aria-hidden="true"></i></button></div>
-            <div class="pb scroll-thin" id="fpb">${filtersHtml(false)}</div>
+            <div class="pb scroll-thin" id="fpb"></div>
           </section>
-          <div class="mtools pe">
-            <div class="glass tgroup"><button id="zIn" aria-label="zoom in"><i class="bi bi-plus-lg"></i></button><button id="zOut" aria-label="zoom out"><i class="bi bi-dash-lg"></i></button></div>
-            <div class="glass tgroup"><button id="bSat" aria-pressed="${basemap==="sat"}" aria-label="${t("satellite")}" title="${t("satellite")}"><i class="bi bi-globe-europe-africa"></i></button><button id="bStr" aria-pressed="${basemap==="streets"}" aria-label="${t("streets")}" title="${t("streets")}"><i class="bi bi-map"></i></button><button id="bHome" aria-label="${t("homeView")}" title="${t("homeView")}"><i class="bi bi-house"></i></button></div>
-          </div>
         </div>
         <div class="botrow">
           <div class="legend-wrap pe"><div class="legend glass" aria-label="${t("legend")}">${Object.keys(SYM).map(s=>`<div>${symSvg(s,13)} ${t("st")[s]}</div>`).join("")}</div></div>
           <div id="selcard" class="pe" style="flex:1;display:flex;justify-content:center"></div>
-          <div style="width:140px" aria-hidden="true"></div>
+          <div style="width:120px" aria-hidden="true"></div>
         </div>
       </div>
     </div>`);
-    bindShell();
+    bindCanvasShell();
     map = newMap("map", {bounds: KSA_BOUNDS});
-    map.on("style.load", () => { resetMarkers(); addAssetSource(); });
+    map.addControl(new maplibregl.NavigationControl({showCompass:false}), "top-left");
+    map.addControl(new maplibregl.ScaleControl({maxWidth:100, unit:"metric"}), "bottom-left");
+    map.on("style.load", () => { resetMarkers(); addAssetSource(); tileErrors = 0; });
     map.on("render", () => { if (!rafPending) { rafPending = true; requestAnimationFrame(() => { rafPending = false; updateMarkers(); }); } });
     map.on("zoom", () => document.getElementById("map")?.classList.toggle("near", map.getZoom() >= 15));   // breathing pins at street zoom (DD-09)
     map.on("idle", updateMarkers); map.on("sourcedata", e => { if (e.sourceId === "assets" && e.isSourceLoaded) updateMarkers(); });
-    map.once("load", () => { homeView(false); if (pendingFocus) { const a = byId(pendingFocus); pendingFocus = null; if (a) { map.jumpTo({center:[a.lng,a.lat], zoom:17}); select(a); } } });
-    document.getElementById("zIn").onclick = () => map.zoomIn(); document.getElementById("zOut").onclick = () => map.zoomOut();
+    map.on("error", e => { if (basemap !== "none" && e.sourceId !== "assets" && ++tileErrors === 8) basemapFailed(); });   // offline fallback
+    watchInsets();
+    map.once("load", () => { applyInsets(); homeView(false); if (pendingFocus) { const a = byId(pendingFocus); pendingFocus = null; if (a) { map.jumpTo({center:[a.lng,a.lat], zoom:17}); select(a); } } });
     document.getElementById("bHome").onclick = () => homeView(true);
-    const setBase = b => { basemap = b; localStorage.setItem("ga-basemap", b); map.setStyle(styleFor(), {diff:false});
-      document.getElementById("bSat").setAttribute("aria-pressed", b==="sat"); document.getElementById("bStr").setAttribute("aria-pressed", b==="streets"); };
-    document.getElementById("bSat").onclick = () => setBase("sat"); document.getElementById("bStr").onclick = () => setBase("streets");
+    document.getElementById("bLayers").onclick = e => togglePop("layers", e.currentTarget);
+    document.getElementById("bBase").onclick = e => togglePop("gallery", e.currentTarget);
     document.getElementById("foldBtn").onclick = e => { const fp = document.getElementById("fp"), f = fp.dataset.folded !== "true"; fp.dataset.folded = f; localStorage.setItem("ga-fold", f?"1":"0");
       e.currentTarget.setAttribute("aria-expanded", !f); e.currentTarget.innerHTML = `<i class="bi bi-chevron-${f?"down":"up"}" aria-hidden="true"></i>`; };
-    bindKpis(); bindFilters(drawMap); drawMap(true);
+    renderFilterPanel(); bindKpis(); drawMap(true);
   } else {
     app.innerHTML = shell("assets", `<div class="page page-fade"><div class="head"><div><h1>${t("mapOf")}</h1><div style="color:var(--text-2);font-size:13px">${t("subOf")(visibleAssets().length, proto.empty?0:3)}</div></div><div style="display:flex;gap:8px;align-items:center">${seg}${add}</div></div>
       <div class="card listfilters">${filtersHtml(true)}</div><div id="listBody"></div></div>`);
@@ -691,16 +745,137 @@ function renderAssets(mode){
   document.getElementById("vMap").onclick = () => location.hash="#/assets";
   document.getElementById("vList").onclick = () => location.hash="#/assets/list";
 }
-function bindKpis(){ document.querySelectorAll("#kpis .kt").forEach(b => b.onclick = () => { F.status = (b.dataset.st && F.status !== b.dataset.st) ? b.dataset.st : ""; drawMap(); }); }
+
+/* ---------- canvas shell: drawer menu instead of a top bar (house style §1) ---------- */
+function canvasShell(active, inner){
+  const nav = [["assets","#/assets","map"],["dashboard","#/dashboard","speedometer2"]].concat(isAdmin()?[["categories","#/categories","tags"],["users","#/users","people"]]:[]);
+  return `${proto.offline?`<div class="banner warn" role="alert"><i class="bi bi-wifi-off"></i> ${t("offline")}</div>`:""}
+  <main id="main" style="overflow:hidden">${inner}</main>
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="drawer" aria-label="${t("menu")}" aria-hidden="true">
+    <div class="dh"><span class="brand"><span class="logo"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>${t("app")}</span>
+      <button class="menubtn" id="drawerClose" aria-label="${t("cancel")}"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+    <nav aria-label="main">${nav.map(([k,h,i])=>`<a href="${h}" ${active===k?'aria-current="page"':""}><i class="bi bi-${i}" aria-hidden="true"></i>${t(k)}</a>`).join("")}</nav>
+    <div class="foot">
+      <button class="btn ghost" id="themeBtn" style="justify-content:flex-start"><i class="bi bi-${theme==="dark"?"sun":"moon-stars"}" aria-hidden="true"></i>${t("theme")}</button>
+      <button class="btn ghost" id="langBtn" style="justify-content:flex-start" lang="${lang==="ar"?"en":"ar"}"><i class="bi bi-translate" aria-hidden="true"></i>${t("lang")}</button>
+      <div class="row"><span class="avatar" aria-hidden="true">${esc(me.name.split(" ").slice(0,2).map(w=>w.replace(/^ال/,"")[0]).join(""))}</span><span style="font-size:12px">${esc(me.name)}<br><span style="color:var(--text-2)">${t(me.role)}</span></span></div>
+      <button class="btn" id="outBtn"><i class="bi bi-box-arrow-${lang==="ar"?"left":"right"}" aria-hidden="true"></i>${t("signout")}</button>
+    </div>
+  </aside>
+  <nav class="bottombar" aria-label="mobile">
+    <a href="#/assets" ${active==="assets"?'aria-current="page"':""}><i class="bi bi-map" aria-hidden="true"></i>${t("assets")}</a>
+    <a href="#/dashboard"><i class="bi bi-speedometer2" aria-hidden="true"></i>${t("dashboard")}</a>
+    ${isAdmin()?`<a href="#/more"><i class="bi bi-grid" aria-hidden="true"></i>${t("more")}</a>`:""}
+  </nav>`;
+}
+function bindCanvasShell(){
+  const dr = document.getElementById("drawer"), sc = document.getElementById("scrim"), mb = document.getElementById("menuBtn");
+  const open = () => { dr.classList.add("on"); sc.classList.add("on"); dr.setAttribute("aria-hidden","false"); mb.setAttribute("aria-expanded","true"); dr.querySelector("nav a")?.focus(); };
+  const close = () => { dr.classList.remove("on"); sc.classList.remove("on"); dr.setAttribute("aria-hidden","true"); mb.setAttribute("aria-expanded","false"); mb.focus(); };
+  mb.onclick = open; sc.onclick = close; document.getElementById("drawerClose").onclick = close;
+  dr.onkeydown = e => { if (e.key === "Escape") close(); };
+  document.getElementById("langBtn").onclick = () => setLang(lang==="ar"?"en":"ar");
+  document.getElementById("themeBtn").onclick = toggleTheme;
+  document.getElementById("outBtn").onclick = () => { me=null; location.hash="#/signin"; };
+}
+
+/* ---------- free area (house style §2) ---------- */
+let insets = {top:0,right:0,bottom:0,left:0}, insetObs = null;
+function computeInsets(){
+  const st = document.getElementById("stage"); if (!st || innerWidth < 1024) return {top:0,right:0,bottom:0,left:0};
+  const s = st.getBoundingClientRect(), tr = st.querySelector(".toprow").getBoundingClientRect(), fp = document.getElementById("fp").getBoundingClientRect(),
+        br = st.querySelector(".botrow").getBoundingClientRect(), rtl = getComputedStyle(st).direction === "rtl", G = 12;
+  // a folded panel is only its header: treat it as part of the top band, so the whole start column goes back to the map
+  const folded = document.getElementById("fp").dataset.folded === "true";
+  const startW = !folded && fp.width ? (rtl ? s.right - fp.left : fp.right - s.left) + G : 0;
+  const top = Math.max(tr.bottom, folded ? fp.bottom : tr.bottom) - s.top + G;
+  return {top: Math.round(top), bottom: Math.round(s.bottom - br.top + G), right: Math.round(rtl ? startW : 0), left: Math.round(rtl ? 0 : startW)};
+}
+function applyInsets(){
+  insets = computeInsets(); const st = document.getElementById("stage"); if (!st) return;
+  for (const k in insets) st.style.setProperty("--map-inset-" + k, insets[k] + "px");
+  if (map) map.setPadding(insets);
+}
+function watchInsets(){
+  if (insetObs) insetObs.disconnect();
+  insetObs = new ResizeObserver(() => applyInsets());
+  const st = document.getElementById("stage"); [st, st.querySelector(".toprow"), document.getElementById("fp"), st.querySelector(".botrow")].forEach(el => el && insetObs.observe(el));
+}
+function mapPadding(){ return 24; }   // extra margin; the panels are already in map.setPadding
+function homeView(animate){ map.fitBounds(KSA_BOUNDS, {padding: 24, animate: !!animate, duration: 600}); }
+
+/* ---------- filter accordion with pills (house style §3) — same filters as FR-034 ---------- */
+let openRow = null;
+function renderFilterPanel(){
+  const n = [F.cat, F.status, F.from || F.to].filter(Boolean).length;
+  document.getElementById("fpt").textContent = t("filters") + (n ? ` (${n})` : "");
+  const pill = (on, label, key, val) => `<button type="button" class="pillb" aria-pressed="${on}" data-k="${key}" data-v="${val}">${label}</button>`;
+  const row = (id, icon, name, value, isSet, opts) => `<div class="frow" data-open="${openRow===id}" data-row="${id}">
+     <button type="button" aria-expanded="${openRow===id}" data-toggle="${id}"><span class="itile sm"><i class="bi bi-${icon}" aria-hidden="true"></i></span><span style="min-width:0"><span class="ft">${name}</span><span class="fv${isSet?" set":""}">${value}</span></span><i class="bi bi-chevron-down chev" aria-hidden="true"></i></button>
+     <div class="opts">${opts}</div></div>`;
+  const dateVal = F.from || F.to ? `${F.from?fmtDate(new Date(F.from+"T00:00")):"…"} – ${F.to?fmtDate(new Date(F.to+"T00:00")):"…"}` : t("all");
+  document.getElementById("fpb").innerHTML = `
+    <div class="field search" style="margin-bottom:8px"><label for="fq" class="sr">${t("search")}</label><i class="bi bi-search" aria-hidden="true"></i><input id="fq" value="${esc(F.q)}" type="search" placeholder="${t("search")}"></div>
+    <div class="facc">
+      ${row("cat","tags",t("category"), F.cat?esc(catName(+F.cat)):t("all"), !!F.cat, pill(!F.cat,t("all"),"cat","") + cats.map(c=>pill(+F.cat===c.id, esc(lang==="ar"?c.ar:c.en),"cat",c.id)).join(""))}
+      ${row("st","activity",t("status"), F.status?t("st")[F.status]:t("all"), !!F.status, pill(!F.status,t("all"),"status","") + Object.keys(SYM).map(s=>pill(F.status===s, symSvg(s,11)+t("st")[s],"status",s)).join(""))}
+      ${row("date","calendar3",t("regDate"), dateVal, !!(F.from||F.to), `<div class="field"><label for="ffr">${t("from")}</label><input id="ffr" type="date" value="${F.from}"></div><div class="field"><label for="fto">${t("to")}</label><input id="fto" type="date" value="${F.to}"></div>`)}
+    </div>
+    <div class="err-text" id="rangeErr" role="alert">${rangeBad()?t("badRange"):""}</div>
+    ${n||F.q?`<button class="btn sm" id="fclear" style="width:100%;margin-top:8px"><i class="bi bi-x-circle" aria-hidden="true"></i>${t("clearAll")}</button>`:""}
+    <div class="resultbar" style="margin-top:8px"><span id="rc" aria-live="polite"></span></div>`;
+  const pb = document.getElementById("fpb");
+  pb.querySelectorAll("[data-toggle]").forEach(b => b.onclick = () => { openRow = openRow === b.dataset.toggle ? null : b.dataset.toggle; renderFilterPanel(); pb.querySelector(`[data-toggle="${b.dataset.toggle}"]`)?.focus(); });
+  pb.querySelectorAll(".pillb").forEach(b => b.onclick = () => { F[b.dataset.k] = b.dataset.v; renderFilterPanel(); drawMap(); pb.querySelector(`.pillb[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`)?.focus(); });
+  const q = document.getElementById("fq"); q.oninput = e => { F.q = e.target.value; drawMap(); };
+  ["ffr","fto"].forEach(id => { const el = document.getElementById(id); if (el) el.onchange = e => { F[id==="ffr"?"from":"to"] = e.target.value; renderFilterPanel(); drawMap(); }; });
+  const c = document.getElementById("fclear"); if (c) c.onclick = () => { Object.keys(F).forEach(k => F[k] = ""); openRow = null; renderFilterPanel(); drawMap(); };
+  const r = filtered().length; document.getElementById("rc").innerHTML = `<b class="num">${r}</b> ${t("onMap")("").trim()}`;
+}
+
+/* ---------- map tools: layers + basemap gallery (house style §4) ---------- */
+let tileErrors = 0, assetsVisible = true;
+function togglePop(kind, btn){
+  const host = document.getElementById("popHost"), isOpen = btn.getAttribute("aria-expanded") === "true";
+  document.querySelectorAll(".mbtn[aria-expanded]").forEach(b => b.setAttribute("aria-expanded","false")); host.innerHTML = "";
+  if (isOpen) return;
+  btn.setAttribute("aria-expanded","true");
+  const top = btn.offsetTop;
+  if (kind === "layers") {
+    host.innerHTML = `<div class="pop layers glass" role="dialog" aria-label="${t("layers")}" style="top:${top}px"><h3>${t("layers")}</h3>
+      <label><input type="checkbox" id="lyAssets" ${assetsVisible?"checked":""}><span class="itile sm"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>${t("assets")}<span class="n num">${filtered().length}</span></label></div>`;
+    document.getElementById("lyAssets").onchange = e => { assetsVisible = e.target.checked; document.getElementById("map").classList.toggle("hide-assets", !assetsVisible); };
+  } else {
+    const opts = [["sat",t("satellite"),"background-image:url(https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/5/13/20)"],
+                  ["streets",t("streets"),"background:linear-gradient(135deg,#f3efe6 0 40%,#e2ddd0 40% 42%,#f3efe6 42% 70%,#a3ccd7 70%)"],
+                  ["dark",t("darkMap"),"background:linear-gradient(135deg,#1c2327 0 40%,#2d363b 40% 42%,#1c2327 42% 70%,#14303a 70%)"],
+                  ["none",t("noBase"),"background:var(--surface-2)"]];
+    host.innerHTML = `<div class="pop gallery glass" role="dialog" aria-label="${t("basemap")}" style="top:${top}px"><h3>${t("basemap")}</h3>
+      ${opts.map(([k,l,bg])=>`<button type="button" class="thumb" data-b="${k}" aria-pressed="${basemap===k}"><span style="${bg}"></span>${l}</button>`).join("")}</div>`;
+    host.querySelectorAll(".thumb").forEach(b => b.onclick = () => setBase(b.dataset.b));
+  }
+  host.querySelector("input,button")?.focus();
+  host.onkeydown = e => { if (e.key === "Escape") { host.innerHTML = ""; btn.setAttribute("aria-expanded","false"); btn.focus(); } };
+}
+function setBase(b){ basemap = b; localStorage.setItem("ga-basemap", b); tileErrors = 0; map.setStyle(styleFor(), {diff:false});
+  document.querySelectorAll(".thumb").forEach(x => x.setAttribute("aria-pressed", x.dataset.b === b)); }
+function basemapFailed(){
+  const prev = basemap; setBase("none");
+  const host = document.getElementById("popHost");
+  host.innerHTML = `<div class="pop glass" role="alert" style="top:0;width:230px;padding:10px;font-size:12px">${t("tilesFailed")}<div class="actions" style="margin-top:8px"><button class="btn sm primary" id="retryBase">${t("retry")}</button></div></div>`;
+  document.getElementById("retryBase").onclick = () => { host.innerHTML = ""; setBase(prev); };
+}
+function bindKpis(){ document.querySelectorAll("#kpis .kt").forEach(b => b.onclick = () => { F.status = (b.dataset.st && F.status !== b.dataset.st) ? b.dataset.st : ""; renderFilterPanel(); drawMap(); }); }
 function drawMap(first){
   const rows = filtered();
-  document.getElementById("rc").innerHTML = `<b class="num">${rows.length}</b> ${t("onMap")("").trim()}`;
+  const rc = document.getElementById("rc"); if (rc) rc.innerHTML = `<b class="num">${rows.length}</b> ${t("onMap")("").trim()}`;
   document.getElementById("kpis").innerHTML = kpisHtml(); bindKpis();
   const sc = document.getElementById("selcard");
   if (!rows.length) { sc.innerHTML = `<div class="glass selcard">${emptyMsg()}</div>`; const b=document.getElementById("emptyClear"); b && (b.onclick=()=>{Object.keys(F).forEach(k=>F[k]="");route();}); }
   else if (!rows.some(a=>a.id===selected)) sc.innerHTML = "";
   if (!first && map && map.getSource("assets")) { resetMarkers(); map.getSource("assets").setData(geo(rows));
-    if (F.q && rows.length && rows.length < 200) { const b = new maplibregl.LngLatBounds(); rows.forEach(a=>b.extend([a.lng,a.lat])); map.fitBounds(b, {padding: mapPadding(), maxZoom:16, duration:600}); } }
+    if (F.q && rows.length && rows.length < 200) { const b = new maplibregl.LngLatBounds(); rows.forEach(a=>b.extend([a.lng,a.lat])); map.fitBounds(b, {padding: 64, maxZoom:14.5, duration:600}); } }
 }
 function select(a){ selected = a.id; resetMarkers(); updateMarkers(); renderSel(a); }
 const showSummary = select;   // kept name used by review harnesses

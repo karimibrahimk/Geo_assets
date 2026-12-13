@@ -118,6 +118,7 @@ Nothing is deleted: decisions keep their IDs, dropped items keep `Dropped` + rea
 | `readiness-check` | 03 gate | BMAD `readiness-check` | PASS / CONCERNS / FAIL on "no orphans" | Numeric scoring thresholds |
 | `developer` | 04 | Addy Osmani `test-driven-development`, `incremental-implementation` | TDD, Prove-It for bugs, commit conventions | Autonomous multi-task mode (keeps human checkpoints) |
 | `qa-tester` | 05 | Spec-driven AC→TC idea; dotts-h `exploring-quality` | TC per AC; mandatory/optional; 4 result values; issues for bugs; full exit gate | Mutation testing, flake hunting; "no P0/P1" as the only gate (fixed after Review-1) |
+| `geo-ui-house-style` | 02 | Team's earlier GIS products and their private screen spec (read, re-written in our words; spec not published) | Canvas map page, free-area padding, floating components, filter accordion, map tools, tokens / type / radius / shadows, responsive rules, acceptance checklist | Chart-on-map feature and analytics / operational rows (not in scope); hidden map credit (licences); "rule zero" added: style never changes the business |
 | `release-manager` | 06 | Addy Osmani `shipping-and-launch` | Readiness checklist, release notes by feature | Feature flags, canary, error budgets; default-password and FE+BE assumptions (removed after Review-1) |
 
 ### 6.2 How sources were checked and chosen

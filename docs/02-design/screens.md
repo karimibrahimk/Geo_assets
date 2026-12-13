@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.3 (team house style, for review) |
+| Version | 0.4 (house-style skill applied, for review) |
 | Date | 2026-12-13 |
 | Input | `approved-business-spec.md` v1.2, `user-flows.md` |
 | Prototype | `prototype/index.html` (open in a browser; internet needed for map tiles) |
@@ -42,6 +42,17 @@ page and resets on reload; the asset number format `A-000123` is a placeholder (
 | DD-09 | Motion on the map | Markers "breathe" (gentle scale + halo) when zoomed in to street level; the selected marker pulses; clusters show the status mix as a ring | Draws the eye to what is being inspected; switched off when the device asks for reduced motion (NFR-013). |
 | DD-10 | Assets screen layout (v0.3) | **A** — spatial pattern: map fills the screen, floating title card + 4 KPI tiles (total / good / maintenance / out — tiles act as status filters), foldable filters panel, map tools (zoom, satellite / streets, whole kingdom), selected-asset card at the bottom · **B** — side panel next to the map (v0.1/v0.2) | **A** — the team's established pattern for GIS products (house style, design-system §0); more information visible without losing the map. On phones the map comes first and the panels stack below. |
 | DD-11 | Default basemap | **A** — satellite, switch to streets · **B** — streets | **A** (team's choice); licence / cost of the imagery provider decided in Phase 03 before any commitment (DEC-19). |
+| DD-12 | Map screen structure (v0.4, `geo-ui-house-style`) | Canvas page: no top bar, app menu as a drawer from the title card; free-area padding (panels never hide the opening view); filter accordion with pills (category, status, registration date — the FR-034 filters, nothing added); map tools column: zoom, layers (show / hide the asset layer), basemap gallery (satellite, streets, dark streets, no basemap; fallback to "no basemap" with retry when tiles fail), whole kingdom; metric scale bar | Presentation only — same data and functions as spec v1.2. |
+
+**Deliberate deviations from the house style** (rule zero: the approved business and licences win)
+
+| House-style rule | GeoAssets | Why |
+|---|---|---|
+| Selected-item card: at most 2 actions | Details, Edit, Delete (Admin) | FR-033 AC2 requires Edit and Delete there |
+| KPI grid up to 6 tiles | 4 tiles (total + 3 statuses) | Only these indicators are approved (FR-040…042) |
+| Analytics column and operational-indicators row | Not used | Would need indicators not in the approved spec; user decision "structure only" |
+| Map credit hidden | Credit kept, compact | Esri and OpenStreetMap terms require attribution |
+| Chart-on-map feature | Not used | Not in scope (user decision) |
 
 These are design choices inside the approved scope — none changes business behaviour.
 
@@ -66,7 +77,7 @@ These are design choices inside the approved scope — none changes business beh
 - **FRs:** FR-003, FR-050, FR-060.
 
 ### SCR-03 — Assets: map view (home) · Admin, Viewer
-- **Layout (v0.3, DD-10):** spatial pattern — see design-system §4. The bullets below list the content of the floating
+- **Layout (v0.4, DD-10 + DD-12):** canvas page with the app menu in a drawer; spatial pattern — see design-system §4 and the `geo-ui-house-style` skill. The bullets below list the content of the floating
   panels; the status filter lives in the KPI tiles on this screen and in a select on the list view.
 - **Regions:**
   - **Search & filter bar:** text (number or name), category, status, registration date from / to, "Clear",
@@ -190,4 +201,4 @@ tests, not messages.
 | No business behaviour added | PASS — all additions are layout choices DD-01…DD-06 | §1 |
 | Visual check at 390 px and 1280 px | PASS after fixes (4 layout defects found and fixed: map height, mobile overflow, mobile filters, admin tables on mobile) | screenshots |
 | Every screen reachable from the navigation on desktop and mobile | PASS after fix (Users was unreachable on mobile → "More" page) | mobile screenshot |
-| Rule checks in the prototype (v0.3) | `prototype/review-check.js` (Playwright, real browser): 4 mobile no-scroll checks + 7 rule scenarios PASS (BR-03, BR-11, BR-13, BR-15, BR-16, BR-19, KPI status filter); 12/12 helper tests PASS; earlier: 12/12 helper tests + 4 scripted scenarios PASS (search normalisation, KSA inside/outside, 10 m distance, username rule; nearby warning, outside KSA, blank fields, category delete refused) | session log (`ai-log.md`) |
+| Rule checks in the prototype (v0.4) | `prototype/review-check.js` (Playwright, real browser): 22/22 PASS — 4 mobile no-scroll, 7 rule scenarios, 11 house-style checks (no top bar, drawer open / Esc / no map resize, opening view in free area, accordion drives tiles + map + count, one row open, fold enlarges free area and persists, no-basemap, layers toggle). Earlier v0.3: 4 mobile no-scroll checks + 7 rule scenarios PASS (BR-03, BR-11, BR-13, BR-15, BR-16, BR-19, KPI status filter); 12/12 helper tests PASS; earlier: 12/12 helper tests + 4 scripted scenarios PASS (search normalisation, KSA inside/outside, 10 m distance, username rule; nearby warning, outside KSA, blank fields, category delete refused) | session log (`ai-log.md`) |

@@ -1,12 +1,14 @@
-// Review check for the prototype: screenshots (light/dark, desktop/mobile) + business-rule scenarios.
-// Run: node review-check.js <output-folder>   (needs Playwright; set PLAYWRIGHT_PATH if it is not resolvable)
+// Review check for the prototype: screenshots (light/dark, desktop/mobile), business-rule scenarios and
+// house-style checks (.claude/skills/geo-ui-house-style §7). Run: node review-check.js <output-folder>
+// Needs Playwright (set PLAYWRIGHT_PATH if it is not resolvable).
 const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const BASE = require('url').pathToFileURL(require('path').join(__dirname, 'index.html')).href;
 const OUT = process.argv[2], log = [], ok = (c,m) => log.push((c?'PASS ':'FAIL ')+m);
 (async () => {
   const b = await chromium.launch({ args: ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'] });
-  async function open(q, vw=1440, vh=900, mobile=false){ const ctx = await b.newContext({viewport:{width:vw,height:vh}, isMobile:mobile, hasTouch:mobile});
-    const p = await ctx.newPage(); p.on('pageerror', e => log.push('PAGEERROR '+q+' '+e.message)); await p.goto(BASE+q); await p.waitForTimeout(1200);
+  let lastCtx = null;
+  async function open(q, vw=1440, vh=900, mobile=false){ if (lastCtx) await lastCtx.close().catch(()=>{}); const ctx = lastCtx = await b.newContext({viewport:{width:vw,height:vh}, isMobile:mobile, hasTouch:mobile});
+    const p = await ctx.newPage(); p.on('pageerror', e => log.push('PAGEERROR '+q+' '+e.message)); await p.goto(BASE+q, {waitUntil:'domcontentloaded', timeout:60000}); await p.waitForTimeout(1200);
     await p.waitForFunction(() => !window.map || (map.loaded && map.loaded()), null, {timeout:30000}).catch(()=>{}); await p.waitForTimeout(1200); return p; }
   const shot = async (p, n) => p.screenshot({path: OUT+'/'+n+'.png'});
   const focusPole = async p => { await p.evaluate(() => map.jumpTo({center:[46.6855,24.7005], zoom:16})); await p.waitForFunction(() => map.loaded(), null, {timeout:30000}).catch(()=>{}); await p.waitForTimeout(1200);
@@ -16,7 +18,7 @@ const OUT = process.argv[2], log = [], ok = (c,m) => log.push((c?'PASS ':'FAIL '
   p = await open('?theme=dark&lang=en'); await shot(p,'01-signin-dark-en');
   p = await open('?as=admin1&theme=light#/assets'); await shot(p,'03-assets-map-light-ar'); await focusPole(p); await shot(p,'03-assets-map-street-zoom-light-ar');
   p = await open('?as=admin1&theme=dark&lang=en#/assets'); await focusPole(p); await shot(p,'03-assets-map-street-zoom-dark-en');
-  await p.click('#bStr'); await p.waitForTimeout(6000); await shot(p,'03-assets-map-streets-dark-en');
+  await p.click('#bBase'); await p.waitForTimeout(300); await shot(p,'03-assets-basemap-gallery-dark-en'); await p.click('.thumb[data-b="dark"]'); await p.waitForTimeout(6000); await shot(p,'03-assets-map-streets-dark-en');
   p = await open('?as=admin1&theme=light&empty=1#/assets'); await shot(p,'03-assets-empty-light-ar');
   p = await open('?as=viewer1&theme=light&lang=en#/assets/list'); await shot(p,'04-list-viewer-light-en');
   p = await open('?as=admin1&theme=dark#/new'); await p.waitForTimeout(5000); await shot(p,'06-form-dark-ar');
@@ -43,5 +45,34 @@ const OUT = process.argv[2], log = [], ok = (c,m) => log.push((c?'PASS ':'FAIL '
   ok(await p.evaluate(() => { F.q='انارة'; const a=filtered().length; F.q='إنارة'; const b2=filtered().length; F.q='مُضيء'; F.q=''; return a===b2 && a>0; }), 'BR-16 letter-variant search');
   await p.click('#kpis .kt[data-st="OUT"]'); await p.waitForTimeout(800); ok(/42/.test(await p.textContent('#rc')), 'KPI tile filters status (42 out of service)');
   p = await open('?as=admin1&theme=light#/users'); const self = await p.$('[data-act="admin1"]'); ok(!self, 'BR-03 no deactivate on own account');
+
+  // ---- house style checks (geo-ui-house-style §7) ----
+  p = await open('?as=admin1&theme=light#/assets');
+  ok(await p.evaluate(() => !document.querySelector('.topbar')), 'canvas page: no top bar on the map screen');
+  await p.click('#menuBtn'); await p.waitForTimeout(350);
+  const mapW = await p.evaluate(() => document.querySelector('#map canvas').width);
+  ok(await p.evaluate(() => document.getElementById('drawer').classList.contains('on')), 'drawer opens from the title card');
+  ok(await p.evaluate(w => document.querySelector('#map canvas').width === w, mapW), 'drawer does not resize the map');
+  await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => !document.getElementById('drawer').classList.contains('on')), 'Esc closes the drawer');
+  const fa = await p.evaluate(() => { const c = map.project([45.1, 24.25]), r = document.getElementById('map').getBoundingClientRect();
+    return {x:c.x, y:c.y, w:r.width, h:r.height, ins:insets}; });
+  ok(fa.x > fa.ins.left && fa.x < fa.w - fa.ins.right && fa.y > fa.ins.top && fa.y < fa.h - fa.ins.bottom && fa.ins.top > 0 && (fa.ins.right > 0 || fa.ins.left > 0), 'opening view centred in the free area '+JSON.stringify(fa));
+  await p.click('[data-toggle="cat"]'); await p.click('.pillb[data-k="cat"][data-v="2"]'); await p.waitForTimeout(600);
+  const cnt = await p.evaluate(() => ({rc: document.getElementById('rc').textContent, kpi: document.querySelector('#kpis .kt .v').textContent, src: map.getSource('assets')._data.features.length}));
+  ok(/131/.test(cnt.rc) && cnt.kpi.trim()==='131' && cnt.src===131, 'accordion pill filter updates count, KPI tiles and map together '+JSON.stringify(cnt));
+  ok(await p.evaluate(() => document.querySelectorAll('.frow[data-open=true]').length === 1), 'one accordion row open at a time');
+  const before = await p.evaluate(() => insets.right + insets.left);
+  await p.click('#foldBtn'); await p.waitForTimeout(500);
+  const after = await p.evaluate(() => insets.right + insets.left);
+  ok(after < before, 'folding the filters panel enlarges the free area ('+before+' -> '+after+')');
+  await p.reload({waitUntil:'domcontentloaded'}); await p.waitForTimeout(2500);
+  ok(await p.evaluate(() => document.getElementById('fp').dataset.folded === 'true'), 'fold state survives a reload');
+  await p.click('#foldBtn');
+  await p.click('#bBase'); await p.click('.thumb[data-b="none"]'); await p.waitForTimeout(1500);
+  ok(await p.evaluate(() => basemap==='none' && !!map.getLayer('bg') && !!map.getSource('assets')), 'basemap gallery: "no basemap" works and assets stay');
+  await p.click('.thumb[data-b="sat"]'); await p.waitForTimeout(800);
+  await p.click('#bLayers'); await p.uncheck('#lyAssets'); await p.waitForTimeout(300);
+  ok(await p.evaluate(() => document.getElementById('map').classList.contains('hide-assets')), 'layers popover hides the asset layer');
   console.log(log.join('\n')); await b.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });
