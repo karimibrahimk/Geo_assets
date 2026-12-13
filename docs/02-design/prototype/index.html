@@ -216,6 +216,8 @@ main{flex:1;min-height:0;overflow:auto}
 .frow[data-open=true] .opts{display:flex}
 .pillb{all:unset;cursor:pointer;border:1px solid var(--border);border-radius:999px;padding:2px 9px;font-size:11px;display:inline-flex;align-items:center;gap:4px}
 .pillb[aria-pressed=true]{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);font-weight:700}
+.propnote{flex-basis:100%;margin-top:4px}
+.propnote .tag{font-weight:600;font-size:10px}
 .pillb:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
 .frow .opts .field{margin:0;flex:1;min-width:120px}
 .itile.sm{width:28px;height:28px;font-size:14px}
@@ -352,6 +354,7 @@ dialog h2{margin:0 0 8px;font-weight:800;font-size:17px;display:flex;align-items
   <label><input type="checkbox" id="pcpEmpty"> <span id="pcpEmptyL"></span></label>
   <label><input type="checkbox" id="pcpOffline"> <span id="pcpOfflineL"></span></label>
   <label><input type="checkbox" id="pcpSlow"> <span id="pcpSlowL"></span></label>
+  <label><input type="checkbox" id="pcpCr02" checked> <span id="pcpCr02L"></span></label>
   <button class="btn sm" id="pcpSession" style="margin-top:6px"></button>
 </details>
 
@@ -395,7 +398,7 @@ const T = {
   lastAdmin:"يجب وجود مدير نظام نشط واحد على الأقل.", deactQ:n=>`إيقاف ${n}؟ لن يتمكن من تسجيل الدخول.`,
   pwReset:"تم تعيين كلمة المرور الجديدة.", noAccess:"ليس لديك صلاحية الوصول إلى هذه الصفحة.", home:"العودة للرئيسية",
   loading:"جارٍ التحميل…", pcp:"لوحة النموذج", pcpRole:"تسجيل الدخول كـ", pcpEmpty:"بدون بيانات", pcpOffline:"بدون اتصال", pcpSlow:"تحميل بطيء", pcpSession:"إنهاء الجلسة (إيقاف الحساب)",
-  lang:"English", theme:"تبديل المظهر", satellite:"صورة فضائية", streets:"خريطة الشوارع", homeView:"عرض المملكة", menu:"القائمة", layers:"الطبقات", basemap:"خريطة الأساس", darkMap:"شوارع داكنة", noBase:"بدون خريطة", tilesFailed:"تعذّر تحميل خريطة الأساس، تم التحويل إلى «بدون خريطة».", retry:"إعادة المحاولة", clearAll:"مسح كل الفلاتر", icon:"أيقونة الخريطة", iconProp:"مقترح — يحتاج موافقة الـ Business Owner (CR-01)", mapOf:"أصول المرافق", subOf:(n,c)=>`${n} أصل نشط في ${c} مدن`, onMap:n=>`أصل مطابق`, signTitle:"حصر أصول المرافق على الخريطة", signSub:"سجّل الأصول، وتابع حالتها، وتجنّب التكرار.", welcome:"مرحبًا بك", coords:"الإحداثيات", numFmt:"(شكل الرقم يُحدد في مرحلة الـ Planning)"},
+  lang:"English", theme:"تبديل المظهر", satellite:"صورة فضائية", streets:"خريطة الشوارع", homeView:"عرض المملكة", menu:"القائمة", layers:"الطبقات", basemap:"خريطة الأساس", darkMap:"شوارع داكنة", noBase:"بدون خريطة", tilesFailed:"تعذّر تحميل خريطة الأساس، تم التحويل إلى «بدون خريطة».", retry:"إعادة المحاولة", clearAll:"مسح كل الفلاتر", icon:"أيقونة الخريطة", iconProp:"مقترح — يحتاج موافقة الـ Business Owner (CR-01)", multiProp:"مقترح: اختيار أكثر من قيمة — يحتاج موافقة الـ Business Owner (CR-02)", nSel:n=>`${n} مختارة`, pcpCr02:"CR-02: اختيار متعدد في الفلاتر", mapOf:"أصول المرافق", subOf:(n,c)=>`${n} أصل نشط في ${c} مدن`, onMap:n=>`أصل مطابق`, signTitle:"حصر أصول المرافق على الخريطة", signSub:"سجّل الأصول، وتابع حالتها، وتجنّب التكرار.", welcome:"مرحبًا بك", coords:"الإحداثيات", numFmt:"(شكل الرقم يُحدد في مرحلة الـ Planning)"},
  en:{proto:"Prototype for review — demo data. The map is for illustration only; the map technology is chosen in the Planning phase.",
   app:"GeoAssets", assets:"Assets", dashboard:"Dashboard", categories:"Categories", users:"Users", more:"More",
   signout:"Sign out", signin:"Sign in", username:"Username", password:"Password", show:"Show",
@@ -431,7 +434,7 @@ const T = {
   lastAdmin:"At least one active Admin is required.", deactQ:n=>`Deactivate ${n}? They will not be able to sign in.`,
   pwReset:"New password set.", noAccess:"You do not have access to this page.", home:"Back to home",
   loading:"Loading…", pcp:"Prototype panel", pcpRole:"Signed in as", pcpEmpty:"No data", pcpOffline:"Offline", pcpSlow:"Slow loading", pcpSession:"End session (deactivate account)",
-  lang:"العربية", theme:"Switch appearance", satellite:"Satellite", streets:"Streets", homeView:"Whole kingdom", menu:"Menu", layers:"Layers", basemap:"Basemap", darkMap:"Dark streets", noBase:"No basemap", tilesFailed:"The basemap could not load; switched to “No basemap”.", retry:"Retry", clearAll:"Clear all filters", icon:"Map icon", iconProp:"Proposal — needs Business Owner approval (CR-01)", mapOf:"Utility assets", subOf:(n,c)=>`${n} active assets in ${c} cities`, onMap:n=>`matching assets`, signTitle:"Field assets inventory on the map", signSub:"Register assets, follow their condition, avoid duplicates.", welcome:"Welcome back", coords:"Coordinates", numFmt:"(number format decided in the Planning phase)"}
+  lang:"العربية", theme:"Switch appearance", satellite:"Satellite", streets:"Streets", homeView:"Whole kingdom", menu:"Menu", layers:"Layers", basemap:"Basemap", darkMap:"Dark streets", noBase:"No basemap", tilesFailed:"The basemap could not load; switched to “No basemap”.", retry:"Retry", clearAll:"Clear all filters", icon:"Map icon", iconProp:"Proposal — needs Business Owner approval (CR-01)", multiProp:"Proposal: pick several values — needs Business Owner approval (CR-02)", nSel:n=>`${n} selected`, pcpCr02:"CR-02: multi-select filters", mapOf:"Utility assets", subOf:(n,c)=>`${n} active assets in ${c} cities`, onMap:n=>`matching assets`, signTitle:"Field assets inventory on the map", signSub:"Register assets, follow their condition, avoid duplicates.", welcome:"Welcome back", coords:"Coordinates", numFmt:"(number format decided in the Planning phase)"}
 };
 let lang = localStorage.getItem("ga-lang") || "ar";           // BR-18: Arabic default, remembered on device
 let theme = localStorage.getItem("ga-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"); // DD-07
@@ -469,7 +472,17 @@ let users = [
 let me = null, sessionEndedFlag = false;
 const F = {q:"",cat:"",status:"",from:"",to:""};
 let view = "map", page = 0, selected = null;
-const proto = {empty:false, offline:false, slow:false};
+const proto = {empty:false, offline:false, slow:false, cr02:true};
+// CR-02 PROPOSAL (not in approved spec v1.2): several values inside one filter (OR within a filter, AND across filters).
+// F.cat / F.status hold one value, or a comma list while CR-02 is on. Turning CR-02 off keeps the first value only.
+const fList = k => F[k] ? String(F[k]).split(",") : [];
+const fHas = (k, v) => !F[k] || fList(k).includes(String(v));
+function fToggle(k, v){
+  if (v === "" ) { F[k] = ""; return; }
+  if (!proto.cr02) { F[k] = (k === "status" && F[k] === v) ? "" : v; return; }
+  const l = fList(k), i = l.indexOf(String(v)); i < 0 ? l.push(String(v)) : l.splice(i, 1); F[k] = l.join(",");
+}
+function fSummary(k, nameOf){ const l = fList(k); if (!l.length) return t("all"); return l.length <= 2 ? l.map(nameOf).join(lang==="ar"?"، ":", ") : t("nSel")(l.length); }
 
 /* ===================== helpers ===================== */
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -502,7 +515,7 @@ function filtered(){
   const q = norm(F.q.trim());
   return visibleAssets().filter(a =>
     (!q || norm(a.number).includes(q) || norm(a.name).includes(q)) &&
-    (!F.cat || a.cat === +F.cat) && (!F.status || a.status === F.status) &&
+    fHas("cat", a.cat) && fHas("status", a.status) &&
     (rangeBad() || ((!F.from || fmtISO(a.date) >= F.from) && (!F.to || fmtISO(a.date) <= F.to))));
 }
 const fmtISO = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
@@ -554,7 +567,7 @@ function toggleTheme(){ theme = theme==="dark"?"light":"dark"; localStorage.setI
 function setLang(l){ lang=l; localStorage.setItem("ga-lang",l); document.documentElement.lang=l; document.documentElement.dir = l==="ar"?"rtl":"ltr"; staticTexts(); route(); }
 function staticTexts(){
   document.getElementById("protoNote").textContent = t("proto");
-  ["pcp","pcpRole","pcpEmpty","pcpOffline","pcpSlow"].forEach(k=>{ const el=document.getElementById(k==="pcp"?"pcpTitle":k+"L"); el.textContent=t(k); });
+  ["pcp","pcpRole","pcpEmpty","pcpOffline","pcpSlow","pcpCr02"].forEach(k=>{ const el=document.getElementById(k==="pcp"?"pcpTitle":k+"L"); el.textContent=t(k); });
   document.getElementById("pcpSession").textContent = t("pcpSession");
 }
 
@@ -647,7 +660,7 @@ function updateMarkers(){
 }
 
 /* ===================== SCR-03 / SCR-04 assets ===================== */
-function baseRows(){ const q = norm(F.q.trim()); return visibleAssets().filter(a => (!q||norm(a.number).includes(q)||norm(a.name).includes(q)) && (!F.cat||a.cat===+F.cat) &&
+function baseRows(){ const q = norm(F.q.trim()); return visibleAssets().filter(a => (!q||norm(a.number).includes(q)||norm(a.name).includes(q)) && fHas("cat", a.cat) &&
   (rangeBad()||((!F.from||fmtISO(a.date)>=F.from)&&(!F.to||fmtISO(a.date)<=F.to)))); }
 function filtersHtml(withStatus){
   const nAct = [F.cat,F.from,F.to].filter(Boolean).length + (withStatus && F.status ? 1 : 0);
@@ -655,8 +668,8 @@ function filtersHtml(withStatus){
   <form class="filters" id="ff" role="search" onsubmit="return false">
     <div class="field search"><label for="fq" class="sr">${t("search")}</label><i class="bi bi-search" aria-hidden="true"></i><input id="fq" value="${esc(F.q)}" type="search" placeholder="${t("search")}"></div>
     ${withStatus?`<div id="fdet" class="fgrid">`:`<details id="fdet" ${innerWidth>=768||nAct?"open":""}><summary class="btn sm" style="margin-bottom:8px"><i class="bi bi-sliders" aria-hidden="true"></i>${t("filters")}${nAct?` (${nAct})`:""}</summary>`}
-    <div class="field"><label for="fc">${t("category")}</label><select id="fc"><option value="">${t("all")}</option>${cats.map(c=>`<option value="${c.id}" ${+F.cat===c.id?"selected":""}>${esc(lang==="ar"?c.ar:c.en)}</option>`).join("")}</select></div>
-    ${withStatus?`<div class="field"><label for="fs">${t("status")}</label><select id="fs"><option value="">${t("all")}</option>${Object.keys(SYM).map(s=>`<option value="${s}" ${F.status===s?"selected":""}>${t("st")[s]}</option>`).join("")}</select></div>`:""}
+    <div class="field"><label for="fc">${t("category")}</label><select id="fc"><option value="">${t("all")}</option>${fList("cat").length>1?`<option value="${F.cat}" selected>${t("nSel")(fList("cat").length)}</option>`:""}${cats.map(c=>`<option value="${c.id}" ${F.cat===String(c.id)?"selected":""}>${esc(lang==="ar"?c.ar:c.en)}</option>`).join("")}</select></div>
+    ${withStatus?`<div class="field"><label for="fs">${t("status")}</label><select id="fs"><option value="">${t("all")}</option>${fList("status").length>1?`<option value="${F.status}" selected>${t("nSel")(fList("status").length)}</option>`:""}${Object.keys(SYM).map(s=>`<option value="${s}" ${F.status===s?"selected":""}>${t("st")[s]}</option>`).join("")}</select></div>`:""}
     <div class="two">
       <div class="field"><label for="ffr">${t("from")}</label><input id="ffr" type="date" value="${F.from}"></div>
       <div class="field"><label for="fto">${t("to")}</label><input id="fto" type="date" value="${F.to}"></div>
@@ -678,7 +691,7 @@ function emptyMsg(){
 const STV = {GOOD:"--st-good",MAINT:"--st-maint",OUT:"--st-out"};
 function kpisHtml(){
   const b = baseRows(), n = b.length;
-  const tile = (key, label, val, icon, tone, hint, share) => `<button type="button" class="kt glass pe" data-st="${key}" aria-pressed="${(key||"")===F.status}">
+  const tile = (key, label, val, icon, tone, hint, share) => `<button type="button" class="kt glass pe" data-st="${key}" aria-pressed="${key ? fList("status").includes(key) : !F.status}">
      <span class="itile" style="background:color-mix(in srgb, var(${tone}) 14%, transparent);color:var(${tone})">${icon}</span>
      <span style="flex:1;min-width:0"><span class="lb" style="display:block">${label}</span><span class="v num" style="display:block">${val}</span><span class="h" style="display:block">${hint}</span></span>
      ${share!=null?`<span class="bar" aria-hidden="true"><i style="width:${share}%;background:var(${tone})"></i></span>`:""}</button>`;
@@ -814,12 +827,13 @@ function renderFilterPanel(){
   const row = (id, icon, name, value, isSet, opts) => `<div class="frow" data-open="${openRow===id}" data-row="${id}">
      <button type="button" aria-expanded="${openRow===id}" data-toggle="${id}"><span class="itile sm"><i class="bi bi-${icon}" aria-hidden="true"></i></span><span style="min-width:0"><span class="ft">${name}</span><span class="fv${isSet?" set":""}">${value}</span></span><i class="bi bi-chevron-down chev" aria-hidden="true"></i></button>
      <div class="opts">${opts}</div></div>`;
+  const prop = proto.cr02 ? `<div class="propnote"><span class="tag">${t("multiProp")}</span></div>` : "";
   const dateVal = F.from || F.to ? `${F.from?fmtDate(new Date(F.from+"T00:00")):"…"} – ${F.to?fmtDate(new Date(F.to+"T00:00")):"…"}` : t("all");
   document.getElementById("fpb").innerHTML = `
     <div class="field search" style="margin-bottom:8px"><label for="fq" class="sr">${t("search")}</label><i class="bi bi-search" aria-hidden="true"></i><input id="fq" value="${esc(F.q)}" type="search" placeholder="${t("search")}"></div>
     <div class="facc">
-      ${row("cat","tags",t("category"), F.cat?esc(catName(+F.cat)):t("all"), !!F.cat, pill(!F.cat,t("all"),"cat","") + cats.map(c=>pill(+F.cat===c.id, esc(lang==="ar"?c.ar:c.en),"cat",c.id)).join(""))}
-      ${row("st","activity",t("status"), F.status?t("st")[F.status]:t("all"), !!F.status, pill(!F.status,t("all"),"status","") + Object.keys(SYM).map(s=>pill(F.status===s, symSvg(s,11)+t("st")[s],"status",s)).join(""))}
+      ${row("cat","tags",t("category"), esc(fSummary("cat", v=>catName(+v))), !!F.cat, pill(!F.cat,t("all"),"cat","") + cats.map(c=>pill(fList("cat").includes(String(c.id)), esc(lang==="ar"?c.ar:c.en),"cat",c.id)).join("") + prop)}
+      ${row("st","activity",t("status"), fSummary("status", v=>t("st")[v]), !!F.status, pill(!F.status,t("all"),"status","") + Object.keys(SYM).map(s=>pill(fList("status").includes(s), symSvg(s,11)+t("st")[s],"status",s)).join("") + prop)}
       ${row("date","calendar3",t("regDate"), dateVal, !!(F.from||F.to), `<div class="field"><label for="ffr">${t("from")}</label><input id="ffr" type="date" value="${F.from}"></div><div class="field"><label for="fto">${t("to")}</label><input id="fto" type="date" value="${F.to}"></div>`)}
     </div>
     <div class="err-text" id="rangeErr" role="alert">${rangeBad()?t("badRange"):""}</div>
@@ -827,7 +841,7 @@ function renderFilterPanel(){
     <div class="resultbar" style="margin-top:8px"><span id="rc" aria-live="polite"></span></div>`;
   const pb = document.getElementById("fpb");
   pb.querySelectorAll("[data-toggle]").forEach(b => b.onclick = () => { openRow = openRow === b.dataset.toggle ? null : b.dataset.toggle; renderFilterPanel(); pb.querySelector(`[data-toggle="${b.dataset.toggle}"]`)?.focus(); });
-  pb.querySelectorAll(".pillb").forEach(b => b.onclick = () => { F[b.dataset.k] = b.dataset.v; renderFilterPanel(); drawMap(); pb.querySelector(`.pillb[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`)?.focus(); });
+  pb.querySelectorAll(".pillb").forEach(b => b.onclick = () => { fToggle(b.dataset.k, b.dataset.v); renderFilterPanel(); drawMap(); pb.querySelector(`.pillb[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`)?.focus(); });
   const q = document.getElementById("fq"); q.oninput = e => { F.q = e.target.value; drawMap(); };
   ["ffr","fto"].forEach(id => { const el = document.getElementById(id); if (el) el.onchange = e => { F[id==="ffr"?"from":"to"] = e.target.value; renderFilterPanel(); drawMap(); }; });
   const c = document.getElementById("fclear"); if (c) c.onclick = () => { Object.keys(F).forEach(k => F[k] = ""); openRow = null; renderFilterPanel(); drawMap(); };
@@ -866,7 +880,7 @@ function basemapFailed(){
   host.innerHTML = `<div class="pop glass" role="alert" style="top:0;width:230px;padding:10px;font-size:12px">${t("tilesFailed")}<div class="actions" style="margin-top:8px"><button class="btn sm primary" id="retryBase">${t("retry")}</button></div></div>`;
   document.getElementById("retryBase").onclick = () => { host.innerHTML = ""; setBase(prev); };
 }
-function bindKpis(){ document.querySelectorAll("#kpis .kt").forEach(b => b.onclick = () => { F.status = (b.dataset.st && F.status !== b.dataset.st) ? b.dataset.st : ""; renderFilterPanel(); drawMap(); }); }
+function bindKpis(){ document.querySelectorAll("#kpis .kt").forEach(b => b.onclick = () => { fToggle("status", b.dataset.st); renderFilterPanel(); drawMap(); }); }
 function drawMap(first){
   const rows = filtered();
   const rc = document.getElementById("rc"); if (rc) rc.innerHTML = `<b class="num">${rows.length}</b> ${t("onMap")("").trim()}`;
@@ -1170,12 +1184,14 @@ document.getElementById("pcpRole").onchange = e => { const u=users.find(x=>x.u==
 document.getElementById("pcpEmpty").onchange = e => { proto.empty=e.target.checked; route(); };
 document.getElementById("pcpOffline").onchange = e => { proto.offline=e.target.checked; route(); };
 document.getElementById("pcpSlow").onchange = e => { proto.slow=e.target.checked; route(); };
+document.getElementById("pcpCr02").onchange = e => { proto.cr02=e.target.checked; if(!proto.cr02){ F.cat=fList("cat")[0]||""; F.status=fList("status")[0]||""; } route(); };
 document.getElementById("pcpSession").onclick = () => { if(!me) return; const u=users.find(x=>x.u===me.u);
   if(u.role==="admin" && users.filter(x=>x.role==="admin"&&x.active).length<=1) return toast(t("lastAdmin"));
   u.active=false; toast("✓"); }; // next protected action ends the session (BR-02)
-// review shortcut: ?as=admin1|viewer1 & lang=ar|en & empty=1  (prototype only — the real app has no such bypass)
+// review shortcut: ?as=admin1|viewer1 & lang=ar|en & empty=1 & cr02=0 (approved single-select behaviour)  (prototype only — the real app has no such bypass)
 const qs = new URLSearchParams(location.search);
 if(qs.get("lang")==="en"||qs.get("lang")==="ar"){ lang = qs.get("lang"); }
+if(qs.get("cr02")==="0"){ proto.cr02 = false; document.getElementById("pcpCr02").checked = false; }
 if(qs.get("empty")==="1"){ proto.empty = true; document.getElementById("pcpEmpty").checked = true; }
 if(qs.get("theme")==="dark"||qs.get("theme")==="light") theme = qs.get("theme");
 const qu = users.find(x=>x.u===qs.get("as") && x.active);

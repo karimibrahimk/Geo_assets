@@ -62,6 +62,19 @@ const OUT = process.argv[2], log = [], ok = (c,m) => log.push((c?'PASS ':'FAIL '
   const cnt = await p.evaluate(() => ({rc: document.getElementById('rc').textContent, kpi: document.querySelector('#kpis .kt .v').textContent, src: map.getSource('assets')._data.features.length}));
   ok(/131/.test(cnt.rc) && cnt.kpi.trim()==='131' && cnt.src===131, 'accordion pill filter updates count, KPI tiles and map together '+JSON.stringify(cnt));
   ok(await p.evaluate(() => document.querySelectorAll('.frow[data-open=true]').length === 1), 'one accordion row open at a time');
+  // CR-02 proposal: several values in one filter = OR inside the filter, AND across filters
+  await p.click('.pillb[data-k="cat"][data-v="3"]'); await p.waitForTimeout(400);
+  await p.click('#kpis .kt[data-st="GOOD"]'); await p.click('#kpis .kt[data-st="OUT"]'); await p.waitForTimeout(600);
+  const mc = await p.evaluate(() => { const exp = visibleAssets().filter(a => [2,3].includes(a.cat) && ['GOOD','OUT'].includes(a.status)).length;
+    return {exp, rc: +document.querySelector('#rc b').textContent, src: map.getSource('assets')._data.features.length, tag: !!document.querySelector('.propnote .tag'),
+      pressed: [...document.querySelectorAll('#kpis .kt[aria-pressed=true]')].map(x => x.dataset.st).join(',')}; });
+  ok(mc.exp > 0 && mc.rc === mc.exp && mc.src === mc.exp && mc.tag && mc.pressed === 'GOOD,OUT', 'CR-02 multi-select: 2 categories x 2 statuses filter list count and map, proposal tag shown '+JSON.stringify(mc));
+  await shot(p, 'scenario-cr02-multiselect-light-ar');
+  await p.click('#fclear'); await p.waitForTimeout(300);
+  p = await open('?as=admin1&theme=light&cr02=0#/assets');
+  await p.click('[data-toggle="cat"]'); await p.click('.pillb[data-k="cat"][data-v="2"]'); await p.click('.pillb[data-k="cat"][data-v="3"]'); await p.waitForTimeout(400);
+  ok(await p.evaluate(() => F.cat === '3' && !document.querySelector('.propnote')), 'cr02=0 keeps the approved single-select behaviour');
+  p = await open('?as=admin1&theme=light#/assets'); await p.waitForTimeout(500);
   const before = await p.evaluate(() => insets.right + insets.left);
   await p.click('#foldBtn'); await p.waitForTimeout(500);
   const after = await p.evaluate(() => insets.right + insets.left);

@@ -42,6 +42,7 @@ Error branches are shown with `↳`.
 ### UF-04 — Search and filter (map and list share the same results)
 1. On SCR-03 type part of a number or name (e.g. «انارة» finds «إنارة»; diacritics ignored).
 2. Add filters: category, status, registration date from–to.
+   - ↳ *Proposal CR-02 (needs BO approval):* pick several categories or statuses at once (any of them matches).
 3. Map and list show the same result set; the result count is shown; "Clear" resets.
 4. Switch to **list view** → same results as a table → select a row → SCR-05 or "Show on map".
    - ↳ no match → "No results" with a clear-filters action.

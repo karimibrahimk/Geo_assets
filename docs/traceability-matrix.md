@@ -91,3 +91,4 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 | CR | Date | Change | Impacted (from this matrix) | Re-approval | Status |
 |---|---|---|---|---|---|
 | CR-01 | 2026-12-13 | Category gets a map icon (Admin picks one per category); markers show it (DD-08) | BR-14 (category data), FR-020, FR-022, FR-024, FR-031, FR-033; SCR-03, SCR-08 | **Yes — new data attribute → BO** | Proposed with G2 |
+| CR-02 | 2026-12-13 | Filters accept several values: several categories and/or several statuses at once (OR inside a filter, AND across filters); KPI status tiles toggle (DD-13). Requested by the user | FR-034 (AC5, new AC if approved), FR-016, NFR-014; SCR-03, SCR-04; UF-04 | **Yes — filter behaviour not stated in spec v1.2 → BO** | Proposed with G2 |
