@@ -121,9 +121,17 @@ When the answers arrive — exported file **or** a written message — save them
    Plus, the BO welcomes value-adding proposals. Put both in `questions-for-bo-round-<n+1>.md` + HTML (Step 5/5b),
    and keep them `OPEN` in the spec. Repeat Steps 6–7 until no OPEN item is left.
 
+6. Classify every item into exactly one **scope class** and show it in the spec (§1 table):
+   **Core** (approved MUST) · **Optional** (COULD, may be deferred without blocking design or core approval) ·
+   **Needs study** (principle approved, solution needs engineering study + BO approval — becomes an NFR/ADR, not a
+   functional requirement yet) · **Future** (FE-xx). A dropped FR keeps its ID with status `Dropped` + reason.
+7. When an answer can be read two ways, do not pick silently and do not open a whole new round: list it under
+   "Interpretations to confirm" (`C-x`: text, our reading, why it matters) and let the BO confirm it with the sign-off.
+
 ### Step 8 — BO sign-off (Gate G1)
 BO answers to questions are **not** approval of the phase outputs. When no OPEN item is left, set the spec to
-`1.0`, send it to the BO for explicit sign-off, record the result in the spec's approval table and in
+`1.0`, write `sign-off-request.md` (Arabic: counts, the four scope classes, interpretations to confirm, one-line
+reply example), send it to the BO for explicit sign-off, record the result in the spec's approval table and in
 `docs/ai-log.md` (G1). Only then may Phase 02 start. Update `docs/traceability-matrix.md` (DEC column).
 
 ## Quality checklist (run before handing over)

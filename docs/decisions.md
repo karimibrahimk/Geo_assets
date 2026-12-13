@@ -3,7 +3,8 @@
 > Official record of every business decision taken by the Business Owner (BO).
 > A decision enters here **only** after the BO answers a `Q-xx`. Technical decisions are ADRs in `docs/adr/`.
 > `DEC-xx` number = the `Q-xx` it answers. "vs. our rec." shows whether the BO took our recommendation.
-> Evidence: `docs/01-business/bo-answers/2026-12-13-round-1.md`.
+> Evidence: `docs/01-business/bo-answers/2026-12-13-round-1.md` (DEC-01…19), `…/2026-12-13-round-2.md` (DEC-20…29).
+> Scope classes used by the BO: **Core** (approved MUST) · **Optional** (COULD, allowed) · **Future** (FE-xx) · **Needs study** (engineering study + BO approval).
 
 ## Round 1 — 2026-12-13
 
@@ -36,3 +37,26 @@
 - These answers are decisions per question — **not** the final approval of Phase 01 outputs.
 
 **BO took 15 of 19 as recommended or answered directly; changed 4** (DEC-06 image, DEC-09 location methods, DEC-11 history, DEC-15 audit) — all towards a smaller v1 scope.
+
+## Round 2 — 2026-12-13
+
+| ID | From | Topic | BO decision | Class | vs. our rec. | Affects |
+|---|---|---|---|---|---|---|
+| DEC-20 | Q-20 | User account fields | Option A: username, full name, role, status (active / deactivated). Username unique **case-insensitive**; not editable after creation (v1). No email, no mobile. | Core | Accepted | FR-004, FR-005 |
+| DEC-21 | Q-21 | Passwords | Admin sets the password at creation and can reset it when forgotten. No email/SMS recovery. Self-service password change **not** required; no forced change at first sign-in. Passwords are **case-sensitive**. Storage / protection / policy = engineering decision. Self-change + forced first change kept as a proposed security enhancement. | Core (+ Future FE-13) | **Changed** (we recommended self-change + forced first change) | FR-007 |
+| DEC-22 | Q-22 | Last Admin & deactivation | Option A + clarifications: at least one active Admin at all times; an Admin **cannot deactivate their own account or change their own role**; Admin manages other users; user accounts are **never deleted**, only deactivated / reactivated; deactivated users cannot sign in. Open session of a deactivated user: blocked from the **first protected request** after deactivation, session ended, sent to sign-in. Same rule for **role changes** (new permissions from the first protected request). No real-time push required. | Core | Accepted (+ more rules) | FR-005, FR-006, FR-009 |
+| DEC-23 | Q-23 | Nearby check triggers | Option A **+ category change**. Check runs on: create; location change; category change. Rules: ≤ 10 m; active assets of the same category only; the asset being edited is excluded; warning shown; Admin may save without a reason. | Core | Accepted (+ category change) | FR-035 |
+| DEC-24 | Q-24 | Name uniqueness | Option A: Arabic category name unique; English category name unique case-insensitive; checked on add and rename. **Asset names may repeat** (the asset number identifies the asset). | Core | Accepted | FR-020, FR-022, FR-010 |
+| DEC-25 | Q-25 | Search matching | Option A: partial match on number or name; English case-insensitive; Arabic letter variants (أ/إ/آ/ا, ة/ه, ى/ي) treated as equal; diacritics (تشكيل) taken into account in matching. Applies to search only — stored / displayed data unchanged. This tolerance is **not** applied to category-name uniqueness. | Core | Accepted | FR-034 |
+| DEC-26 | Q-26 | GPS "my location" | Option A as **COULD** (optional): moves the map to the user's position; picking on the map stays available; user can adjust the point before saving; registration never depends on location permission; user need not be on site. May be deferred if time is short; must not block Design or core approval. | Optional | Accepted | FR-037 |
+| DEC-27 | Q-27 | Dashboard drill-down | Valuable, but **Option B** for current scope (counts only). Drill-down → Future Enhancement. | Future (FE-14) | **Changed** | FR-043 (dropped) |
+| DEC-28 | Q-28 | Concurrent edits | Data integrity must be handled; principle: **no user's change may be lost silently** because another user saved on stale data (Option B direction). The reject-and-reload mechanism is **not** an approved requirement yet: keep it as a decision needing engineering study — alternatives, cost, recommendation — then BO approval. | Needs study | Direction accepted, mechanism pending | NFR-012, ADR (Phase 03) |
+| DEC-29 | Q-29 | Category deactivation | **Option B** for v1: no deactivation; rule kept — a category linked to any active or archived asset cannot be deleted. Deactivate / reactivate category → Future Enhancement. | Future (FE-15) | **Changed** | FR-023 |
+
+### General BO guidance (round 2)
+- Keep reviewing earlier decisions for their effect on the rest of the system.
+- Proposals that improve UX, protect data integrity or support future growth are wanted, even if not implemented now.
+- Keep a clear separation between: **core approved requirements · allowed optional improvements · future proposals · decisions needing study or extra approval.**
+- Complete the review and final Phase 01 outputs; send any further questions that come up.
+
+**Round 2: 6 accepted (some with extra rules), 1 direction accepted pending study, 3 changed to smaller scope.**
