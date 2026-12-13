@@ -21,7 +21,9 @@ proposal for the Business Owner (BO). Inspired by BMAD `product-brief` / `prd`, 
 | `questions-for-bo.md` | Step 5 |
 | `bo-questionnaire.html` | Step 5b — interactive form for the BO |
 | `bo-answers/<file>.md` | Step 6 — answers file exported by the BO (kept as evidence) |
-| `approved-business-spec.md` | Step 7, only after BO answers |
+| `approved-business-spec.md` | Step 7 (RC) → Step 8 (1.0 after BO sign-off) |
+| `future-enhancements.md` | Step 7 — options the BO did not approve |
+| `questions-for-bo-round-<n>.md` + HTML | Step 7 — follow-up rounds |
 
 ## Procedure
 
@@ -102,14 +104,27 @@ The form works offline from a single file: no server, no account, answers autosa
 
 ### Step 6 — Wait
 Stop. Hand the md + HTML to the user to send to the BO. Do not continue to Step 7 with guessed answers.
-When the exported answers file arrives, save it unchanged in `docs/01-business/bo-answers/`.
+When the answers arrive — exported file **or** a written message — save them unchanged in
+`docs/01-business/bo-answers/<date>-round-<n>.md` with a short header (source, date, round).
 
-### Step 7 — Approved Business Spec
-After BO answers: record each in `docs/decisions.md` as `DEC-xx` (column "From" = Q-xx, cite the answers file),
-update FR/AC, then write
-`approved-business-spec.md` v1.0 = scope, actors & permissions, data definitions, features + FR + AC, NFRs,
-out of scope, decisions referenced. Every statement traces to the brief or a DEC. Update
-`docs/traceability-matrix.md` and `docs/ai-log.md` (gate G1).
+### Step 7 — Decisions + Business Spec (release candidate)
+1. Record each answer in `docs/decisions.md` as `DEC-xx` (number = the Q it answers). Columns: topic, decision,
+   **vs. our recommendation** (Accepted / Changed / question), affected FRs. Copy every detail the BO added
+   (limits, exceptions, "out of scope" remarks) — they become requirements.
+2. Every option the BO did **not** approve → `future-enhancements.md` (`FE-xx`, origin Q, value, DEC).
+3. Write `approved-business-spec.md` as `1.0-RC<n>`: scope + out of scope, actors & permissions, data definitions,
+   features + FR + AC, NFRs, coverage table, open items, approval table. Every statement cites the brief or a DEC.
+   Mark the older drafts (`features.md`, `analysis.md`) as superseded — do not keep two live copies of the FRs.
+4. **IDs never move.** Keep each FR's original number and meaning; a new requirement gets the next free number in
+   its feature. After writing, diff the FR headers against the previous version.
+5. Re-read every DEC for **new gaps it creates** (e.g. "Admin can deactivate users" → what about the last Admin?).
+   Plus, the BO welcomes value-adding proposals. Put both in `questions-for-bo-round-<n+1>.md` + HTML (Step 5/5b),
+   and keep them `OPEN` in the spec. Repeat Steps 6–7 until no OPEN item is left.
+
+### Step 8 — BO sign-off (Gate G1)
+BO answers to questions are **not** approval of the phase outputs. When no OPEN item is left, set the spec to
+`1.0`, send it to the BO for explicit sign-off, record the result in the spec's approval table and in
+`docs/ai-log.md` (G1). Only then may Phase 02 start. Update `docs/traceability-matrix.md` (DEC column).
 
 ## Quality checklist (run before handing over)
 - [ ] Every brief bullet appears in the coverage table.
@@ -118,4 +133,7 @@ out of scope, decisions referenced. Every statement traces to the brief or a DEC
 - [ ] Each Q has type, context, affected FRs; proposals have options + pros/cons + recommendation.
 - [ ] `bo-questionnaire.html` has the same Q IDs and content as `questions-for-bo.md`, same version, passes `node --check`.
 - [ ] Unanswered Qs after Step 6 stay `OPEN` — never filled with our recommendation unless the BO accepted it.
+- [ ] Every DEC detail appears in an FR/AC or in Out of scope; every rejected option is an FE.
+- [ ] FR IDs and meanings unchanged versus the previous version (diff checked).
+- [ ] Spec status is RC until the BO signs it off; Phase 02 does not start before G1.
 - [ ] Nothing about Epics/governance (deferred).

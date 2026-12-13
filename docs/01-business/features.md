@@ -1,5 +1,7 @@
 # GeoAssets — Features & Requirements
 
+> **SUPERSEDED** by `approved-business-spec.md` (v1.0-RC1, 2026-12-13). Kept as the v0.1 draft for history. FR IDs are unchanged; new FRs were added there (FR-005…FR-008, FR-017, FR-018, FR-022…FR-024, FR-036, FR-043, FR-051).
+
 | | |
 |---|---|
 | Version | 0.1 (draft — items marked OPEN wait for BO answers) |

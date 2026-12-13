@@ -1,5 +1,7 @@
 # GeoAssets — أسئلة ومقترحات للـ Business Owner
 
+> **الحالة: اتجاوب عليها (2026-12-13).** الردود محفوظة في `bo-answers/2026-12-13-round-1.md`، ومتسجلة كقرارات في `docs/decisions.md`. الجولة التانية في `questions-for-bo-round-2.md`.
+
 | | |
 |---|---|
 | Version | 0.1 |

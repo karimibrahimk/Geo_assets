@@ -10,7 +10,7 @@ Read `docs/00-brief/assignment-and-manager-guidance.md` before any work.
 ## Phase gates (never skip)
 | Phase | Skill | Gate to leave the phase |
 |---|---|---|
-| 01 Business Analysis | `business-analyst` | BO answered all questions → `approved-business-spec.md` v1.0 |
+| 01 Business Analysis | `business-analyst` | No OPEN item left + BO signs off `approved-business-spec.md` v1.0 |
 | 02 Product Design | `product-designer` (+ `better-*`, `build-design`, `variant`) | User approves `approved-design.md` |
 | 03 Planning | `tech-planner` → `readiness-check` | Readiness = PASS → **stop for manager review** |
 | 04 Implementation | `developer` (+ `run`, `simplify`, `code-review`) | All tasks done, unit tests green |

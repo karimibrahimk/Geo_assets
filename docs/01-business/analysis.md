@@ -1,5 +1,7 @@
 # GeoAssets — Business Analysis
 
+> **v0.1 analysis, kept as history.** Its `Gap` / `OPEN` items were answered in round 1 — see `docs/decisions.md` (DEC-01…DEC-19) and the consolidated `approved-business-spec.md`.
+
 | | |
 |---|---|
 | Version | 0.1 (draft — pending BO answers) |
