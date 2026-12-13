@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | 0.1 (for review) |
+| Version | 0.2 (visual redesign, for review) |
 | Date | 2026-12-13 |
 | Input | `approved-business-spec.md` v1.2, `user-flows.md` |
 | Prototype | `prototype/index.html` (open in a browser; internet needed for map tiles) |
@@ -16,14 +16,14 @@ Every screen works in Arabic (RTL, default) and English (LTR), on phones (≈ 36
 1. Download the repo and open `docs/02-design/prototype/index.html` in a current browser (internet needed for the map).
 2. Sign in as `admin1`, `admin2` or `viewer1` with any password (`viewer2` is deactivated — sign-in is refused).
    Shortcut links: `index.html?as=admin1`, `?as=viewer1&lang=en`, `?as=admin1&empty=1` (no data).
-3. The dark **Prototype panel** (bottom corner) switches role, shows the no-data, offline and slow-loading states,
+3. The sun / moon button switches **light / dark**; `?theme=dark` opens directly in dark. The dark **Prototype panel** (bottom corner) switches role, shows the no-data, offline and slow-loading states,
    and ends the session (deactivates the current account) to show UF-02.
 4. Try: search «انارة»; filters; Map ↔ List; add an asset next to the light pole on King Fahd Rd (Riyadh) to see the
    **nearby warning**; pick a point outside Saudi Arabia; delete the "Trees" category (refused — it has an archived
    asset); deactivate the last Admin (refused).
 5. Screenshots of every screen and of these scenarios: `docs/02-design/screenshots/`.
 
-**Prototype limits (not design decisions):** Leaflet + OpenStreetMap only make the map clickable — the map technology is
+**Prototype limits (not design decisions):** date fields use the browser's native picker, whose display format follows the device (e.g. mm/dd/yyyy) — the build must show DD/MM/YYYY (BR-07) with a localised picker; Leaflet + OpenStreetMap only make the map clickable — the map technology is
 an ADR in Phase 03; the KSA border is an approximate outline (real boundary dataset in Phase 03); data lives in the
 page and resets on reload; the asset number format `A-000123` is a placeholder (DEC-04); no real authentication.
 
@@ -35,8 +35,11 @@ page and resets on reload; the asset number format `A-000123` is a placeholder (
 | DD-02 | Home after sign-in | **A** — Assets (map) · **B** — Dashboard | **A**: the core task is finding / registering assets; the dashboard is one click away. |
 | DD-03 | Asset form location picker | **A** — map inside the form · **B** — "pick on main map" mode | **A**: the user never loses the form; same component on mobile and desktop. |
 | DD-04 | Mobile navigation | **A** — bottom bar (Assets, Dashboard, More) · **B** — menu button | **A**: one-tap access to the two screens everyone uses; admin pages under "More". |
-| DD-05 | Status symbols | Shape **and** color **and** text label: Good = green circle ●, Needs maintenance = amber triangle ▲, Out of service = red square ■ | Required by FR-032 AC2 / NFR-013 (not color alone). |
+| DD-05 | Status symbols | Shape **and** color **and** text label: Good = circle ●, Needs maintenance = diamond ◆, Out of service = square ■ (v0.2: diamond replaces triangle so a category icon fits inside the marker) | Required by FR-032 AC2 / NFR-013 (not color alone). |
 | DD-06 | Digits in Arabic UI | **A** — Western digits 0–9 in both languages · **B** — Arabic-Indic digits ٠–٩ in Arabic | **A**: asset numbers, counts and dates look the same in AR and EN and in search. B is more traditional; switching later is a display setting only. |
+| DD-07 | Light and dark appearance | **A** — both themes, switch in the top bar, remembered on the device, first visit follows the device setting · **B** — light only | **A** (requested by the team): dark suits long sessions and control-room screens; both themes meet the same contrast checks (design-system §1). No business data involved. |
+| DD-08 | Category icon on map markers | **A** — each marker shows its category icon (Bootstrap Icons) inside the status shape; Admin picks the icon per category · **B** — status shape only | **A** — makes the map readable at a glance. ⚠ Needs a new category attribute (icon), which is not in spec v1.2 → **CR-01, needs BO approval**. Until approved, the prototype marks it as a proposal. |
+| DD-09 | Motion on the map | Markers "breathe" (gentle scale + halo) when zoomed in to street level; the selected marker pulses; clusters show the status mix as a ring | Draws the eye to what is being inspected; switched off when the device asks for reduced motion (NFR-013). |
 
 These are design choices inside the approved scope — none changes business behaviour.
 

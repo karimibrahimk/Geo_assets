@@ -2,9 +2,15 @@
 
 | | |
 |---|---|
-| Version | 0.1 (for review) |
+| Version | 0.2 (light + dark, icons, motion) |
 | Date | 2026-12-13 |
 | Covers | NFR-005 (simple UX), NFR-013 (accessibility basics), FR-032 (status not by color alone), FR-050 (AR/EN, RTL/LTR) |
+
+## 0. Visual direction (v0.2)
+Three directions were built with the `variant` skill on the Assets map screen (Bulletin — quiet, Datasheet — framed,
+Control room — dark). The team asked for **both light and dark**, category icons on the map and motion. Result: the
+quiet direction for **light**, the control-room direction for **dark**, one deep-teal brand accent, Readex Pro for
+titles and numbers, IBM Plex Sans Arabic for text, Bootstrap Icons (MIT licence) everywhere.
 
 ## 1. Colors
 
@@ -21,20 +27,33 @@ Contrast measured with the WCAG formula (script in the session log); text pairs 
 | `--c-surface` | `#FFFFFF` | Cards, panels, dialogs | — |
 | `--c-danger` | `#B42318` | Error text, destructive buttons | 6.6:1 |
 
+### Dark theme (measured on surface `#161B20`)
+| Token | Value | Contrast |
+|---|---|---|
+| `--c-bg` / `--c-surface` | `#0D1114` / `#161B20` | — |
+| `--c-text` | `#E9EDF1` | 14.7:1 |
+| `--c-muted` | `#9AA4AE` | 6.9:1 |
+| `--c-primary` | `#3CC2B4` (text on it `#061A18`, 8.2:1) | 7.9:1 |
+| `--c-border` | `#6B7580` | 3.7:1 |
+| status good / maintenance / out | `#3FB96B` / `#F0A030` / `#FF6B61` | 6.9 / 8.1 / 6.2:1 |
+Light-theme values above were re-measured for v0.2: text `#121821` 17.8:1, muted `#5A6472` 6.0:1, primary `#0B5D63` 7.6:1.
+
 ### Asset status (FR-032, DD-05) — shape + color + label, never color alone
 | Status | Arabic | Symbol | Color | Contrast (white symbol border / label text) |
 |---|---|---|---|---|
 | Good condition | بحالة جيدة | ● circle | `#1E7F45` | 5.0:1 |
-| Needs maintenance | يحتاج إلى صيانة | ▲ triangle | `#B45309` | 5.0:1 |
+| Needs maintenance | يحتاج إلى صيانة | ◆ diamond | `#B45309` | 5.0:1 |
 | Out of service | خارج الخدمة | ■ square | `#B42318` | 6.6:1 |
 
-Map markers: the shape filled with the status color, 2 px white outline (visible on any map background), 24 px
-on mobile / 20 px on desktop, 44 × 44 px touch target. The legend, list, details and dashboard always show the
+Map markers (v0.2): the status shape filled with the status color, the **category icon** inside (Bootstrap Icons — DD-08,
+CR-01), 2 px outline in the surface color, 30 px (40 px when selected). Clusters: a ring split by status share with
+the count in the centre. **Motion:** at street zoom (≥ 15) markers breathe (scale 1 → 1.12, 2.6 s, staggered) with a
+fading halo; the selected marker pulses; all motion stops under `prefers-reduced-motion`. The legend, list, details and dashboard always show the
 **label** next to the symbol.
 
 ## 2. Typography
-- **Font:** IBM Plex Sans Arabic (covers Arabic and Latin, open licence — SIL OFL), fallback `Segoe UI`, `Tahoma`,
-  `sans-serif`. Final font hosting = Phase 03 decision.
+- **Fonts:** IBM Plex Sans Arabic for text, Readex Pro for titles and numbers (both SIL OFL, Arabic + Latin),
+  fallback `Segoe UI`, `Tahoma`, `sans-serif`. Icons: Bootstrap Icons 1.11 (MIT). Final hosting = Phase 03 decision.
 - **Scale (px):** 12 caption · 14 small / table · 16 body · 18 lead · 22 section title · 28 page title · 40 KPI.
 - **Line height:** 1.7 for Arabic body, 1.5 for Latin; headings 1.3.
 - **Numbers:** Western digits (0–9) in both languages for asset numbers, counts and dates (DD/MM/YYYY).

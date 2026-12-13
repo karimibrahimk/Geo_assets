@@ -28,18 +28,24 @@ Business spec signed off (G1 recorded in `docs/ai-log.md`). Otherwise stop.
 3. Each screen lists every state and the role that sees it. Messages for every BR violation the user can hit.
 4. Design system and accessibility basics (NFR-013): keyboard path, visible focus, contrast ≥ WCAG AA, labels on
    every field, error text next to the field, status shown by shape/label + color.
-5. Prototype; when there are real alternatives, show 2 options with pros/cons and a recommendation.
-6. **Look at it.** Screenshot every screen at ~390 px and ~1280 px wide (a browser tool, or headless Chrome/Edge;
+5. **Visual direction (mandatory).** Before building every screen, build 3 directions for the main screen with
+   the `variant` skill (or by hand if it is missing): one primary axis, real content, a picker. The user / BO picks;
+   then apply it to all screens, in every theme the product supports. A functional wireframe is not a deliverable.
+   Run `better-ui` / `better-colors` / `better-typography` / `better-layout` checks if installed.
+   Any visual idea that needs new data (e.g. an icon per category) is a change request to the BO, not a style choice.
+6. Prototype; when there are real alternatives, show 2 options with pros/cons and a recommendation.
+7. **Look at it.** Screenshot every screen at ~390 px and ~1280 px wide (a browser tool, or headless Chrome/Edge;
    mobile widths need an iframe because headless windows have a minimum width) and script the rule scenarios
    (each BR message). Code checks alone missed 4 layout defects in GeoAssets.
-7. Review against the checklist below, then ask the user / BO to approve. Record the approval as G2 and fill the
+8. Review against the checklist below, then ask the user / BO to approve. Record the approval as G2 and fill the
    SCR column of `docs/traceability-matrix.md`.
 
 ## Optional helper skills
-If installed locally, use: `better-layout` (RTL, responsive), `better-colors` (palette, contrast),
-`better-typography`, `better-ui`, `better-writing` (AR/EN copy), `better-accessibility`, `variant`,
-`state-machine`, and the built-in `dataviz` for dashboard charts. **If they are not available**, the checklist below
-is enough to run this phase — they improve polish, they are not required.
+If installed locally, use: `variant` (step 5), `better-layout` (RTL, responsive), `better-colors` (palette,
+contrast), `better-typography`, `better-ui`, `better-writing` (AR/EN copy), `better-accessibility`, `state-machine`,
+and the built-in `dataviz` for dashboard charts. If they are not available, the phase still runs — but the **visual
+direction step is not optional**: do it by hand (3 directions, one axis, real content). GeoAssets lesson: treating
+the helpers as optional produced a wireframe-quality design that the user rejected.
 
 ## Checklist
 - [ ] Every user-facing FR on a screen; every other FR marked `n/a` with its verification.
@@ -50,3 +56,4 @@ is enough to run this phase — they improve polish, they are not required.
 - [ ] Screenshots at mobile and desktop width reviewed; no horizontal scroll on mobile.
 - [ ] Every screen reachable from the navigation on mobile **and** desktop (GeoAssets: Users was unreachable on mobile).
 - [ ] Placeholders that look like decisions are labelled (map library, number format, border data).
+- [ ] A visual direction was chosen from alternatives; every theme passes the contrast checks; motion respects reduced motion.

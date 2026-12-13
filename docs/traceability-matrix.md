@@ -90,4 +90,4 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 
 | CR | Date | Change | Impacted (from this matrix) | Re-approval | Status |
 |---|---|---|---|---|---|
-| — | | | | | |
+| CR-01 | 2026-12-13 | Category gets a map icon (Admin picks one per category); markers show it (DD-08) | BR-14 (category data), FR-020, FR-022, FR-024, FR-031, FR-033; SCR-03, SCR-08 | **Yes — new data attribute → BO** | Proposed with G2 |
