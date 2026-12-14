@@ -9,6 +9,7 @@ export const ErrorCodes = {
   UnsupportedMedia: 'UNSUPPORTED_MEDIA',
   SessionEnded: 'SESSION_ENDED',
   Forbidden: 'FORBIDDEN',
+  Duplicate: 'DUPLICATE',
 } as const;
 
 export interface FieldError {

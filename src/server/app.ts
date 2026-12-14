@@ -13,6 +13,7 @@ import { SignInThrottle } from './auth/throttle.ts';
 import { installGuard, type RouteEntry } from './auth/guard.ts';
 import { authRoutes, cookieOptions } from './routes/auth.ts';
 import { healthRoutes } from './routes/health.ts';
+import { userRoutes } from './routes/users.ts';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -83,6 +84,7 @@ export async function buildApp({ config, logger, db, clock }: AppDeps): Promise<
     async (api) => {
       healthRoutes(api);
       authRoutes(api, { db, clock, throttle });
+      userRoutes(api, { db, clock });
       if (config.testRoutes) {
         // Built from a variable so the compiler neither follows nor emits it: the delivery build has no testing/ folder.
         const ext = import.meta.url.endsWith('.ts') ? '.ts' : '.js';

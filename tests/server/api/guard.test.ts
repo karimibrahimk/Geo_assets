@@ -15,6 +15,8 @@ const EXPECTED: Record<string, Access> = {
   'POST /api/session': 'public',
   'DELETE /api/session': 'public',
   'GET /api/me': 'user',
+  'GET /api/users': 'admin',
+  'POST /api/users': 'admin',
 };
 
 type Caller = 'anonymous' | 'viewer' | 'admin' | 'deactivated';

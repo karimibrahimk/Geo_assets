@@ -1,6 +1,6 @@
 /**
  * Fixed event ids per event type (ADR-0011, tech spec P-12). Written as the `event` field of a log line.
- * Ids are never reused. Operational 1xxx, technical 2xxx, security 3xxx.
+ * Ids are never reused. Operational 1xxx, technical 2xxx, security 3xxx, user management 4xxx.
  */
 export const LogEvents = {
   AppStarted: 1000,
@@ -14,4 +14,5 @@ export const LogEvents = {
   SignInThrottled: 3002,
   SignedOut: 3003,
   AccessDenied: 3004,
+  UserCreated: 4000,
 } as const;

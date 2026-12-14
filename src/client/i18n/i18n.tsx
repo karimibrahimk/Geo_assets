@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
 import * as shell from './shell.ts';
 import * as signin from './signin.ts';
+import * as users from './users.ts';
 
 /**
  * Language (FR-050, BR-18, ADR-0015): own typed dictionaries, no library. Arabic by default; the choice is kept on
@@ -9,8 +10,8 @@ import * as signin from './signin.ts';
 export type Lang = 'ar' | 'en';
 
 export const dictionaries = {
-  ar: { ...shell.ar, ...signin.ar },
-  en: { ...shell.en, ...signin.en },
+  ar: { ...shell.ar, ...signin.ar, ...users.ar },
+  en: { ...shell.en, ...signin.en, ...users.en },
 } satisfies Record<Lang, Record<string, string>>;
 
 export type TextKey = keyof (typeof dictionaries)['ar'];

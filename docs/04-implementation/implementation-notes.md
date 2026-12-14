@@ -176,6 +176,29 @@ stays in git history (`cbfbbe0`, `bee29ab`). Kept unchanged: `src/client`, `shar
 - Policies are declared per route (`config.access`) rather than once per route group. The start-up check makes a missing policy impossible, and the matrix test makes every route's policy a reviewed line.
 - Deleting all sessions when an Admin deactivates a user (in the same transaction, tech spec Sessions table) belongs to the deactivate service (T-07). The guard also deletes them at the user's next request, so FR-006 AC2 holds either way.
 
+## T-06 — Users list and create user (2026-12-14)
+
+**Built**
+- Server (P-01, P-02, P-03):
+  - `GET /api/users` and `POST /api/users`, both `admin` (BR-01). The list never carries a hash.
+  - `common/user-rules.ts`: the field rules shared by the server and the screen (trim → required → length in code points → format; limits from `shared/rules.json`).
+  - `domain/users.ts`: validation, uniqueness check on `UsernameKey`, hash, insert. A parallel create caught by the unique index → `409 DUPLICATE` on `username`.
+  - Password policy (ADR-0007): 15–128 characters, never trimmed, refused if on the blocklist (`COMMON_PASSWORD`, case-insensitive).
+  - New codes: `DUPLICATE`, field codes `INVALID_ROLE`, `COMMON_PASSWORD`; log event 4000 UserCreated (no secret).
+- **Blocklist (Ask first, answered by the user 2026-12-14):** SecLists `Pwdb_top-1000000` (MIT), kept only entries of 15–128 printable ASCII characters, lower-cased: **5,317 entries** in `src/server/data/common-passwords.json`, with its licence note next to it. Shorter entries are already refused by the length rule.
+- Client (SCR-09): `screens/Users.tsx` (list with loading, error + retry and empty states; "(you)" on the own row; Add-user dialog with red border, `aria-describedby`, focus to the first invalid field, input kept on any error); `components/Dialog.tsx` (native `<dialog>`, reused by T-07…T-12); `i18n/users.ts`. No email or mobile field; no Delete.
+
+**Evidence**
+| Check | Result |
+|---|---|
+| `npm run check` | tsc + ESLint clean; Vitest **105 passed** (2 further runs green). New `users.test.ts` (12): AC1 created Active and can sign in with the role; hash stored, never the text; AC2 `Ali` vs `ali` → 409; AC5/AC6 username 2 / 3 / 30 / 31 and Arabic, space, `@`, `!` refused, `. _ -` accepted; BR-17 `"  ali  "` stored as `ali`, inner spaces kept; AC3/BR-19 missing, spaces-only, 100 / 101 characters (code points); a refused create stores nothing; password 14 / 15 / 128 / 129, not trimmed, blocklist in any case; AC4 no extra fields; two parallel creates → 201 + 409; Viewer gets 403 on both routes. Guard matrix test now covers the 2 new routes. |
+| `npm run test:e2e` | **22 passed**, 3 runs in a row. New `users.spec.ts` (8): Viewer no access; list with "(you)"; AC1 add + new user signs in as Admin; AC4 4 inputs, no email / mobile word; AC3 spaces-only + 101 characters, focus, `aria-invalid`; AC6 + AC5 boundaries; AC2 other-case duplicate, input kept; password too short / common; English texts. |
+
+**Deviations and choices**
+- The blocklist is JSON, not a text file, so the delivery build carries it without a copy step.
+- Edit, deactivate and reset-password actions are not on the screen yet: they come with T-07…T-09 (the matrix keeps FR-005…FR-007 open).
+- Defect caught by the linter before commit: loading state set inside an effect (react-hooks rule) → loading moved into the effect with a `reloads` counter.
+
 ## Tooling fix — measure-session script renamed to `.cjs` (2026-12-14)
 - `package.json` has `"type": "module"` since T-01 (Node). The CommonJS script `scripts/measure-session.js` then failed with "require is not defined".
 - It is renamed to `scripts/measure-session.cjs`; the content is unchanged. References in CLAUDE.md, methodology, tech spec, tasks, readiness report, the tech-planner skill and the hand-off now use the new name. This is a path change only; no rule or number changed.
