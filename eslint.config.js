@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
-  { ignores: ['src/GeoAssets.Api/**', 'tests/GeoAssets.Tests/**', 'node_modules', 'test-results', 'playwright-report', 'docs', 'scripts'] },
+  { ignores: ['dist', 'node_modules', 'test-results', 'playwright-report', 'docs', 'scripts'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.strict, reactHooks.configs.flat.recommended],

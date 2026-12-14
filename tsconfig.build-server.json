@@ -1,0 +1,13 @@
+{
+  // Delivery build of the server (ADR-0014, ADR-0019). Test-only code (src/server/testing, P-13) and tests are left out.
+  "extends": "./tsconfig.server.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "rootDir": ".",
+    "outDir": "dist/server",
+    "tsBuildInfoFile": null,
+    "sourceMap": false
+  },
+  "include": ["src/server", "src/common", "shared/rules.json", "package.json"],
+  "exclude": ["src/server/testing", "**/*.test.ts"]
+}

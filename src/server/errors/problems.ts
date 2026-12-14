@@ -1,0 +1,50 @@
+/**
+ * Error model of tech spec P-08: every error is an RFC 9457 problem with `code` (the UI turns it into AR/EN text)
+ * and `traceId` (the same id is in the log). Never a stack trace or exception text.
+ */
+export const ErrorCodes = {
+  Validation: 'VALIDATION',
+  NotFound: 'NOT_FOUND',
+  ServerError: 'SERVER_ERROR',
+} as const;
+
+export interface FieldError {
+  field: string;
+  code: string;
+  params?: Record<string, unknown>;
+}
+
+/** A known business or validation failure: becomes a problem with its own status and code. */
+export class DomainError extends Error {
+  readonly status: number;
+  readonly code: string;
+  readonly errors: FieldError[];
+
+  constructor(status: number, code: string, errors: FieldError[] = []) {
+    super(code);
+    this.name = 'DomainError';
+    this.status = status;
+    this.code = code;
+    this.errors = errors;
+  }
+}
+
+export interface Problem {
+  type: 'about:blank';
+  title: string;
+  status: number;
+  code: string;
+  traceId: string;
+  errors?: FieldError[];
+}
+
+export function problem(status: number, code: string, traceId: string, errors?: FieldError[]): Problem {
+  return { type: 'about:blank', title: code, status, code, traceId, ...(errors && errors.length > 0 ? { errors } : {}) };
+}
+
+/** The code for a framework error that has only an HTTP status (bad JSON, too large, unknown route…). */
+export function codeForStatus(status: number): string {
+  if (status === 404) return ErrorCodes.NotFound;
+  if (status >= 400 && status < 500) return ErrorCodes.Validation;
+  return ErrorCodes.ServerError;
+}

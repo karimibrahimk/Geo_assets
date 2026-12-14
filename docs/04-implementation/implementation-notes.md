@@ -3,7 +3,49 @@
 What was built per task, deviations from the plan and why, and evidence. Status lives in
 `docs/traceability-matrix.md` §E; this file holds the details behind it.
 
-## T-01 — Runnable project skeleton (2026-12-14)
+## CR-03 — rebuild on Node.js + SQLite (2026-12-14, DEC-59, ADR-0019)
+The manager approved moving the back end to Node.js (Fastify, TypeScript) and the database to SQLite. The .NET build of
+T-01 and T-02 (sections further down, kept as history) was removed from the repository in the T-01 rebuild commit; it
+stays in git history (`cbfbbe0`, `bee29ab`). Kept unchanged: `src/client`, `shared/`, `data/` with its hash, Playwright.
+
+## T-01 (Node.js) — Runnable project skeleton (2026-12-14)
+
+**Built**
+- `src/server/`: `main.ts` (start, stop, version in the log), `app.ts` (Fastify; `/api` group; error handler →
+  `application/problem+json` with `code` + `traceId`, never a stack (P-08); unknown `/api/*` → 404 problem; other GET
+  paths → SPA `index.html`), `config.ts` (environment variables only), `logging/` (pino + pino-roll: JSON lines in
+  `LOG_DIR/app.YYYY-MM-DD.N.json`, daily, 30 kept, cookie and authorization headers redacted; fixed event ids, ADR-0011),
+  `routes/health.ts`, `testing/routes.ts` (P-13).
+- `src/common/rules.ts`: the one reader of `shared/rules.json`, used by the server and the client (P-14).
+- Builds: `vite build` → `dist/client`; `tsc -p tsconfig.build-server.json` → `dist/server` (`npm start` runs it).
+  Development runs the `.ts` files directly (`npm run dev:server`, Node type stripping; no extra tool).
+- Tests: Vitest for client, common and server (`vitest.config.ts`); API tests through Fastify `inject()` with a
+  temporary folder per test file (`tests/server/helpers/test-app.ts`). Playwright starts the server from source with
+  the test routes on and its own data / log folders under `test-results/`.
+- Removed: the .NET solution, `src/GeoAssets.Api`, `tests/GeoAssets.Tests`, `Directory.Build.props`, `dotnet-tools.json`.
+
+**Evidence**
+| Check | Result |
+|---|---|
+| `npm run check` | tsc (client, node, server) + ESLint clean; Vitest **6 passed**, 3 runs in a row (health 200; forced error → 500 `SERVER_ERROR` + `traceId`, no message or stack in the body, the log line has event 2000, the same `traceId` and the stack; unknown API route → 404 problem; cookie value never in the logs; rules parity; username pattern) |
+| `npm run test:e2e` | 2 passed (the Node process serves the built SPA and `/api/health` 200; a deep link falls back to the SPA) |
+| `npm run build` + `npm start` (port 5090) | health 200; `/assets/123` → `index.html`; `/` 200 `text/html`; `/api/_test/throw` → 404 problem |
+| Test routes absent from delivery | `dist/` has 0 files under `testing/` and 0 occurrences of `_test`. Started with `GEOASSETS_TEST_ROUTES=1`, the built app **refuses to start** (module not found): it fails closed |
+| `npm audit --omit=dev --audit-level=high` | 0 vulnerabilities |
+
+**Deviations and choices**
+- Packages added (approved 2026-12-14, ADR-0019): `fastify` 5.12.9, `@fastify/static` 11.0.0, `pino-roll` 4.0.0 (exact
+  versions). `@fastify/cookie` and `@turf/boolean-point-in-polygon` come with the tasks that use them (T-04, T-02).
+- **pino-roll 4.0.0 ignores its `extension` option** (it takes the extension from the file name), so the name is
+  `app.json`. pino-roll has no type definitions: a small declaration covers the options we use.
+- **Log writes are synchronous** (`sync: true`): low volume, no line lost on a crash, and tests can read a line as soon
+  as the request ends.
+- Request log lines carry the request id as `reqId`; the error line also has `traceId` (the same value), which the
+  client sees. Fastify's `requestIdLogLabel` is deprecated in 5.12, so it is not used.
+- No vendored type stripping tool: Node 22.23 runs `.ts` with erasable syntax only (`erasableSyntaxOnly` in
+  `tsconfig.server.json`); `rewriteRelativeImportExtensions` makes the compiled build import `.js`.
+
+## T-01 (.NET, superseded by CR-03) — Runnable project skeleton (2026-12-14)
 
 **Built**
 - `GeoAssets.slnx`, `Directory.Build.props` (nullable, warnings as errors, NuGet lock files).
@@ -35,7 +77,7 @@ What was built per task, deviations from the plan and why, and evidence. Status 
 - Template package `coverlet.collector` removed (not in ADR-0013; coverage is not a gate).
 - Playwright's own Chromium build (v1259) downloaded with `npx playwright install chromium` (ADR-0013 tooling).
 
-## T-02 — Database, migrations, seed and test builders (2026-12-14)
+## T-02 (.NET, superseded by CR-03) — Database, migrations, seed and test builders (2026-12-14)
 
 **Built**
 - `Data/`: entities and `GeoAssetsDb` exactly as tech spec §3 — `…Key` unique indexes, `NameAr` binary collation,

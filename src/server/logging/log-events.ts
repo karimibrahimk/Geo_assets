@@ -1,0 +1,12 @@
+/**
+ * Fixed event ids per event type (ADR-0011, tech spec P-12). Written as the `event` field of a log line.
+ * Ids are never reused. Operational 1xxx, technical 2xxx, security 3xxx.
+ */
+export const LogEvents = {
+  AppStarted: 1000,
+  AppStopping: 1001,
+  MigrationsChecked: 1002,
+  MigrationsPending: 1003,
+  BorderLoaded: 1004,
+  UnhandledError: 2000,
+} as const;

@@ -1,5 +1,5 @@
 {
-  "name": "geoassets-client",
+  "name": "geoassets",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -8,11 +8,16 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "dev:server": "node --watch --env-file-if-exists=.env.development src/server/main.ts",
+    "build": "tsc -b && vite build && tsc -p tsconfig.build-server.json",
+    "start": "node dist/server/src/server/main.js",
     "check": "tsc -b && eslint . && vitest run",
     "test:e2e": "npm run build && playwright test"
   },
   "dependencies": {
+    "@fastify/static": "11.0.0",
+    "fastify": "5.12.9",
+    "pino-roll": "4.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

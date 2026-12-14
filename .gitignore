@@ -23,13 +23,12 @@ build/
 chart-to-map-prompt.md
 
 # Build output and local data (Phase 04)
-bin/
-obj/
-src/GeoAssets.Api/wwwroot/
-src/GeoAssets.Api/logs/
+dist/
+data/*.db
+data/*.db-*
+.env.local
 logs/
 data/images/
 test-results/
 playwright-report/
 *.tsbuildinfo
-appsettings.Production.json
