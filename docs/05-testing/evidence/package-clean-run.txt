@@ -1,5 +1,5 @@
-# Clean-folder run of the release package (2026-12-14T23:36:56.912Z)
-commit: 873f5db   node: v22.23.3   platform: win32-x64
+# Clean-folder run of the release package (2026-12-14T23:45:23.998Z)
+commit: 0d3a79e   node: v22.23.3   platform: win32-x64
 package built: D:\work apps\GeoAssets\release\geoassets-0.1.0.zip
 unzipped to a clean folder: C:\Users\LENOVO\AppData\Local\Temp\claude\s\773902906763\scratchpad\pkgrun\clean\geoassets-0.1.0
 files at the top: data, dist, node_modules, package-lock.json, package.json, RUN-GUIDE.md, start.cmd, start.sh
@@ -27,19 +27,19 @@ PASS  without a session: GET /api/assets → 401
 PASS  sign-in with the printed one-time password → 200
 
 ## Demo categories (FR-024 AC1)
-  اللوحات الإرشادية  /  Guide signs   (active assets: 56)
-  أعمدة الإنارة  /  Light poles   (active assets: 68)
-  الأشجار  /  Trees   (active assets: 76)
+  اللوحات الإرشادية  /  Guide signs   (active assets: 73)
+  أعمدة الإنارة  /  Light poles   (active assets: 65)
+  الأشجار  /  Trees   (active assets: 62)
 PASS  three demo categories exist with an Arabic and an English name — 3 categories
 PASS  they are the light poles, trees and guide signs
 
 ## Demo assets (NFR-009)
 PASS  about 200 active assets are seeded — total 200
 PASS  every seeded point is within the Kingdom's extent
-PASS  all three statuses are present — {"GOOD":162,"MAINT":30,"OUT":8}
-PASS  an asset with an image is created through the package (sharp works) — /api/images/adb38e729646077cc54f859f56c8de93.png
+PASS  all three statuses are present — {"GOOD":157,"MAINT":34,"OUT":9}
+PASS  an asset with an image is created through the package (sharp works) — /api/images/1d6d54567b397d8a9f49e476d903b674.png
 PASS  the image is served to a signed-in user as image/png, private cache
 
 ## Map opens on Saudi Arabia (NFR-006)
-PASS  desktop 1440×900: the first view is the whole Kingdom (zoom 5.2, expected 3–6.5) — screenshot docs/05-testing/evidence/map-opens-on-ksa-desktop.png
-PASS  phone 390×844: the first view is the whole Kingdom (zoom 3.7, expected 3–6.5) — screenshot docs/05-testing/evidence/map-opens-on-ksa-phone.png
+PASS  desktop 1440×900: the first view is the whole Kingdom (zoom 4.8, expected 3–6.5) — screenshot docs/05-testing/evidence/map-opens-on-ksa-desktop.png
+PASS  phone 390×844: the first view is the whole Kingdom (zoom 3.5, expected 3–6.5) — screenshot docs/05-testing/evidence/map-opens-on-ksa-phone.png

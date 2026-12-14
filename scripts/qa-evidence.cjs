@@ -118,7 +118,7 @@ const node = ['--disable-warning=ExperimentalWarning'];
       const page = await ctx.newPage();
       await page.goto('/assets');
       await page.waitForSelector('[data-testid="map"][data-zoom]', { timeout: 30000 });
-      await page.waitForTimeout(6000); // let the streets tiles arrive
+      await page.waitForTimeout(12000); // let the streets tiles arrive
       const zoom = Number(await page.getAttribute('[data-testid="map"]', 'data-zoom'));
       await page.screenshot({ path: join(out, `map-opens-on-ksa-${name}.png`) });
       await check(`${name} ${viewport.width}×${viewport.height}: the first view is the whole Kingdom (zoom ${zoom}, expected 3–6.5)`, zoom >= 3 && zoom <= 6.5, `screenshot docs/05-testing/evidence/map-opens-on-ksa-${name}.png`);
