@@ -330,3 +330,4 @@ dialog h2{margin:0 0 8px;font-weight:800;font-size:17px;display:flex;align-items
 .seg a:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
 /* MapLibre's own stylesheet is loaded after this one by the bundler; keep the map filling the stage regardless of order. */
 .stage .map-root{position:absolute;inset:0}
+.field label.btn:has(+ input:focus-visible){outline:2px solid var(--primary);outline-offset:2px}

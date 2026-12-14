@@ -37,9 +37,10 @@ test.describe('map (SCR-03)', () => {
     await noBasemap(page);
     await signedInAs(page, 'VIEWER');
     await page.goto('/assets');
-    const total = await apiTotal(page, '');
-    await expect(page.getByTestId('map')).toHaveAttribute('data-point-count', String(total));
-    await expect.poll(() => markerTotal(page)).toBe(total);
+    // The shared test database changes while other tests run, so compare at the same moment and retry; then the markers must equal what the map was given.
+    const mapCount = async (): Promise<number> => Number(await page.getByTestId('map').getAttribute('data-point-count'));
+    await expect.poll(async () => (await mapCount()) === (await apiTotal(page, ''))).toBe(true);
+    await expect.poll(async () => (await markerTotal(page)) === (await mapCount())).toBe(true);
   });
 
   test('FR-033: selecting a pin shows number, name, category, status; an Admin sees Edit and Delete, a Viewer does not (FR-003)', async ({ page }) => {

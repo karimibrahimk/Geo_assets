@@ -8,8 +8,11 @@ export const LogEvents = {
   MigrationsChecked: 1002,
   MigrationsPending: 1003,
   BorderLoaded: 1004,
+  ImagesSwept: 1005,
   UnhandledError: 2000,
   ConcurrencyRefused: 2001,
+  ImageFileMissing: 2002,
+  ImageFileNotDeleted: 2003,
   SignInSucceeded: 3000,
   SignInFailed: 3001,
   SignInThrottled: 3002,
@@ -26,4 +29,5 @@ export const LogEvents = {
   AssetCreated: 6000,
   AssetUpdated: 6001,
   AssetArchived: 6002,
+  ImageRejected: 6003,
 } as const;

@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import fastifyCookie from '@fastify/cookie';
+import fastifyMultipart from '@fastify/multipart';
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyBaseLogger, type FastifyError, type FastifyInstance } from 'fastify';
 import type { Logger } from 'pino';
@@ -19,6 +20,8 @@ import { assetRoutes } from './routes/assets.ts';
 import { loadKsaBorder, type KsaBorder } from './domain/ksa-border.ts';
 import { categoryRoutes } from './routes/categories.ts';
 import { userRoutes } from './routes/users.ts';
+import { imageRoutes } from './routes/images.ts';
+import { ensureImageDir, MAX_IMAGE_BYTES, sweepImages } from './images/images.ts';
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -81,17 +84,30 @@ export async function buildApp({ config, logger, db, clock, border }: AppDeps): 
   });
 
   await app.register(fastifyCookie);
+  // FR-015: one image of at most 5 MB (the limit marks the file `truncated`, the route answers 413), a small `data` JSON field.
+  await app.register(fastifyMultipart, { throwFileSizeLimit: false, limits: { fileSize: MAX_IMAGE_BYTES, files: 1, fields: 3, fieldSize: 64 * 1024, parts: 6 } });
+  ensureImageDir(config.dataDir);
 
   // CSRF (ADR-0007): a change request with a body must be JSON. A cross-site form can only send form or text bodies,
-  // and the cookie is SameSite=Strict as well. Multipart uploads (T-21) add their own Origin check.
+  // and the cookie is SameSite=Strict as well. The one exception is the asset image upload (multipart, FR-015), which
+  // also needs an Origin header that names this same host.
   const changeMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+  const uploadPath = /^\/api\/assets(\/\d+)?(\?.*)?$/;
   app.addHook('onRequest', async (request) => {
     if (!changeMethods.has(request.method) || !request.url.startsWith('/api/')) return;
     const type = request.headers['content-type'];
     const length = Number(request.headers['content-length'] ?? 0);
-    if ((type !== undefined || length > 0) && !/^application\/json\b/i.test(type ?? '')) {
-      throw new DomainError(415, ErrorCodes.UnsupportedMedia);
+    if (type === undefined && length === 0) return;
+    if (/^application\/json\b/i.test(type ?? '')) return;
+    const upload = /^multipart\/form-data\b/i.test(type ?? '') && (request.method === 'POST' || request.method === 'PATCH') && uploadPath.test(request.url);
+    if (!upload) throw new DomainError(415, ErrorCodes.UnsupportedMedia);
+    let sameOrigin = false;
+    try {
+      sameOrigin = request.headers.origin !== undefined && new URL(request.headers.origin).host === request.headers.host;
+    } catch {
+      // A malformed Origin is the same as a wrong one.
     }
+    if (!sameOrigin) throw new DomainError(403, ErrorCodes.Forbidden);
   });
 
   // T-05: after the cookie parser and the CSRF check; every /api route must declare its access policy.
@@ -105,7 +121,8 @@ export async function buildApp({ config, logger, db, clock, border }: AppDeps): 
       authRoutes(api, { db, clock, throttle });
       userRoutes(api, { db, clock });
       categoryRoutes(api, { db, clock });
-      assetRoutes(api, { db, clock, border: ksa });
+      assetRoutes(api, { db, clock, border: ksa, dataDir: config.dataDir });
+      imageRoutes(api, { dataDir: config.dataDir });
       miscRoutes(api, { db, config });
       if (config.testRoutes) {
         // Built from a variable so the compiler neither follows nor emits it: the delivery build has no testing/ folder.
@@ -118,6 +135,18 @@ export async function buildApp({ config, logger, db, clock, border }: AppDeps): 
     },
     { prefix: '/api' },
   );
+
+  // ADR-0009: the orphan sweeper runs at start-up and once a day.
+  const sweep = (): void => {
+    sweepImages(db, config.dataDir, clock.now()).then(
+      (removed) => removed.length > 0 && logger.info({ event: LogEvents.ImagesSwept, removed: removed.length }, 'Orphan image files removed'),
+      (error: unknown) => logger.error({ event: LogEvents.UnhandledError, err: error }, 'Image sweep failed'),
+    );
+  };
+  sweep();
+  const daily = setInterval(sweep, 24 * 60 * 60 * 1000);
+  daily.unref();
+  app.addHook('onClose', async () => clearInterval(daily));
 
   const hasClient = existsSync(config.clientDir);
   if (hasClient) {

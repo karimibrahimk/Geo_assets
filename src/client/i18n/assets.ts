@@ -91,6 +91,16 @@ export const ar = {
   assetFormError: 'تعذّر الحفظ. تم الاحتفاظ بما أدخلته.',
   pickerLabel: 'خريطة تحديد الموقع',
   crosshair: 'مؤشر مركز الخريطة',
+  imageHint: 'JPG أو PNG، حتى 5 ميجابايت.',
+  imageChoose: 'اختيار صورة',
+  imageReplace: 'استبدال الصورة',
+  imageRemove: 'حذف الصورة',
+  imageKeep: 'إبقاء الصورة',
+  imageWillRemove: 'ستُحذف الصورة عند الحفظ.',
+  imageLarge: 'حجم الصورة يتجاوز 5 ميجابايت.',
+  imageType: 'الملف ليس صورة JPG أو PNG صالحة.',
+  imageGone: 'الصورة غير متاحة',
+  imageChosen: 'الصورة المختارة',
 };
 
 export const en: typeof ar = {
@@ -185,4 +195,14 @@ export const en: typeof ar = {
   assetFormError: 'Could not save. Your input is kept.',
   pickerLabel: 'Location picker map',
   crosshair: 'Map centre marker',
+  imageHint: 'JPG or PNG, up to 5 MB.',
+  imageChoose: 'Choose image',
+  imageReplace: 'Replace image',
+  imageRemove: 'Remove image',
+  imageKeep: 'Keep image',
+  imageWillRemove: 'The image will be removed when you save.',
+  imageLarge: 'The image is larger than 5 MB.',
+  imageType: 'The file is not a valid JPG or PNG image.',
+  imageGone: 'Image unavailable',
+  imageChosen: 'Selected image',
 };

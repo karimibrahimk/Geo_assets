@@ -36,4 +36,4 @@ if (existsSync(join(stage, 'dist', 'server', 'src', 'server', 'testing'))) throw
 // Windows: PowerShell's Compress-Archive (the bundled tar.exe crashed on this tree). Elsewhere: zip.
 if (process.platform === 'win32') run('powershell', ['-NoProfile', '-Command', `Compress-Archive -Path '${stage}' -DestinationPath '${zip}' -Force`], root);
 else run('zip', ['-qr', `${name}.zip`, name], join(root, 'release'));
-console.log(`Package: ${zip}`);
+console.log(`Package: ${zip} (built for ${process.platform}-${process.arch}: the image library is platform-specific)`);

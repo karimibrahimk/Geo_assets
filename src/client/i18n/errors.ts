@@ -16,4 +16,6 @@ export const ERROR_TEXT: Record<string, TextKey> = {
   LAST_ADMIN: 'lastAdmin',
   STALE: 'stale',
   CATEGORY_IN_USE: 'catLinked',
+  IMAGE_TOO_LARGE: 'imageLarge',
+  IMAGE_TYPE: 'imageType',
 };

@@ -285,6 +285,35 @@ stays in git history (`cbfbbe0`, `bee29ab`). Kept unchanged: `src/client`, `shar
 - `tar.exe` crashed on the package folder, so Windows packaging uses `Compress-Archive`.
 - **Open: T-21 (asset image)** needs `@fastify/multipart` and an image library (candidate `sharp`): not installed. **T-39** waits for the real key from the BO's Esri account. The `node:sqlite` / Node runtime choice for delivery (24 or 26 LTS) is still open.
 
+## T-21 — Asset image: add, replace, remove, hidden data removed (2026-12-15)
+FR-015 AC1–AC4, BR-10, ADR-0009, P-07, P-04, P-08. Approved by the user on 2026-12-15: `sharp` 0.35.6 (Apache-2.0, libvips LGPL-3.0 prebuilt) and `@fastify/multipart` 10.1.10 (MIT); `npm audit`: 0 vulnerabilities.
+
+**What was built**
+- `src/server/images/images.ts`: signature check (JPEG `FF D8 FF`, PNG 8 bytes), decode with a 50 MP guard, `rotate()` (auto-orient), re-encode (JPEG 90, PNG lossless; output carries no metadata), write to `<name>.tmp` then rename, random 128-bit name, the sweeper.
+- `POST /api/assets` and `PATCH /api/assets/:id` accept JSON as before, or multipart (`data` JSON + optional `image` file or `removeImage=true`). Order: process the image, then the database transaction (version check), then delete the old file. Any failure deletes the new file; a repeated `createRequestId` deletes the second upload.
+- `GET /api/images/:file`: signed-in users, name must match `^[0-9a-f]{32}\.(jpg|png)$` (no path can leave the folder), `Cache-Control: private`; a missing file → 404 and log event 2002.
+- CSRF (ADR-0007): multipart is allowed only on POST `/api/assets` and PATCH `/api/assets/:id`, and needs an `Origin` header equal to the `Host` (403 otherwise). Everything else must still be JSON.
+- Sweeper at start-up and every 24 h: unreferenced files older than 1 h (and old `.tmp` files) are removed; event 1005.
+- Client: image field in the form (choose / replace / remove with undo, preview, hint, errors with focus), `AssetImage` shows "Image unavailable" when a file cannot be loaded; `api.ts` sends `FormData` without a JSON header. Texts in both languages; `IMAGE_TOO_LARGE` and `IMAGE_TYPE` in `ERROR_TEXT`.
+
+**Evidence**
+| Check | Result |
+|---|---|
+| `tests/server/api/images.test.ts` | 27 passed: PNG add + serve, GPS / device name / orientation (photo with orientation 6 stored upright 20×40, no EXIF, `SecretPhone` absent), PNG colours unchanged, text renamed `.jpg` → 415, broken JPEG and GIF → 415, real PNG named `.jpg` accepted as PNG, 5,242,881 bytes → 413 and exactly 5,242,880 passes the size check, 8000×6400 → 415, replace deletes the old file, refused replacement keeps image and data, stale version → 409 and the new file deleted, two parallel replacements → one 200 and one 409 with no orphan, repeated create id keeps one file, no cookie → 401, name tricks → 404, missing file → 404 + log, Viewer 403, no / foreign Origin 403, multipart on another address 415, sweeper |
+| `npm run check` | tsc and ESLint clean; Vitest 313 passed (23 files) |
+| `tests/e2e/images.spec.ts` | 8 passed on Chromium: AC1 add, AC2 renamed text file and `.txt`, AC3 over 5 MB, AC4 replace / refused replacement / remove, hidden data, image unavailable, session needed |
+| Full Chromium E2E | 93 passed, 3 failed; fixed: (1) `/assets/:id/edit` scrolled sideways (the visually hidden file input was positioned against the page) → `position: relative` on its row; (2) the global marker-count test raced with other workers → compares at the same moment with retry. The three re-ran green (14 passed) |
+| Firefox, WebKit, phone (images, a11y, responsive) | 49 passed, 1 failed on load (axe dialogs test, Firefox, 30 s); passed alone in 11.9 s; marked `test.slow()` |
+| Package | `release/geoassets-0.1.0.zip` built; in the staging folder `sharp` loads, `migrate` runs, the server starts, `/api/health` 200, `images/` is created |
+
+**Deviations and choices**
+- ADR-0009 says "stream to a temporary file". The upload is read into memory (at most 5 MB + 1 byte, the multipart limit with `throwFileSizeLimit: false` marks it truncated) and the only file written is the processed one (temp + rename). Same outcome, less code; memory per upload is bounded by the limit.
+- `removeImage` is a form field next to `data`, as the tech spec §4 lists it. If a file and `removeImage` arrive together, the file wins.
+- The client checks the size and the extension / type before sending (fast message); the server decides by the bytes. A text file named `.jpg` passes the client check and is refused by the server (tested in E2E).
+- Test images are generated with `sharp` inside the tests, so there is no binary fixture folder.
+- `sharp` makes the package platform-specific (prebuilt binary per OS and CPU). The run guide says to build the package on the target platform, or with `npm ci --os --cpu`. This is new, and was not true while the delivery had no native part.
+- The JPEG's ICC profile is dropped with the other metadata (`Strip`, as ADR-0009 says); wide-gamut photos may look slightly different. Not a business rule; noted for QA.
+
 ## Tooling fix — measure-session script renamed to `.cjs` (2026-12-14)
 - `package.json` has `"type": "module"` since T-01 (Node). The CommonJS script `scripts/measure-session.js` then failed with "require is not defined".
 - It is renamed to `scripts/measure-session.cjs`; the content is unchanged. References in CLAUDE.md, methodology, tech spec, tasks, readiness report, the tech-planner skill and the hand-off now use the new name. This is a path change only; no rule or number changed.

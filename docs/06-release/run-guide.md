@@ -5,6 +5,7 @@ still to be confirmed before release; development and the tests run on Node 22.2
 
 ## 1. What you need
 - **Node.js** (LTS, see above). The app uses the `node:sqlite` module that ships with Node; nothing else is installed on the server.
+- **Operating system and CPU:** the package contains `sharp` (asset images), which ships a prebuilt native part per operating system and CPU. Build the package (`node scripts/package.cjs`) on the same kind of machine it will run on, or build it on another one with `npm ci --omit=dev --os=<win32|linux|darwin> --cpu=<x64|arm64>` in the staging folder. The package script prints the platform it was built for.
 - A folder the app may write to (database and logs). Nothing is written next to the program files.
 - **HTTPS in front of the app** for anything but a trial on the same machine: the sign-in cookie is `Secure` everywhere except `localhost`. Use a reverse proxy (IIS, nginx, Caddy…) that terminates HTTPS and forwards to the app.
 - Internet access from users' browsers to the map provider (OpenFreeMap; Esri only if a key is set). The app itself needs no outgoing internet.
@@ -36,7 +37,7 @@ The app refuses to start while migrations are pending and says so; run `migrate`
 Forward everything (`/` and `/api`) to `http://localhost:5072`, keep the `Host` header, and send `X-Forwarded-For` (sign-in throttling uses the client address). Terminate HTTPS at the proxy. The app sets the security headers itself.
 
 ## 5. Backup and restore
-- The whole state is the folder `DATA_DIR` (the database file, plus asset images when T-21 is delivered). Stop the app, copy the folder, start the app; or copy `geoassets.db` while the app runs only through SQLite's own backup (`sqlite3 geoassets.db ".backup backup.db"`).
+- The whole state is the folder `DATA_DIR` (the database file, plus the asset images in `DATA_DIR/images/`; the two must be copied together). Stop the app, copy the folder, start the app; or copy `geoassets.db` while the app runs only through SQLite's own backup (`sqlite3 geoassets.db ".backup backup.db"`).
 - Restore = stop the app, put the copy back, start the app.
 - Logs in `LOG_DIR` do not need a backup.
 

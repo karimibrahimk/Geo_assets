@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AssetImage } from '../../components/AssetImage.tsx';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api } from '../../api.ts';
 import { StatusSymbol } from '../../components/StatusSymbol.tsx';
@@ -95,7 +96,7 @@ export function AssetDetails() {
                   </dd>
                   <dt>{t('image')}</dt>
                   <dd data-testid="d-image">
-                    {asset.image ? <img src={asset.image} alt={asset.name} style={{ maxWidth: '100%', height: 'auto' }} /> : <span style={{ color: 'var(--text-2)' }}>{t('noImage')}</span>}
+                    {asset.image ? <AssetImage src={asset.image} alt={asset.name} /> : <span style={{ color: 'var(--text-2)' }}>{t('noImage')}</span>}
                   </dd>
                 </dl>
                 <div className="actions">

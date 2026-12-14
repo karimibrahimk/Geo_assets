@@ -10,11 +10,11 @@ Read this first in every new implementation session (methodology §6.8: one sess
 | Sources of truth | `docs/03-planning/technical-spec.md` v0.3 (§4a patterns P-01…P-14; read every .NET name through the ADR-0019 table), `docs/03-planning/tasks.md` v0.3, `docs/adr/`, `docs/traceability-matrix.md` |
 | Skill | `developer` |
 
-## State (2026-12-14, end of the long run)
-- **Done:** M0…M7 except T-21: users, categories, assets (map, list, details, form, nearby, archive), search and filters, dashboard, dates, states, a11y, logs, security, texts, performance, package, T-36, T-37, T-39 (code). See `implementation-notes.md` and the matrix.
-- **Suite:** `npm run check` → Vitest 283; `npm run test:e2e` → 86 (Chromium); `npm run test:e2e:matrix` → 348 / 350 (two timing races fixed afterwards).
-- **Open (Ask first):** T-21 asset image needs `@fastify/multipart` + an image library (`sharp`); T-39 needs the real Esri key (BO / team lead); optional RTL-text plugin for the map labels; the delivery Node version.
-- **Then:** G4 = T-21 done + `code-review` on the full change + a G4 row in `ai-log.md`. After G4: Phase 05 (`qa-tester`).
+## State (2026-12-15, after T-21)
+- **Done:** M0…M7 including T-21 (asset image, 2026-12-15): users, categories, assets (map, list, details, form, nearby, archive), search and filters, dashboard, dates, states, a11y, logs, security, texts, performance, package, T-36, T-37, T-39 (code). See `implementation-notes.md` and the matrix.
+- **Suite:** `npm run check` → Vitest 313; `npm run test:e2e` → 96 (Chromium; see the final run in implementation-notes); `npm run test:e2e:matrix` → 348 / 350 (two timing races fixed afterwards).
+- **Open (Ask first):** T-39 needs the real Esri key (BO / team lead); optional RTL-text plugin for the map labels; the delivery Node version.
+- **Then:** G4 = `code-review` of the T-21 change + a G4 row in `ai-log.md` (the review of everything before T-21 is already in `ai-log.md`). After G4: Phase 05 (`qa-tester`).
 
 ## Conventions set in M0 (follow them in every new task)
 - **Every `/api` route** declares `{ config: { access: 'public' | 'user' | 'admin' } }`. The app does not start without it. Add each new route to `EXPECTED` in `tests/server/api/guard.test.ts`. The matrix test then checks it for anonymous, Viewer, Admin and deactivated callers.
@@ -25,7 +25,7 @@ Read this first in every new implementation session (methodology §6.8: one sess
 - **Per task:** red → green → `npm run check` + `npm run test:e2e` → implementation-notes section with evidence → matrix row Done → commit `T-xx: … (F-xx, FR-xxx)` with the Co-Authored-By line.
 
 ## Decisions waiting for the user
-- `@fastify/multipart` and `sharp`, needed at T-21: **not approved yet** (ask before installing). Without a library the image cannot be re-oriented or stripped of hidden data (BR-10).
+- (Decided) `@fastify/multipart` and `sharp` were approved by the user on 2026-12-15 and installed for T-21.
 - Esri account for T-39 (DEC-55 approved; the account is not opened yet).
 - The Node runtime for delivery (24 or 26 LTS), before release; development stays on Node 22.23.
 - The senior manager's review: the exported Engineering Plan PDF predates CR-03 (it describes .NET). Regenerate it from spec v0.3 if it is sent again.

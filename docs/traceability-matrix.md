@@ -126,7 +126,7 @@ Statuses per methodology §3.3. Details and evidence: `docs/04-implementation/im
 | T-25 Map and list share the query | M4 | F-04 | Done | |
 | T-26 Dashboard | M5 | F-05 | Done | |
 | T-27 Dates DD/MM/YYYY | M6 | F-06 | Done | |
-| T-21 Asset image | M3 | F-02 | **Not started** (needs approval: multipart + image library) | |
+| T-21 Asset image | M3 | F-02 | Done | |
 | T-28 States: loading, error, offline | M6 | F-07 | Done | |
 | T-29 Responsive layout and browser matrix | M6 | F-07 | Done (matrix result in implementation-notes) | |
 | T-30 Accessibility basics | M6 | F-07 | Done | |

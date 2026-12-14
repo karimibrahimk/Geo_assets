@@ -18,6 +18,10 @@ export const ErrorCodes = {
   Stale: 'STALE',
   /** BR-15: the category is linked to at least one asset, active or archived (409). */
   CategoryInUse: 'CATEGORY_IN_USE',
+  /** BR-10: the image is over 5 MB (413). */
+  ImageTooLarge: 'IMAGE_TOO_LARGE',
+  /** BR-10: not a JPG or PNG, or a file that cannot be decoded (415). */
+  ImageType: 'IMAGE_TYPE',
 } as const;
 
 export interface FieldError {

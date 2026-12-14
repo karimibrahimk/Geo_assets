@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AssetImage } from '../../components/AssetImage.tsx';
 import { Link } from 'react-router';
 import { api } from '../../api.ts';
 import { StatusSymbol, STATUS_TONE } from '../../components/StatusSymbol.tsx';
@@ -81,7 +82,7 @@ export function AssetCard({ id, onClose, onChanged }: { id: number; onClose: () 
           {asset.image ? <i className="bi bi-image" aria-hidden="true" /> : t('noImage')}
         </div>
       </div>
-      {asset.image && <img src={asset.image} alt={asset.name} />}
+      {asset.image && <AssetImage src={asset.image} alt={asset.name} />}
       <div className="actions" style={{ marginTop: 4 }}>
         <Link className="btn sm primary" to={`/assets/${asset.id}`} data-testid="card-details">
           <i className="bi bi-card-text" aria-hidden="true" />

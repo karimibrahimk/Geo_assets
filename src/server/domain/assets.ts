@@ -5,6 +5,7 @@ import { nextAssetNumber } from '../db/asset-numbers.ts';
 import { isUniqueViolation } from '../db/constraints.ts';
 import { inTransaction, type Db } from '../db/database.ts';
 import { DomainError, ErrorCodes } from '../errors/problems.ts';
+import type { ImageChange, StoredImage } from '../images/images.ts';
 import { riyadhDate, type Clock } from './clock.ts';
 import type { KsaBorder } from './ksa-border.ts';
 import { boundingBox, haversineMetres, NEARBY_METRES, roundedMetres } from './nearby.ts';
@@ -146,7 +147,7 @@ export function getAsset(db: Db, id: number): AssetDto {
 }
 
 /** P-06: number and Riyadh date are set inside the insert transaction; a repeated `createRequestId` returns the first asset (P-09). */
-export function createAsset(db: Db, clock: Clock, border: KsaBorder, input: AssetInput): { asset: AssetDto; created: boolean } {
+export function createAsset(db: Db, clock: Clock, border: KsaBorder, input: AssetInput, image?: StoredImage): { asset: AssetDto; created: boolean } {
   const data = clean(db, border, input);
   const requestId = typeof input.createRequestId === 'string' && input.createRequestId.length > 0 && input.createRequestId.length <= 64 ? input.createRequestId : null;
   const now = clock.now();
@@ -159,10 +160,10 @@ export function createAsset(db: Db, clock: Clock, border: KsaBorder, input: Asse
       const number = nextAssetNumber(db);
       const row = db
         .prepare(
-          `INSERT INTO Assets (Number, Name, CategoryId, Status, Lat, Lng, Notes, RegisteredOn, Archived, SearchKey, CreateRequestId, CreatedAt, UpdatedAt)
-           VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?) RETURNING Id`,
+          `INSERT INTO Assets (Number, Name, CategoryId, Status, Lat, Lng, Notes, ImageFile, ImageType, ImageBytes, RegisteredOn, Archived, SearchKey, CreateRequestId, CreatedAt, UpdatedAt)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?, ?, ?) RETURNING Id`,
         )
-        .get(number, data.name, data.categoryId, data.status, data.lat, data.lng, data.notes, riyadhDate(now), assetSearchKey(number, data.name), requestId, now.toISOString(), now.toISOString()) as { Id: number };
+        .get(number, data.name, data.categoryId, data.status, data.lat, data.lng, data.notes, image?.file ?? null, image?.type ?? null, image?.bytes ?? null, riyadhDate(now), assetSearchKey(number, data.name), requestId, now.toISOString(), now.toISOString()) as { Id: number };
       return { asset: toDto(db.prepare(`${SELECT} WHERE a.Id = ?`).get(row.Id) as unknown as AssetRow), created: true };
     });
   } catch (error) {
@@ -174,20 +175,30 @@ export function createAsset(db: Db, clock: Clock, border: KsaBorder, input: Asse
   }
 }
 
-/** FR-011: same validation as create; number and date are not in the request; `SearchKey` is recomputed; version-checked (P-04). */
-export function updateAsset(db: Db, clock: Clock, border: KsaBorder, id: number, input: AssetInput): AssetDto {
+/**
+ * FR-011 / FR-015: same validation as create; number and date are not in the request; `SearchKey` is recomputed;
+ * version-checked (P-04). `image` puts a new image or removes the current one (P-07 step 6). Returns the file that
+ * is no longer referenced, so the caller deletes it after the commit (step 7).
+ */
+export function updateAssetWithImage(db: Db, clock: Clock, border: KsaBorder, id: number, input: AssetInput, image?: ImageChange): { asset: AssetDto; replacedFile: string | null } {
   const data = clean(db, border, input);
   const version = versionOf(input.version);
   return inTransaction(db, () => {
-    const current = db.prepare('SELECT Number, Version FROM Assets WHERE Id = ? AND Archived = 0').get(id) as { Number: string; Version: number } | undefined;
+    const current = db.prepare('SELECT Number, Version, ImageFile FROM Assets WHERE Id = ? AND Archived = 0').get(id) as { Number: string; Version: number; ImageFile: string | null } | undefined;
     if (!current) throw new DomainError(404, ErrorCodes.NotFound);
     if (current.Version !== version) throw new DomainError(409, ErrorCodes.Stale);
+    const touched = image !== undefined;
+    const next = image && 'set' in image ? image.set : null;
     db.prepare(
-      `UPDATE Assets SET Name = ?, CategoryId = ?, Status = ?, Lat = ?, Lng = ?, Notes = ?, SearchKey = ?, UpdatedAt = ?, Version = Version + 1 WHERE Id = ?`,
-    ).run(data.name, data.categoryId, data.status, data.lat, data.lng, data.notes, assetSearchKey(current.Number, data.name), clock.now().toISOString(), id);
-    return toDto(db.prepare(`${SELECT} WHERE a.Id = ?`).get(id) as unknown as AssetRow);
+      `UPDATE Assets SET Name = ?, CategoryId = ?, Status = ?, Lat = ?, Lng = ?, Notes = ?, SearchKey = ?, UpdatedAt = ?, Version = Version + 1,
+              ImageFile = CASE WHEN ? THEN ? ELSE ImageFile END, ImageType = CASE WHEN ? THEN ? ELSE ImageType END, ImageBytes = CASE WHEN ? THEN ? ELSE ImageBytes END
+        WHERE Id = ?`,
+    ).run(data.name, data.categoryId, data.status, data.lat, data.lng, data.notes, assetSearchKey(current.Number, data.name), clock.now().toISOString(), touched ? 1 : 0, next?.file ?? null, touched ? 1 : 0, next?.type ?? null, touched ? 1 : 0, next?.bytes ?? null, id);
+    return { asset: toDto(db.prepare(`${SELECT} WHERE a.Id = ?`).get(id) as unknown as AssetRow), replacedFile: touched ? current.ImageFile : null };
   });
 }
+
+export const updateAsset = (db: Db, clock: Clock, border: KsaBorder, id: number, input: AssetInput): AssetDto => updateAssetWithImage(db, clock, border, id, input).asset;
 
 /** FR-012 / BR-12: "delete" archives. The row, the number and the image file stay. */
 export function archiveAsset(db: Db, clock: Clock, id: number, input: { version?: unknown }): void {

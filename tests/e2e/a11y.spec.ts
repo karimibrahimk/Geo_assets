@@ -31,6 +31,7 @@ test.describe('axe: no serious or critical issue', () => {
   });
 
   test('dialogs and open panels: add user, add category, archive, nearby, map popovers, filter accordion', async ({ page }) => {
+    test.slow(); // Firefox under the parallel matrix needs more than 30 s
     await noBasemap(page);
     await signedInAs(page, 'ADMIN');
     const c = await createCategory(page.request);

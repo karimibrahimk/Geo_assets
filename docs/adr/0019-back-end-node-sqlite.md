@@ -31,7 +31,7 @@ The business scope, screens, rules and API shape do not change. Only the impleme
 | Tests (ADR-0013) | xUnit + WebApplicationFactory + LocalDB | **Vitest** + Fastify `inject()`, each test file on its own temporary SQLite file. Playwright unchanged |
 | Test-only seeding routes (P-13) | Compiled only in Debug | A `testing/` module loaded only when `GEOASSETS_TEST_ROUTES=1` **and** excluded from the delivery build. Check: the built output contains no `testing/` file |
 | Shared rules (P-14) | `rules.json` read by C# and TS; fold written twice | One language: the fold, rules and checks are written once in `src/common/` and used by the server and the client. The JSON test vectors stay |
-| Images (ADR-0009, T-21) | Magick.NET | To be decided at T-21 (candidate: `sharp`, Apache-2.0 + LGPL-3.0 libvips; `@fastify/multipart`). **Not approved yet** |
+| Images (ADR-0009, T-21) | Magick.NET | **`sharp`** 0.35 (Apache-2.0; its prebuilt libvips is LGPL-3.0) for the signature-checked decode, `rotate()` (auto-orient) and re-encode, which drops EXIF, GPS and comments. **`@fastify/multipart`** 10 (MIT) for the upload. **Approved by the user on 2026-12-15** (T-21). `sharp` ships a prebuilt binary per OS and CPU, so the delivery package is built on the target platform (run guide §1) |
 
 Packages approved by the user on 2026-12-14 (licences checked on the npm registry that day): `fastify` 5.12 (MIT),
 `@fastify/static` 11 (MIT), `@fastify/cookie` 11 (MIT), `pino-roll` 4 (MIT), `@turf/boolean-point-in-polygon` 7.5 (MIT).

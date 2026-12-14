@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, ApiError, OfflineError } from '../../api.ts';
+import { AssetImage } from '../../components/AssetImage.tsx';
 import { Dialog } from '../../components/Dialog.tsx';
 import { FormError } from '../../components/FormError.tsx';
 import { StaleDialog, type StaleRow } from '../../components/StaleDialog.tsx';
@@ -20,13 +21,14 @@ import { useCategories } from './useCategories.ts';
  * on every error (P-09). Number and date are shown read-only and are never sent (BR-06, BR-07). Before saving a new asset,
  * or when the location or the category changed, the nearby check runs; the Admin may save anyway (BR-13).
  */
-type Field = 'name' | 'categoryId' | 'status' | 'notes' | 'location';
+type Field = 'name' | 'categoryId' | 'status' | 'notes' | 'location' | 'image';
 type Errors = Partial<Record<Field | 'form', TextKey>>;
-const ORDER: Field[] = ['name', 'categoryId', 'status', 'notes', 'location'];
-const IDS: Record<Field, string> = { name: 'an', categoryId: 'ac', status: 'as', notes: 'ano', location: 'pick' };
+const ORDER: Field[] = ['name', 'categoryId', 'status', 'notes', 'image', 'location'];
+const IDS: Record<Field, string> = { name: 'an', categoryId: 'ac', status: 'as', notes: 'ano', image: 'aimg', location: 'pick' };
 const STATUSES: Status[] = ['GOOD', 'MAINT', 'OUT'];
 
 function messageFor(field: Field, code: string): TextKey {
+  if (field === 'image') return code === 'IMAGE_TOO_LARGE' ? 'imageLarge' : 'imageType';
   if (field === 'location') return code === 'OUTSIDE_KSA' ? 'outKsa' : 'pickReq';
   if (code === 'REQUIRED' || code === 'INVALID_CATEGORY' || code === 'INVALID_STATUS') return field === 'categoryId' ? 'catReq' : field === 'status' ? 'statusReq' : 'req';
   return field === 'notes' ? 'maxNotes' : 'maxName';
@@ -51,6 +53,14 @@ export function AssetForm({ mode }: { mode: 'create' | 'edit' }) {
   const [status, setStatus] = useState<Status | ''>('');
   const [notes, setNotes] = useState('');
   const [point, setPoint] = useState<Point | null>(null);
+  // FR-015: a newly chosen file, or the wish to remove the current image. Nothing is sent until Save.
+  // The preview address is made when a file is chosen (not while rendering) and released when it is replaced or the form closes.
+  const [chosen, setChosen] = useState<{ file: File; url: string } | null>(null);
+  const file = chosen?.file ?? null;
+  const preview = chosen?.url ?? null;
+  const setFile = (next: File | null) => setChosen(next ? { file: next, url: URL.createObjectURL(next) } : null);
+  const [removeImage, setRemoveImage] = useState(false);
+  useEffect(() => () => { if (chosen) URL.revokeObjectURL(chosen.url); }, [chosen]);
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [near, setNear] = useState<NearMatch[] | null>(null);
@@ -96,21 +106,37 @@ export function AssetForm({ mode }: { mode: 'create' | 'edit' }) {
     if (status === '') e.status = 'statusReq';
     if (lengthOf(notes) > rules.notes.max) e.notes = 'maxNotes';
     if (!point) e.location = 'pickReq';
+    if (file) {
+      const okName = /\.(jpe?g|png)$/i.test(file.name) || file.type === 'image/jpeg' || file.type === 'image/png';
+      if (file.size > rules.image.maxBytes) e.image = 'imageLarge';
+      else if (!okName) e.image = 'imageType';
+    }
     return e;
   };
 
   const body = () => ({ name, categoryId: Number(categoryId), status, notes, lat: point?.lat, lng: point?.lng });
+
+  /** JSON when the image is untouched; multipart (`data` + `image` / `removeImage`) when it changes (tech spec §4). */
+  const payload = (extra: Record<string, unknown>): unknown => {
+    if (!file && !removeImage) return { ...body(), ...extra };
+    const form = new FormData();
+    form.append('data', JSON.stringify({ ...body(), ...extra }));
+    if (file) form.append('image', file);
+    else form.append('removeImage', 'true');
+    return form;
+  };
 
   const save = async (version = original?.version) => {
     setBusy(true);
     try {
       const saved =
         mode === 'create'
-          ? await api.post<AssetDetail>('/api/assets', { ...body(), createRequestId: requestId })
-          : await api.patch<AssetDetail>(`/api/assets/${id}`, { ...body(), version });
+          ? await api.post<AssetDetail>('/api/assets', payload({ createRequestId: requestId }))
+          : await api.patch<AssetDetail>(`/api/assets/${id}`, payload({ version }));
       navigate(`/assets/${saved.id}`, { replace: true, state: { saved: saved.number } });
     } catch (err) {
-      if (err instanceof ApiError && err.status === 400 && err.errors.length > 0) {
+      if (err instanceof ApiError && (err.code === 'IMAGE_TOO_LARGE' || err.code === 'IMAGE_TYPE')) show({ image: messageFor('image', err.code) });
+      else if (err instanceof ApiError && err.status === 400 && err.errors.length > 0) {
         const next: Errors = {};
         for (const e of err.errors) if ((ORDER as string[]).includes(e.field)) next[e.field as Field] ??= messageFor(e.field as Field, e.code);
         show(next);
@@ -246,6 +272,47 @@ export function AssetForm({ mode }: { mode: 'create' | 'edit' }) {
                 </div>
                 <textarea id="ano" name="notes" value={notes} onChange={(e) => setNotes(e.target.value)} {...aria('notes')} />
                 {err('notes')}
+              </div>
+              <div className={errors.image ? 'field invalid' : 'field'} data-testid="image-field">
+                <span className="lbl">{t('image')}</span>
+                {preview ? (
+                  <img src={preview} alt={t('imageChosen')} style={{ maxWidth: '100%', maxHeight: 160, height: 'auto', borderRadius: 8 }} data-testid="image-preview" />
+                ) : original?.image && !removeImage ? (
+                  <AssetImage src={original.image} alt={original.name} maxWidth={240} />
+                ) : (
+                  <div style={{ color: 'var(--text-2)' }} data-testid="image-none">{removeImage ? t('imageWillRemove') : t('noImage')}</div>
+                )}
+                <div className="actions" style={{ marginTop: 6, position: 'relative' }}>
+                  <label className="btn" htmlFor="aimg">
+                    <i className="bi bi-image" aria-hidden="true" />
+                    {t(original?.image || file ? 'imageReplace' : 'imageChoose')}
+                  </label>
+                  <input
+                    id="aimg"
+                    className="sr-only"
+                    type="file"
+                    accept="image/jpeg,image/png"
+                    data-testid="image-input"
+                    {...aria('image')}
+                    onChange={(e) => {
+                      setFile(e.target.files?.[0] ?? null);
+                      setRemoveImage(false);
+                      setErrors((prev) => ({ ...prev, image: undefined }));
+                      e.target.value = '';
+                    }}
+                  />
+                  {file ? (
+                    <button type="button" className="btn" data-testid="image-clear" onClick={() => setFile(null)}>
+                      {t('imageRemove')}
+                    </button>
+                  ) : original?.image ? (
+                    <button type="button" className="btn" data-testid="image-remove" onClick={() => setRemoveImage((v) => !v)}>
+                      {t(removeImage ? 'imageKeep' : 'imageRemove')}
+                    </button>
+                  ) : null}
+                </div>
+                <span className="hint">{t('imageHint')}</span>
+                {err('image')}
               </div>
             </div>
             <div className="card">
