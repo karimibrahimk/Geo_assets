@@ -1,6 +1,6 @@
 # 0006. Saudi border dataset and the "inside KSA" check
 
-Status: proposed (G3) — revised 2026-12-14: server check now in C# (see "Check method")      Date: 2026-12-13      Related: FR-036, FR-030, BR-11, DEC-09, NFR-010
+Status: **accepted 2026-12-14 (G3, DEC-53)**. History: proposed (G3) — revised 2026-12-14: server check now in C# (see "Check method")      Date: 2026-12-13      Related: FR-036, FR-030, BR-11, DEC-09, NFR-010
 
 ## Context
 A location outside the Kingdom is rejected, in the UI and on the server (FR-036 AC1–AC3). The spec leaves the border

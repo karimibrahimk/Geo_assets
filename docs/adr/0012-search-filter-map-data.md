@@ -1,6 +1,6 @@
 # 0012. Search, filter and map data: filtered in the API, clustered in the browser
 
-Status: proposed (G3) — revised 2026-12-14: fold implemented in C# (server) and TypeScript (highlight) with one shared test-vector file; filter state in the URL (tech spec P-10); nearby box moved to ADR-0018      Date: 2026-12-13      Related: FR-016, FR-031, FR-034, BR-12, BR-16, NFR-002, NFR-014, NFR-015
+Status: **accepted 2026-12-14 (G3, DEC-53)**. History: proposed (G3) — revised 2026-12-14: fold implemented in C# (server) and TypeScript (highlight) with one shared test-vector file; filter state in the URL (tech spec P-10); nearby box moved to ADR-0018      Date: 2026-12-13      Related: FR-016, FR-031, FR-034, BR-12, BR-16, NFR-002, NFR-014, NFR-015
 
 ## Context
 One search + filter set drives list, map and KPI tiles together (FR-034, DD-01). Search tolerance rules (BR-16:

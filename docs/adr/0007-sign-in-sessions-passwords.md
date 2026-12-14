@@ -1,6 +1,6 @@
 # 0007. Sign-in, sessions and password storage
 
-Status: proposed (G3). Revised 2026-12-14 (review 2) for ASP.NET Core (ADR-0016). Session design unchanged; password hashing moved from Node scrypt to PBKDF2 at the current OWASP setting.
+Status: **accepted 2026-12-14 (G3, DEC-53)**. History: proposed (G3). Revised 2026-12-14 (review 2) for ASP.NET Core (ADR-0016). Session design unchanged; password hashing moved from Node scrypt to PBKDF2 at the current OWASP setting.
 Date: 2026-12-13
 Related: FR-001, FR-003, FR-005…FR-007, BR-02…BR-05, NFR-003, NFR-004, DEC-21
 

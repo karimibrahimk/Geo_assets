@@ -12,13 +12,13 @@ A feature is `Done` only when the Definition of Done (methodology §3.2) holds.
 
 | Feature | Status | MUST FRs | Rules | Tasks done / total | Mandatory TC passed / total | Open bugs | Progress | Verified |
 |---|---|---|---|---|---|---|---|---|
-| F-01 Sign-in & users | Planned (G3 pending) | 9 | BR-01…05, 19 | 0 / 6 | – | – | – | – |
-| F-02 Assets | Planned (G3 pending) | 9 | BR-06…10, 12, 17, 19 | 0 / 7 | – | – | – | – |
-| F-03 Categories | Planned (G3 pending) | 5 | BR-14, 15, 19 | 0 / 3 | – | – | – | – |
-| F-04 Map | Planned (G3 pending) | 7 (+1 COULD) | BR-07, 11…13, 16 | 0 / 7 (+ T-39 if BO approves ADR-0005) | – | – | – | – |
-| F-05 Dashboard | Planned (G3 pending) | 3 | BR-09, 12 | 0 / 1 | – | – | – | – |
-| F-06 Bilingual | Planned (G3 pending) | 2 | BR-07, 17, 18 | 0 / 3 | – | – | – | – |
-| F-07 Responsive | Planned (G3 pending) | 1 | — | 0 / 3 | – | – | – | – |
+| F-01 Sign-in & users | Planned (G3 approved) | 9 | BR-01…05, 19 | 0 / 6 | – | – | – | – |
+| F-02 Assets | Planned (G3 approved) | 9 | BR-06…10, 12, 17, 19 | 0 / 7 | – | – | – | – |
+| F-03 Categories | Planned (G3 approved) | 5 | BR-14, 15, 19 | 0 / 3 | – | – | – | – |
+| F-04 Map | Planned (G3 approved) | 7 (+1 COULD) | BR-07, 11…13, 16 | 0 / 7 (+ T-39, DEC-55) | – | – | – | – |
+| F-05 Dashboard | Planned (G3 approved) | 3 | BR-09, 12 | 0 / 1 | – | – | – | – |
+| F-06 Bilingual | Planned (G3 approved) | 2 | BR-07, 17, 18 | 0 / 3 | – | – | – | – |
+| F-07 Responsive | Planned (G3 approved) | 1 | — | 0 / 3 | – | – | – | – |
 
 ## B. Requirement chain
 
@@ -75,11 +75,11 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 | NFR-003 Server-side authorization | Core | DEC-22 | 0007, 0009 | T-05, T-32 | NOT RUN |
 | NFR-004 Data protection | Core | DEC-21 | 0007, 0009 | T-32 | NOT RUN |
 | NFR-005 Simple UX | Core | — | 0002 | T-03 | NOT RUN |
-| NFR-006 KSA map coverage | Core | DEC-19 | 0005, 0012 | T-13, T-39 (if approved) | NOT RUN |
+| NFR-006 KSA map coverage | Core | DEC-19 | 0005, 0012 | T-13, T-39 (DEC-55) | NOT RUN |
 | NFR-007 Browsers | Core | DEC-35 | 0013 | T-29 | NOT RUN |
 | NFR-008 Logs | Core | DEC-15 | 0011 | T-31 | NOT RUN |
 | NFR-009 Demo data | Core | DEC-16 | 0017, 0008, 0014 | T-02 | NOT RUN |
-| NFR-010 No unapproved cost | Core | DEC-19 | 0005 (Esri account needs BO approval) | T-13 (no account), T-39 (only after BO approval; pay-as-you-go off) | NOT RUN |
+| NFR-010 No unapproved cost | Core | DEC-19 | 0005 (Esri account needs BO approval) | T-13 (no account), T-39 (free tier approved DEC-55; pay-as-you-go off) | NOT RUN |
 | NFR-011 Runnable deliverable | Core | DEC-19 | 0001, 0002, 0016, 0013, 0014 | T-01, T-35 | NOT RUN |
 | NFR-012 No silent lost update (AC1–AC4) | Core | DEC-28, DEC-48 | 0010 (approved DEC-48), 0017 | T-37 (+ version checks in T-07…T-21) | NOT RUN |
 | NFR-013 Accessibility basics | Core | DEC-38 | 0013, 0015 | T-30 | NOT RUN |

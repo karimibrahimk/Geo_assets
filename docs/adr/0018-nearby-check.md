@@ -1,6 +1,6 @@
 # 0018. Nearby check: distance-based bounding box, then haversine (replaces the spatial part of ADR-0004)
 
-Status: proposed (G3, review 2)      Date: 2026-12-14      Replaces: the fixed ±0.0001° box in ADR-0004 / ADR-0012
+Status: **accepted 2026-12-14 (G3, DEC-53)**. History: proposed (G3, review 2)      Date: 2026-12-14      Replaces: the fixed ±0.0001° box in ADR-0004 / ADR-0012
 Related: FR-035, BR-12, BR-13, DEC-10, DEC-23, DEC-52 (6)
 
 ## Context

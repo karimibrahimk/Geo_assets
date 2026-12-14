@@ -1,6 +1,6 @@
 # 0014. Build artifacts, run and delivery
 
-Status: proposed (G3). Revised 2026-12-14 for ASP.NET Core and SQL Server (ADR-0016, ADR-0017).
+Status: **accepted 2026-12-14 (G3, DEC-53)**. History: proposed (G3). Revised 2026-12-14 for ASP.NET Core and SQL Server (ADR-0016, ADR-0017).
 Date: 2026-12-13
 Related: NFR-011, NFR-009, DEC-19, release-manager skill
 

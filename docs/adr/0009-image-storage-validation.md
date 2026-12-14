@@ -1,6 +1,6 @@
 # 0009. Images: files on disk, content-checked, hidden data removed, kept consistent with the database
 
-Status: proposed (G3). Revised 2026-12-14 (review 2): EXIF removal (DEC-50), file ↔ database consistency and concurrency (DEC-52 item 7), C# library choice.
+Status: **accepted 2026-12-14 (G3, DEC-53)**. History: proposed (G3). Revised 2026-12-14 (review 2): EXIF removal (DEC-50), file ↔ database consistency and concurrency (DEC-52 item 7), C# library choice.
 Date: 2026-12-13
 Related: FR-015, BR-10, NFR-004, NFR-012, DEC-06, DEC-48, DEC-50
 

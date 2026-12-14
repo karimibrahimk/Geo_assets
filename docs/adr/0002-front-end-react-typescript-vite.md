@@ -1,6 +1,6 @@
 # 0002. Front end: React + TypeScript + Vite; styling from the approved design system
 
-Status: proposed (G3) — revised 2026-12-14: unchanged by the move to .NET (company front-end standard is React); Vite builds into the ASP.NET Core `wwwroot`, and in development Vite proxies `/api` to Kestrel      Date: 2026-12-13      Related: FR-050, FR-060, NFR-005, NFR-007, NFR-013; design v1.0
+Status: **accepted 2026-12-14 (G3, DEC-53)**. History: proposed (G3) — revised 2026-12-14: unchanged by the move to .NET (company front-end standard is React); Vite builds into the ASP.NET Core `wwwroot`, and in development Vite proxies `/api` to Kestrel      Date: 2026-12-13      Related: FR-050, FR-060, NFR-005, NFR-007, NFR-013; design v1.0
 
 ## Context
 The approved design (G2) is a clickable vanilla-JS prototype plus `design-system.md` (tokens, light/dark, RTL).

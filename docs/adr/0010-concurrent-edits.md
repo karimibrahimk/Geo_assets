@@ -1,6 +1,6 @@
 # 0010. Concurrent edits: optimistic version check (NFR-012 — needs study)
 
-Status: **option B approved by the BO (DEC-48, 2026-12-14)**; NFR-012 is Core with AC1–AC4 (spec v1.3); implemented by T-37 (now core) following tech spec P-04      Date: 2026-12-13      Related: NFR-012, FR-011, FR-005, FR-022, DEC-28
+Status: **accepted 2026-12-14 (G3, DEC-53)**. History: **option B approved by the BO (DEC-48, 2026-12-14)**; NFR-012 is Core with AC1–AC4 (spec v1.3); implemented by T-37 (now core) following tech spec P-04      Date: 2026-12-13      Related: NFR-012, FR-011, FR-005, FR-022, DEC-28
 
 ## Context
 DEC-28: no user's change may be lost silently because another user saved on stale data; the mechanism is not yet

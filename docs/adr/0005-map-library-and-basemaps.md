@@ -1,6 +1,6 @@
 # 0005. Map library and basemap sources
 
-Status: proposed (G3), **revised 2026-12-14: keyless Esri is not permitted; the keyed free tier needs BO approval** (see Decision)      Date: 2026-12-13
+Status: **accepted 2026-12-14 (G3, DEC-53)**. History: proposed (G3), **revised 2026-12-14: keyless Esri is not permitted; the keyed free tier needs BO approval** (see Decision)      Date: 2026-12-13
 Related: NFR-006, NFR-010, FR-030…FR-033, FR-050, DD-11 (satellite default), DEC-19, DEC-47 (3)
 
 ## Context
@@ -97,3 +97,6 @@ location.arcgis.com/pricing, doc.arcgis.com/en/data-appliance/latest/imagery-ele
 MapTiler: maptiler.com/cloud/terms, maptiler.com/cloud/pricing · Google: developers.google.com/maps/billing-and-pricing/pricing ·
 EOX: cloudless.eox.at/documentation/license · OpenFreeMap: openfreemap.org · OSM tiles: operations.osmfoundation.org/policies/tiles ·
 Protomaps: docs.protomaps.com/basemaps/downloads · 2026-12-14 licence check: Esri terms-of-use summary (Apr 2025), developers.arcgis.com basemaps FAQ, Esri E300 product terms, location.arcgis.com pricing and pay-as-you-go pages · Bing Maps retirement: blogs.bing.com/maps/2025-01 (closed to new customers; not an option).
+
+## Acceptance note (G3, DEC-55, 2026-12-14)
+The BO confirmed the licence findings and **approved E1**: the ArcGIS Location Platform free tier, with the key, attribution and fallback described above. Pay-as-you-go stays **off**, and no paid service is used without prior approval. T-39 is now a core task. The account is opened by the BO / team lead; the key never enters git.

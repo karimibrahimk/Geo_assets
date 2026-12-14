@@ -1,6 +1,6 @@
 # 0017. Database: SQL Server (LocalDB in development, Express or company server in delivery); supersedes ADR-0004
 
-Status: proposed (G3, review 2)      Date: 2026-12-14      Supersedes: ADR-0004 (database choice; the spatial part moves to ADR-0018)
+Status: **accepted 2026-12-14 (G3, DEC-53)**. History: proposed (G3, review 2)      Date: 2026-12-14      Supersedes: ADR-0004 (database choice; the spatial part moves to ADR-0018)
 Related: NFR-001, NFR-011, NFR-012, NFR-014, NFR-015, BR-03, BR-06, BR-14, DEC-52 (4)
 
 ## Context
@@ -64,9 +64,14 @@ Not built now. The review said multiple databases are not required. What a chang
 | Coordinates | `decimal(10,7)` latitude / longitude, not a spatial type | Nothing |
 | Migrations | EF Core migrations | Regenerate the migration set for the new provider |
 
-Estimated effort to change the provider later: about 1 day, plus a full test run. That is low, because all data access goes through EF Core in one `Data/` folder.
+Estimated effort to change the provider later: about 1 day, plus a full test run. **This is an unproven first estimate, not a tested capability (DEC-54).** That is low, because all data access goes through EF Core in one `Data/` folder.
 
 ## Consequences
 - **Good:** company standard; strong constraints; free.
 - **Bad:** the delivered app needs a SQL Server instance (Express is free, about 10 min to install). The run guide covers it.
 - **Tests:** API and concurrency tests run against a real LocalDB database, not an in-memory fake. Locking and unique errors must behave like production (ADR-0013).
+
+## Acceptance note (G3, DEC-54, 2026-12-14)
+The BO approved this choice and clarified its basis:
+- The company does **not** use one database only. It uses Oracle, SQL Server and others, chosen per project.
+- So the reason for this decision is **fit**: team skills, maintenance, room for growth (more users, data and functions without rebuilding core parts) and cost. "Company standard" in the text above is the team lead's statement of 2026-12-14, not a company-wide rule.

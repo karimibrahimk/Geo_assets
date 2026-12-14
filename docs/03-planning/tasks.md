@@ -41,7 +41,7 @@ M4 Find          T-22 → T-23 → T-24 → T-25            (build: after T-13; 
 M5 Dashboard     T-26                                 (build: after T-05; data from builders)
 M6 Cross-cutting T-27 (after T-03) · T-31 (after T-05) · T-28 → T-29 → T-30 (after the screens) · T-32, T-33
 M7 Measure+ship  T-34 → T-35
-Conditional      T-39 (only if ADR-0005 is approved) · T-36 (COULD, last)
+Approved          T-39 (DEC-55; needs the key) · Optional T-36 (COULD, last)
 ```
 
 **What changed in the dependencies.** Test data now comes from builders, so several v0.1 edges were only *test* needs and are gone:
@@ -629,7 +629,7 @@ T-01 → T-02 → T-03 → T-04 → T-05 → T-13 → T-16 → T-17 → T-19 →
 ### Conditional / optional
 
 ### T-39 — Satellite basemap through the approved Esri key   Size: S (15 min)   Feature: F-04   NFRs: NFR-006, NFR-010   ADR: 0005
-**Only if the BO approves ADR-0005.** If the BO does not approve, the task is marked Dropped with the BO decision.
+**Core since DEC-55 (2026-12-14): the BO approved the free tier.** Needs the key from the account the BO / team lead opens; until then the map runs on streets (the fallback) and T-39 waits for the key only.
 **How:**
 - **Key:** read from configuration (`Basemaps__EsriKey`; user secret in dev). It is never in git.
 - **Satellite basemap:** `/api/config` adds the satellite basemap with the key and makes it the default (DD-11).

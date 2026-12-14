@@ -1,6 +1,6 @@
 # 0015. Language, dates and the date input
 
-Status: proposed (G3) — revised 2026-12-14: server date computed in C# (ADR-0016)      Date: 2026-12-13      Related: FR-050, FR-051, FR-018, FR-034 AC5–AC6, BR-07, BR-17, BR-18
+Status: **accepted 2026-12-14 (G3, DEC-53)**. History: proposed (G3) — revised 2026-12-14: server date computed in C# (ADR-0016)      Date: 2026-12-13      Related: FR-050, FR-051, FR-018, FR-034 AC5–AC6, BR-07, BR-17, BR-18
 
 ## Context
 Arabic default (RTL) and English (LTR), choice remembered on the device (BR-18); names / notes shown as entered

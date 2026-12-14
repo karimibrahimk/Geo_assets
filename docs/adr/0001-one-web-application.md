@@ -1,6 +1,6 @@
 # 0001. Build one web application: SPA + JSON API in one server process
 
-Status: proposed (G3) — revised 2026-12-14 (review 2): the process is ASP.NET Core (ADR-0016), not Node.js; the decision (one app) is unchanged      Date: 2026-12-13      Related: NFR-001, NFR-003, NFR-011, NFR-015, FR-060, DEC-19
+Status: **accepted 2026-12-14 (G3, DEC-53)**. History: proposed (G3) — revised 2026-12-14 (review 2): the process is ASP.NET Core (ADR-0016), not Node.js; the decision (one app) is unchanged      Date: 2026-12-13      Related: NFR-001, NFR-003, NFR-011, NFR-015, FR-060, DEC-19
 
 ## Context
 The system is used by ≤ 50 accounts (initial) / 250 (growth), 10,000 → 50,000 point assets, desktop and mobile

@@ -455,7 +455,7 @@ There is one API project, with folders as the layers. The data access is all in 
 ## 14. Open questions
 | ID | For | Question | Blocks |
 |---|---|---|---|
-| ADR-0005 | BO | Approve a free ArcGIS Location Platform account and key for the satellite basemap (pay-as-you-go off, so no bill is possible)? Who opens the account? | T-39 only. Without it, streets become the default |
+| ADR-0005 | BO | **Answered: DEC-55, free tier approved.** Remaining: the BO / team lead opens the account and hands over the key (not in git) | T-39 only, until the key arrives |
 | Info | BO | Company stack chosen: ASP.NET Core + SQL Server + React (ADR-0016/0017), replacing Node / SQLite | — |
 | Info | BO | Password policy (engineering, DEC-21): at least 15 characters (NIST SP 800-63B-4) | — |
 

@@ -1,6 +1,6 @@
 # 0013. Test tooling and quality gates
 
-Status: proposed (G3). Revised 2026-12-14 for ASP.NET Core and SQL Server (ADR-0016, ADR-0017), and the Safari rule (DEC-51).
+Status: **accepted 2026-12-14 (G3, DEC-53)**. History: proposed (G3). Revised 2026-12-14 for ASP.NET Core and SQL Server (ADR-0016, ADR-0017), and the Safari rule (DEC-51).
 Date: 2026-12-13
 Related: all FR AC, NFR-002, NFR-007, NFR-012, NFR-013, NFR-014, NFR-015, DEC-51; methodology §3
 
