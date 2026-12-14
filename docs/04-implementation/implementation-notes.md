@@ -220,6 +220,25 @@ stays in git history (`cbfbbe0`, `bee29ab`). Kept unchanged: `src/client`, `shar
 - The three tasks were committed together, not one by one (shared files); the matrix rows are marked Done together.
 - Lint caught two non-null assertions in the E2E test; replaced by defaults.
 
+## T-10, T-11, T-12 — Categories: list and add, rename, delete when never used (2026-12-14)
+
+**Built** (M2, one slice, one commit: shared files)
+- `GET /api/categories` (any signed-in user: forms and filters need it; `activeAssets` counts active assets only), `POST`, `PATCH /:id` (version-checked), `DELETE /:id` — changes are Admin only. `domain/categories.ts`, `routes/categories.ts`.
+- Names: trimmed, 1–50 code points (P-02, shared `checkCategoryName`). Arabic name unique as exact text (binary index: أ ≠ ا); English unique ignoring case (`NameEnKey`); a rename excludes itself, so a case-only change passes. A parallel add caught by the index → `409 DUPLICATE` with the field.
+- Delete: any asset (active or archived) → `409 CATEGORY_IN_USE` with the count in `params.assets`; the foreign key is the last guard.
+- SCR-08: table, Add / Rename dialog (red border, `aria-describedby`, focus to the first invalid field, input kept), Delete dialog (reason with the count, or confirmation). `components/DialogActions.tsx` shared with SCR-09.
+
+**Evidence**
+| Check | Result |
+|---|---|
+| `npm run check` | tsc + ESLint clean; Vitest **143 passed** (new `categories.test.ts`, 18): FR-020 AC1–AC6 incl. أ/ا, `gARdens`, 50/51, spaces-only; trimming; parallel add → 201 + 409; FR-022 AC1–AC4 (assets keep the link, case-only rename, other category's name, 51 chars keeps old names), STALE / 404 / 400; FR-023 AC1 (active, archived-only) and AC2; FK race; read for any user, change Admin only. Guard matrix covers the 4 routes. |
+| `npm run test:e2e` | **37 passed**, 3 runs in a row. New `categories.spec.ts` (7): access; active count (archived not counted); add with spaces, أ/ا; empty / 51 / 50; duplicate AR and EN with input kept; rename; delete refused with the count, unused deleted; English texts. |
+
+**Deviations and choices**
+- FR-024 (demo categories) is the seed from T-02 (verified there); here the list shows seeded categories like any other.
+- Categories are listed by English name, case-insensitive; the order is not specified in the spec.
+- T-11's E2E 'assets show the new name' is covered at the data level (assets reference the id); the visible check on the asset screens comes with T-15 / T-22.
+
 ## Tooling fix — measure-session script renamed to `.cjs` (2026-12-14)
 - `package.json` has `"type": "module"` since T-01 (Node). The CommonJS script `scripts/measure-session.js` then failed with "require is not defined".
 - It is renamed to `scripts/measure-session.cjs`; the content is unchanged. References in CLAUDE.md, methodology, tech spec, tasks, readiness report, the tech-planner skill and the hand-off now use the new name. This is a path change only; no rule or number changed.

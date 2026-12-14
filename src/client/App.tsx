@@ -2,6 +2,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { I18nProvider, useI18n, type TextKey } from './i18n/i18n.tsx';
 import { SessionProvider, useSession } from './session.tsx';
+import { Categories } from './screens/Categories.tsx';
 import { SignIn } from './screens/SignIn.tsx';
 import { Users } from './screens/Users.tsx';
 import { AppShell, CanvasShell } from './shell/AppShell.tsx';
@@ -114,7 +115,7 @@ export function App() {
                 <Route path="/" element={<Navigate to="/assets" replace />} />
                 <Route path="/assets" element={<MapPage />} />
                 <Route path="/dashboard" element={<AppShell><PageTitle title="dashboard" /></AppShell>} />
-                <Route path="/categories" element={<AppShell><AdminOnly><PageTitle title="categories" /></AdminOnly></AppShell>} />
+                <Route path="/categories" element={<AppShell><AdminOnly><Categories /></AdminOnly></AppShell>} />
                 <Route path="/users" element={<AppShell><AdminOnly><Users /></AdminOnly></AppShell>} />
                 <Route path="/more" element={<AppShell><AdminOnly><MorePage /></AdminOnly></AppShell>} />
                 <Route path="*" element={<Navigate to="/assets" replace />} />

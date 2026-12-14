@@ -32,3 +32,21 @@ export async function changeUser(request: APIRequestContext, id: number, change:
   const res = await request.patch(`/api/_test/users/${id}`, { data: change });
   expect(res.status()).toBe(200);
 }
+
+/** A category made by the test-only seeding route (P-13); names are unique per run. Returns the ids and names. */
+export async function createCategory(request: APIRequestContext, names: { nameAr?: string; nameEn?: string } = {}): Promise<{ id: number; nameAr: string; nameEn: string }> {
+  const stamp = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
+  const nameAr = names.nameAr ?? `تصنيف ${stamp}`;
+  const nameEn = names.nameEn ?? `Category ${stamp}`;
+  const res = await request.post('/api/_test/categories', { data: { nameAr, nameEn } });
+  expect(res.status()).toBe(200);
+  const { id } = (await res.json()) as { id: number };
+  return { id, nameAr, nameEn };
+}
+
+/** An asset made by the test-only seeding route; archived when asked. */
+export async function createAsset(request: APIRequestContext, categoryId: number, options: { archived?: boolean; name?: string } = {}): Promise<{ id: number; number: string }> {
+  const res = await request.post('/api/_test/assets', { data: { categoryId, archived: options.archived ?? false, ...(options.name ? { name: options.name } : {}) } });
+  expect(res.status()).toBe(200);
+  return (await res.json()) as { id: number; number: string };
+}

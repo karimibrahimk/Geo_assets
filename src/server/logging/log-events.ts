@@ -19,4 +19,7 @@ export const LogEvents = {
   UserDeactivated: 4002,
   UserReactivated: 4003,
   PasswordReset: 4004,
+  CategoryCreated: 5000,
+  CategoryRenamed: 5001,
+  CategoryDeleted: 5002,
 } as const;

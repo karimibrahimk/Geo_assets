@@ -42,3 +42,5 @@ export function checkRole(value: unknown): FieldIssue | undefined {
   if (value === undefined || value === null || value === '') return { field: 'role', code: 'REQUIRED' };
   return ROLES.includes(value as RoleValue) ? undefined : { field: 'role', code: 'INVALID_ROLE' };
 }
+
+export const checkCategoryName = (field: 'nameAr' | 'nameEn', value: string): FieldIssue | undefined => checkText(field, value, rules.categoryName, true);

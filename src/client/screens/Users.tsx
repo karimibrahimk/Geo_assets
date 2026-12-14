@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, OfflineError, type FieldError } from '../api.ts';
 import { Dialog } from '../components/Dialog.tsx';
+import { Actions } from '../components/DialogActions.tsx';
 import { useI18n, type TextKey } from '../i18n/i18n.tsx';
 import { useSession } from '../session.tsx';
 import { checkFullName, checkPassword, checkRole, checkUsername, normaliseName, type RoleValue } from '../../common/user-rules.ts';
@@ -142,20 +143,6 @@ function refusalFor(err: unknown): TextKey | null {
   if (err.code === 'SELF_ACTION') return 'selfAction';
   if (err.code === 'STALE') return 'stale';
   return 'serverError';
-}
-
-function Actions({ busy, label, onClose, danger }: { busy: boolean; label: string; onClose: () => void; danger?: boolean }) {
-  const { t } = useI18n();
-  return (
-    <div className="actions">
-      <button className={danger ? 'btn danger' : 'btn primary'} disabled={busy} aria-busy={busy} data-testid="dialog-confirm">
-        {label}
-      </button>
-      <button type="button" className="btn" onClick={onClose}>
-        {t('close')}
-      </button>
-    </div>
-  );
 }
 
 interface ChangeProps {

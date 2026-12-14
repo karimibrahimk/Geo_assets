@@ -1,0 +1,38 @@
+// Categories screen texts (SCR-08), from the approved prototype.
+export const ar = {
+  catAr: 'الاسم بالعربية',
+  catEn: 'الاسم بالإنجليزية',
+  activeAssets: 'الأصول النشطة',
+  addCat: 'إضافة تصنيف',
+  rename: 'إعادة تسمية',
+  dupAr: 'يوجد تصنيف بنفس الاسم العربي.',
+  dupEn: 'يوجد تصنيف بنفس الاسم الإنجليزي.',
+  catLinked: 'لا يمكن حذف هذا التصنيف لأنه مرتبط بـ {n} أصل (نشط أو مؤرشف).',
+  delCat: 'حذف التصنيف',
+  delCatQ: 'حذف التصنيف «{name}»؟',
+  del: 'حذف',
+  noCats: 'لا توجد تصنيفات بعد.',
+  catSaved: 'تم حفظ التصنيف.',
+  catDeleted: 'تم حذف التصنيف.',
+  catStale: 'تم تعديل هذا التصنيف من قبل شخص آخر. تم تحديث القائمة؛ راجع الأسماء ثم أعد المحاولة.',
+  catsLoadError: 'تعذّر تحميل التصنيفات. حاول مرة أخرى.',
+};
+
+export const en: typeof ar = {
+  catAr: 'Arabic name',
+  catEn: 'English name',
+  activeAssets: 'Active assets',
+  addCat: 'Add category',
+  rename: 'Rename',
+  dupAr: 'A category with this Arabic name already exists.',
+  dupEn: 'A category with this English name already exists.',
+  catLinked: 'This category cannot be deleted because it is linked to {n} assets (active or archived).',
+  delCat: 'Delete category',
+  delCatQ: 'Delete the category “{name}”?',
+  del: 'Delete',
+  noCats: 'No categories yet.',
+  catSaved: 'Category saved.',
+  catDeleted: 'Category deleted.',
+  catStale: 'Someone else changed this category. The list was refreshed; review the names and try again.',
+  catsLoadError: 'Could not load the categories. Try again.',
+};

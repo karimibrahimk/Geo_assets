@@ -108,4 +108,7 @@ Statuses per methodology §3.3. Details and evidence: `docs/04-implementation/im
 | T-06 Users list and create user | M1 | F-01 | Done | T-06 |
 | T-07 Edit name and role | M1 | F-01 | Done | |
 | T-08 Deactivate and reactivate (last-Admin guard) | M1 | F-01 | Done | |
-| T-09 Reset password | M1 | F-01 | Done | |
+| T-09 Reset password | M1 | F-01 | Done | T-07…T-09 |
+| T-10 Categories list and add | M2 | F-03 | Done | |
+| T-11 Rename category | M2 | F-03 | Done | |
+| T-12 Delete category only when never used | M2 | F-03 | Done | |

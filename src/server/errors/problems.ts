@@ -16,6 +16,8 @@ export const ErrorCodes = {
   LastAdmin: 'LAST_ADMIN',
   /** P-04: the record changed since it was read (409). */
   Stale: 'STALE',
+  /** BR-15: the category is linked to at least one asset, active or archived (409). */
+  CategoryInUse: 'CATEGORY_IN_USE',
 } as const;
 
 export interface FieldError {

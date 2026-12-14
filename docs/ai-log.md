@@ -80,3 +80,11 @@ Phase 00–01 (03:47 → 12:41) took ≈ 8 h 54 min wall, mostly waiting for BO 
 | G4 Implementation done | — | — | — |
 | G5 QA exit | — | — | — |
 | G6 Released | — | — | — |
+
+## DEC-57 checkpoint after M0 + M1 (2026-12-14)
+| Milestone | Estimate (tasks.md) | Actual (`measure-session.cjs`, active time) | Actual / estimate | Cache read per call |
+|---|---|---|---|---|
+| M0 (T-01…T-05, rebuild on Node) | 2.6 h | ≈ 1.2 h | 0.46 | — |
+| M1 (T-06…T-09) | 80 min | ≈ 22 min (44 calls, 56k output tokens) | 0.28 | ≈ 122k (was ≈ 380k) |
+
+Result: actual / estimate is far below 1.2, so **no re-forecast and nothing to tell the BO**. The cache-read goal of methodology §6.8 is met. Caveat: M0 was a rebuild of known work; both ratios are single-project data. DEC-56 was decided by the user (M1 in sequence).

@@ -20,6 +20,10 @@ const EXPECTED: Record<string, Access> = {
   'PATCH /api/users/:id': 'admin',
   'POST /api/users/:id/active': 'admin',
   'POST /api/users/:id/password': 'admin',
+  'GET /api/categories': 'user',
+  'POST /api/categories': 'admin',
+  'PATCH /api/categories/:id': 'admin',
+  'DELETE /api/categories/:id': 'admin',
 };
 
 type Caller = 'anonymous' | 'viewer' | 'admin' | 'deactivated';
