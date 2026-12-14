@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { NavLink } from 'react-router';
+import { NavLink, useNavigate } from 'react-router';
 import { useI18n, type TextKey } from '../i18n/i18n.tsx';
 import { initials, useSession } from '../session.tsx';
 import { navFor } from './nav.ts';
+import { OfflineBanner } from './OfflineBanner.tsx';
 import { useTheme } from './theme.tsx';
 
 /** Shared controls of both shells: appearance and language (FR-050, DD-07). */
@@ -36,6 +37,27 @@ function LangButton({ withIcon = false }: { withIcon?: boolean }) {
     >
       {withIcon && <i className="bi bi-translate" aria-hidden="true" />}
       {t('lang')}
+    </button>
+  );
+}
+
+/** FR-001 AC5: sign-out ends the session on the server; protected pages then need signing in again. */
+function SignOutButton({ withLabel = false }: { withLabel?: boolean }) {
+  const { t, lang } = useI18n();
+  const { signOut } = useSession();
+  const navigate = useNavigate();
+  const icon = <i className={`bi bi-box-arrow-${lang === 'ar' ? 'left' : 'right'}`} aria-hidden="true" />;
+  const onClick = () => {
+    void signOut().finally(() => navigate('/signin', { replace: true }));
+  };
+  return withLabel ? (
+    <button type="button" className="btn" onClick={onClick} data-testid="signout-btn">
+      {icon}
+      {t('signout')}
+    </button>
+  ) : (
+    <button type="button" className="btn icon ghost" aria-label={t('signout')} title={t('signout')} onClick={onClick} data-testid="signout-btn">
+      {icon}
     </button>
   );
 }
@@ -106,7 +128,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <ThemeButton />
           <LangButton />
           {me && (
-            <span className="who">
+            <span className="who" data-testid="who">
               <span>
                 {me.fullName} · {t(roleText(me.role))}
               </span>
@@ -115,8 +137,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               </span>
             </span>
           )}
+          {me && <SignOutButton />}
         </div>
       </header>
+      <OfflineBanner />
       <main id="main" data-testid="app-root">
         {children}
       </main>
@@ -162,6 +186,7 @@ export function CanvasShell({ children }: { children: (menuButton: ReactNode) =>
 
   return (
     <>
+      <OfflineBanner />
       <main id="main" style={{ overflow: 'hidden' }} data-testid="app-root">
         {children(menuButton)}
       </main>
@@ -202,6 +227,7 @@ export function CanvasShell({ children }: { children: (menuButton: ReactNode) =>
               </span>
             </div>
           )}
+          {me && <SignOutButton withLabel />}
         </div>
       </aside>
       <BottomBar />

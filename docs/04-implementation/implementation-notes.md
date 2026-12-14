@@ -112,6 +112,36 @@ stays in git history (`cbfbbe0`, `bee29ab`). Kept unchanged: `src/client`, `shar
 - The no-connection banner of SCR-02 belongs to FR-060 (T-28); it is not built here.
 - `<div id="app">` replaces `#root` so the ported CSS (`#app` flex column) applies unchanged.
 
+## T-04 — Sign in and sign out (2026-12-14)
+
+**Built**
+- `@fastify/cookie` 11.1.5 (approved with the M0 server packages).
+- `routes/auth.ts`:
+  - `POST /api/session` trims the username and looks it up by `UsernameKey` (any letter case); the password is never trimmed.
+  - Unknown user, wrong password and deactivated account get one identical `401 SIGNIN_FAILED`. Unknown users are checked against a dummy hash so the timing matches.
+  - On success a 256-bit token is created; only its SHA-256 is stored (`auth/sessions.ts`). Cookie `ga_sid`: HttpOnly, SameSite=Strict, Secure unless the host is localhost (ADR-0007).
+  - `DELETE /api/session` deletes the row and clears the cookie (204). `GET /api/me` returns the user or `401 SESSION_ENDED`.
+- `auth/throttle.ts`: in memory, 10 failures per (username key, IP) within 15 minutes; the 11th attempt gets the same 401, even with the right password.
+- CSRF (ADR-0007): a change request with a body must be `application/json`, otherwise `415 UNSUPPORTED_MEDIA`.
+- Log events: 3000 SignInSucceeded, 3001 SignInFailed, 3002 SignInThrottled, 3003 SignedOut. Cookie and authorization headers are redacted.
+- Client:
+  - `api.ts`, the one P-09 client: `ApiError` (code, field errors, traceId), `OfflineError`, 15 s timeout, a GET retried once, change requests never retried. A 401 `SESSION_ENDED` calls the sign-in handler unless the call is `quiet401`.
+  - `session.tsx`: `signIn`, `signOut`, `ended`, `signedOut`.
+  - `screens/SignIn.tsx` (SCR-01): field-level "required" messages, show / hide password, a busy state while signing in, the generic error, the input kept after a failure. There are no recovery or registration links.
+  - `shell/OfflineBanner.tsx`; the shell sign-out button.
+  - `RequireSignIn` sends a visitor to `/signin?next=…`; after sign-in they return to that page. After a deliberate sign-out they go to plain `/signin`.
+
+**Evidence**
+| Check | Result |
+|---|---|
+| `npm run check` | tsc + ESLint clean; Vitest **80 passed**. New server API tests: AC2 letter case and spaces; token hash only; AC3 case / space in the password refused; AC4 one identical answer for 3 failure kinds; 11th attempt refused; AC5 old session dead and row gone; `/me` 401; empty fields 400 with field codes, non-JSON 415; Secure cookie off localhost; no password or token in the logs. New `api.test.ts`: problem → ApiError, GET retry, no retry for changes and offline state, quiet 401, `SIGNIN_FAILED` is not "session ended". |
+| `npm run test:e2e` | **12 passed**: AC1 visitor → sign-in, no recovery (FR-007 AC3) or registration (FR-008); AC2 letter case / spaces and return to the asked page; AC3 / AC4 the same generic message, input kept; required messages and show / hide; AC5 after sign-out protected pages need signing in, `/me` 401; FR-003 AC2 a Viewer has no Categories / Users, an Admin has both (left from T-03); the T-03 shell tests now sign in first. |
+| Repeat runs | Vitest and Playwright each run 2 more times: all green, no flaky tests. |
+
+**Deviations and choices**
+- The "your session ended" banner on SCR-01 is wired to a 401 `SESSION_ENDED` from any non-quiet call (unit-tested). Its E2E waits for T-05, where sessions can actually expire (8 h idle limit); before T-05 no screen makes such a call.
+- Found while testing: signing out from a protected page first redirected to `/signin?next=<that page>`, because the session was cleared before the navigation. Fixed with the `signedOut` flag; the E2E AC5 test caught it.
+
 ## T-01 (.NET, superseded by CR-03) — Runnable project skeleton (2026-12-14)
 
 **Built**

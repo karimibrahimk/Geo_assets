@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
+import fastifyCookie from '@fastify/cookie';
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyBaseLogger, type FastifyError, type FastifyInstance } from 'fastify';
 import type { Logger } from 'pino';
@@ -8,6 +9,8 @@ import { pendingMigrations, type Db } from './db/database.ts';
 import type { Clock } from './domain/clock.ts';
 import { codeForStatus, DomainError, ErrorCodes, problem } from './errors/problems.ts';
 import { LogEvents } from './logging/log-events.ts';
+import { SignInThrottle } from './auth/throttle.ts';
+import { authRoutes } from './routes/auth.ts';
 import { healthRoutes } from './routes/health.ts';
 
 export interface AppDeps {
@@ -49,9 +52,25 @@ export async function buildApp({ config, logger, db, clock }: AppDeps): Promise<
     return reply.code(status).type('application/problem+json').send(problem(status, codeForStatus(status), request.id));
   });
 
+  await app.register(fastifyCookie);
+
+  // CSRF (ADR-0007): a change request with a body must be JSON. A cross-site form can only send form or text bodies,
+  // and the cookie is SameSite=Strict as well. Multipart uploads (T-21) add their own Origin check.
+  const changeMethods = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+  app.addHook('onRequest', async (request) => {
+    if (!changeMethods.has(request.method) || !request.url.startsWith('/api/')) return;
+    const type = request.headers['content-type'];
+    const length = Number(request.headers['content-length'] ?? 0);
+    if ((type !== undefined || length > 0) && !/^application\/json\b/i.test(type ?? '')) {
+      throw new DomainError(415, ErrorCodes.UnsupportedMedia);
+    }
+  });
+
+  const throttle = new SignInThrottle();
   await app.register(
     async (api) => {
       healthRoutes(api);
+      authRoutes(api, { db, clock, throttle });
       if (config.testRoutes) {
         // Built from a variable so the compiler neither follows nor emits it: the delivery build has no testing/ folder.
         const ext = import.meta.url.endsWith('.ts') ? '.ts' : '.js';

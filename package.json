@@ -16,6 +16,7 @@
     "cli": "node --disable-warning=ExperimentalWarning src/server/main.ts"
   },
   "dependencies": {
+    "@fastify/cookie": "11.1.5",
     "@fastify/static": "11.0.0",
     "@fontsource/tajawal": "5.3.1",
     "@turf/boolean-point-in-polygon": "7.5.1",

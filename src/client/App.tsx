@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router';
+import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { I18nProvider, useI18n, type TextKey } from './i18n/i18n.tsx';
 import { SessionProvider, useSession } from './session.tsx';
+import { SignIn } from './screens/SignIn.tsx';
 import { AppShell, CanvasShell } from './shell/AppShell.tsx';
 import { ThemeProvider } from './shell/theme.tsx';
 
@@ -32,6 +33,16 @@ function NoAccess() {
       </div>
     </div>
   );
+}
+
+/** FR-001 AC1: a visitor who is not signed in is sent to sign-in, then back to the page they asked for. */
+function RequireSignIn() {
+  const { me, loading, signedOut } = useSession();
+  const location = useLocation();
+  if (loading) return null;
+  if (!me && signedOut) return <Navigate to="/signin" replace />;
+  if (!me) return <Navigate to={`/signin?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;
+  return <Outlet />;
 }
 
 function AdminOnly({ children }: { children: ReactNode }) {
@@ -88,13 +99,16 @@ export function App() {
         <SessionProvider>
           <BrowserRouter>
             <Routes>
-              <Route path="/" element={<Navigate to="/assets" replace />} />
-              <Route path="/assets" element={<MapPage />} />
-              <Route path="/dashboard" element={<AppShell><PageTitle title="dashboard" /></AppShell>} />
-              <Route path="/categories" element={<AppShell><AdminOnly><PageTitle title="categories" /></AdminOnly></AppShell>} />
-              <Route path="/users" element={<AppShell><AdminOnly><PageTitle title="users" /></AdminOnly></AppShell>} />
-              <Route path="/more" element={<AppShell><AdminOnly><MorePage /></AdminOnly></AppShell>} />
-              <Route path="*" element={<Navigate to="/assets" replace />} />
+              <Route path="/signin" element={<SignIn />} />
+              <Route element={<RequireSignIn />}>
+                <Route path="/" element={<Navigate to="/assets" replace />} />
+                <Route path="/assets" element={<MapPage />} />
+                <Route path="/dashboard" element={<AppShell><PageTitle title="dashboard" /></AppShell>} />
+                <Route path="/categories" element={<AppShell><AdminOnly><PageTitle title="categories" /></AdminOnly></AppShell>} />
+                <Route path="/users" element={<AppShell><AdminOnly><PageTitle title="users" /></AdminOnly></AppShell>} />
+                <Route path="/more" element={<AppShell><AdminOnly><MorePage /></AdminOnly></AppShell>} />
+                <Route path="*" element={<Navigate to="/assets" replace />} />
+              </Route>
             </Routes>
           </BrowserRouter>
         </SessionProvider>

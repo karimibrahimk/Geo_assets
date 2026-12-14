@@ -1,8 +1,10 @@
 import { expect, test } from '@playwright/test';
+import { signedInAs } from './helpers.ts';
 
 // T-03 (FR-050 AC1–AC3, BR-18): Arabic RTL first, English LTR after the switch, kept after a reload; appearance kept.
-// The Viewer navigation check (FR-003 AC2) needs sign-in and is added with T-04; navFor() is unit-tested now.
+// Signed in through the API first (T-04); the Viewer / Admin navigation checks are in auth.spec.ts.
 test('first visit is Arabic RTL; switching gives English LTR and survives a reload', async ({ page }) => {
+  await signedInAs(page, 'VIEWER');
   await page.goto('/dashboard');
   const html = page.locator('html');
   await expect(html).toHaveAttribute('lang', 'ar');
@@ -22,6 +24,7 @@ test('first visit is Arabic RTL; switching gives English LTR and survives a relo
 });
 
 test('appearance switch is kept after a reload', async ({ page }) => {
+  await signedInAs(page, 'VIEWER');
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/dashboard');
   const html = page.locator('html');
@@ -33,6 +36,7 @@ test('appearance switch is kept after a reload', async ({ page }) => {
 });
 
 test('the map page has no top bar; its menu opens the navigation drawer', async ({ page }) => {
+  await signedInAs(page, 'VIEWER');
   await page.goto('/assets');
   await expect(page.getByTestId('topbar')).toHaveCount(0);
   const drawer = page.getByTestId('drawer');
@@ -47,6 +51,7 @@ test('the map page has no top bar; its menu opens the navigation drawer', async 
 });
 
 test('font and icons come from our own origin (ADR-0020)', async ({ page }) => {
+  await signedInAs(page, 'VIEWER');
   const external: string[] = [];
   page.on('request', (r) => {
     if (!r.url().startsWith('http://localhost')) external.push(r.url());

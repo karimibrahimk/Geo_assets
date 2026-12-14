@@ -1,9 +1,10 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { api, onUnauthorized } from './api.ts';
 import type { Role } from './shell/nav.ts';
 
 /**
- * The signed-in user, from `GET /api/me` (tech spec §4). The navigation is built from this role; the server still
- * checks every request. Sign-in, sign-out and the redirect to the sign-in page come with T-04.
+ * The signed-in user (FR-001). `GET /api/me` tells who is signed in; the navigation is built from the role, and the
+ * server still checks every request (BR-02). A 401 "session ended" anywhere sends the user to sign-in (P-09).
  */
 export interface Me {
   id: number;
@@ -15,29 +16,64 @@ export interface Me {
 interface Session {
   me: Me | null;
   loading: boolean;
+  /** True after the server ended the session (sign-in shows "Your session ended"). */
+  ended: boolean;
+  signIn: (username: string, password: string) => Promise<void>;
+  signOut: () => Promise<void>;
+  /** True after the user signed out on purpose: protected pages then go to plain /signin, not ?next=. */
+  signedOut: boolean;
 }
 
-const SessionContext = createContext<Session>({ me: null, loading: true });
+const SessionContext = createContext<Session | null>(null);
 
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const [session, setSession] = useState<Session>({ me: null, loading: true });
+  const [me, setMe] = useState<Me | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [ended, setEnded] = useState(false);
+  const [signedOut, setSignedOut] = useState(false);
+
   useEffect(() => {
     let live = true;
-    fetch('/api/me', { headers: { accept: 'application/json' } })
-      .then(async (res) => (res.ok ? ((await res.json()) as Me) : null))
-      .catch(() => null)
-      .then((me) => {
-        if (live) setSession({ me, loading: false });
-      });
+    api
+      .get<Me>('/api/me', { quiet401: true })
+      .then((user) => live && setMe(user))
+      .catch(() => live && setMe(null))
+      .finally(() => live && setLoading(false));
+    onUnauthorized(() => {
+      setMe(null);
+      setEnded(true);
+    });
     return () => {
       live = false;
+      onUnauthorized(undefined);
     };
   }, []);
-  return <SessionContext.Provider value={session}>{children}</SessionContext.Provider>;
+
+  const signIn = useCallback(async (username: string, password: string) => {
+    const user = await api.post<Me>('/api/session', { username, password }, { quiet401: true });
+    setEnded(false);
+    setSignedOut(false);
+    setMe(user);
+  }, []);
+
+  const signOut = useCallback(async () => {
+    try {
+      await api.delete('/api/session', { quiet401: true });
+    } finally {
+      setEnded(false);
+      setSignedOut(true);
+      setMe(null);
+    }
+  }, []);
+
+  const value = useMemo<Session>(() => ({ me, loading, ended, signIn, signOut, signedOut }), [me, loading, ended, signIn, signOut, signedOut]);
+  return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 
 export function useSession(): Session {
-  return useContext(SessionContext);
+  const value = useContext(SessionContext);
+  if (!value) throw new Error('useSession outside SessionProvider');
+  return value;
 }
 
 /** Avatar initials as in the prototype: first letters of the first two words, without the Arabic article "ال". */

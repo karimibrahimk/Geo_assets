@@ -102,6 +102,6 @@ Statuses per methodology §3.3. Details and evidence: `docs/04-implementation/im
 |---|---|---|---|---|
 | T-01 Runnable skeleton | M0 | — (all) | Done (rebuilt on Node, CR-03) | T-01 |
 | T-02 Database, migrations, seed, builders | M0 | F-02, F-03 | Done (rebuilt on SQLite, CR-03) | T-02 |
-| T-03 App shell, tokens, language, theme | M0 | F-06, F-07 | Done (Viewer-navigation E2E lands with T-04, its test dependency) | |
-| T-04 Sign in and sign out | M0 | F-01 | To do | |
+| T-03 App shell, tokens, language, theme | M0 | F-06, F-07 | Done (Viewer-navigation E2E added with T-04) | |
+| T-04 Sign in and sign out | M0 | F-01 | Done | |
 | T-05 Server guard | M0 | F-01 | To do | |

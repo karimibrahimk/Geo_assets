@@ -11,10 +11,10 @@ Read this first in every new implementation session (methodology §6.8: one sess
 | Skill | `developer` |
 
 ## State
-- **Done (Node.js, CR-03):** T-01 skeleton (`2037623`), T-02 SQLite schema, migrations, seed, builders (`88a1ea1`), T-03 app shell, tokens, AR/EN, light/dark (`9cc01f5`; font and icons by ADR-0020). Evidence in `implementation-notes.md`.
-- **Next:** T-04 sign in / sign out (add the approved `@fastify/cookie`; add the Viewer-navigation E2E left from T-03), then T-05 server guard (end of M0), then M1 and the DEC-57 checkpoint.
+- **Done (Node.js, CR-03):** T-01 skeleton (`2037623`), T-02 SQLite schema, migrations, seed, builders (`88a1ea1`), T-03 app shell, tokens, AR/EN, light/dark (`9cc01f5`; font and icons by ADR-0020), T-04 sign in / sign out (see `git log`). Evidence in `implementation-notes.md`.
+- **Next:** T-05 server guard (8 h idle limit, LastSeenAt, AnyUser / Admin, 403, permission matrix test; also the E2E for the "session ended" banner left from T-04). That ends M0. Then M1 and the DEC-57 checkpoint.
 - **Commands:** `npm run check` (tsc + ESLint + Vitest), `npm run test:e2e`, `npm run dev:server` + `npm run dev`, `npm run cli -- migrate | seed [--assets N] [--users N]`, `npm run build` + `npm start`.
-- **Not approved yet:** `@fastify/multipart` and `sharp` (needed at T-21). `@fastify/cookie` is approved, add it at T-04.
+- **Not approved yet:** `@fastify/multipart` and `sharp` (needed at T-21).
 - **Open:** the Node runtime for delivery (24 or 26 LTS) is decided before release; development stays on Node 22.23. The senior manager's review of the plan: ask the user whether it is done; the exported PDF predates CR-03.
 - **Left on the machine from the .NET build:** LocalDB databases `GeoAssets`, `GeoAssets_E2E`, `GeoAssets_Design` (unused now; drop only with the user's OK).
 
