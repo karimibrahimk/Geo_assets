@@ -7,6 +7,7 @@ import { buildApp } from '../../../src/server/app.ts';
 import { loadConfig, type Config } from '../../../src/server/config.ts';
 import { migrate, openDb, type Db } from '../../../src/server/db/database.ts';
 import { systemClock, type Clock } from '../../../src/server/domain/clock.ts';
+import { loadKsaBorder, type KsaBorder } from '../../../src/server/domain/ksa-border.ts';
 import { createLogger, flushLogger } from '../../../src/server/logging/logger.ts';
 import { TestData } from '../../../src/server/testing/test-data.ts';
 
@@ -28,6 +29,9 @@ export interface TestOptions {
   clock?: Clock;
   config?: Partial<Config>;
 }
+
+/** The border file is 3 MB: parsed once per test file, not once per app. */
+let border: KsaBorder | undefined;
 
 export function tempFolder(): { root: string; remove: () => void } {
   const root = mkdtempSync(join(tmpdir(), 'geoassets-test-'));
@@ -53,7 +57,7 @@ export async function startTestApp(options: TestOptions = {}): Promise<TestApp> 
   const db = openDb(config.dbPath);
   migrate(db);
   const logger: Logger = await createLogger(config.logDir, false);
-  const app = await buildApp({ config, logger, db, clock });
+  const app = await buildApp({ config, logger, db, clock, border: (border ??= loadKsaBorder(config.ksaBorderPath)) });
   await app.ready();
 
   return {

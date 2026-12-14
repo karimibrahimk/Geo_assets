@@ -1,0 +1,653 @@
+{
+ "source": "Destination points on a sphere of radius 6371008.8 m: 9.9 / 10.0 / 10.1 m in 8 directions at latitudes 16.9 / 24.7 / 31.3 (ADR-0018). within = distance <= 10.0 m after rounding to 0.1 m. Coordinates rounded to 7 decimals, as stored.",
+ "cases": [
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.900089,
+   "otherLng": 46,
+   "metres": 9.9,
+   "bearing": 0,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.900063,
+   "otherLng": 46.0000658,
+   "metres": 9.9,
+   "bearing": 45,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.9,
+   "otherLng": 46.0000931,
+   "metres": 9.9,
+   "bearing": 90,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.899937,
+   "otherLng": 46.0000658,
+   "metres": 9.9,
+   "bearing": 135,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.899911,
+   "otherLng": 46,
+   "metres": 9.9,
+   "bearing": 180,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.899937,
+   "otherLng": 45.9999342,
+   "metres": 9.9,
+   "bearing": 225,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.9,
+   "otherLng": 45.9999069,
+   "metres": 9.9,
+   "bearing": 270,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.900063,
+   "otherLng": 45.9999342,
+   "metres": 9.9,
+   "bearing": 315,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.9000899,
+   "otherLng": 46,
+   "metres": 10,
+   "bearing": 0,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.9000636,
+   "otherLng": 46.0000665,
+   "metres": 10,
+   "bearing": 45,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.9,
+   "otherLng": 46.000094,
+   "metres": 10,
+   "bearing": 90,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.8999364,
+   "otherLng": 46.0000665,
+   "metres": 10,
+   "bearing": 135,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.8999101,
+   "otherLng": 46,
+   "metres": 10,
+   "bearing": 180,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.8999364,
+   "otherLng": 45.9999335,
+   "metres": 10,
+   "bearing": 225,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.9,
+   "otherLng": 45.999906,
+   "metres": 10,
+   "bearing": 270,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.9000636,
+   "otherLng": 45.9999335,
+   "metres": 10,
+   "bearing": 315,
+   "within": true
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.9000908,
+   "otherLng": 46,
+   "metres": 10.1,
+   "bearing": 0,
+   "within": false
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.9000642,
+   "otherLng": 46.0000671,
+   "metres": 10.1,
+   "bearing": 45,
+   "within": false
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.9,
+   "otherLng": 46.0000949,
+   "metres": 10.1,
+   "bearing": 90,
+   "within": false
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.8999358,
+   "otherLng": 46.0000671,
+   "metres": 10.1,
+   "bearing": 135,
+   "within": false
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.8999092,
+   "otherLng": 46,
+   "metres": 10.1,
+   "bearing": 180,
+   "within": false
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.8999358,
+   "otherLng": 45.9999329,
+   "metres": 10.1,
+   "bearing": 225,
+   "within": false
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.9,
+   "otherLng": 45.9999051,
+   "metres": 10.1,
+   "bearing": 270,
+   "within": false
+  },
+  {
+   "lat": 16.9,
+   "lng": 46,
+   "otherLat": 16.9000642,
+   "otherLng": 45.9999329,
+   "metres": 10.1,
+   "bearing": 315,
+   "within": false
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.700089,
+   "otherLng": 46,
+   "metres": 9.9,
+   "bearing": 0,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.700063,
+   "otherLng": 46.0000693,
+   "metres": 9.9,
+   "bearing": 45,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.7,
+   "otherLng": 46.000098,
+   "metres": 9.9,
+   "bearing": 90,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.699937,
+   "otherLng": 46.0000693,
+   "metres": 9.9,
+   "bearing": 135,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.699911,
+   "otherLng": 46,
+   "metres": 9.9,
+   "bearing": 180,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.699937,
+   "otherLng": 45.9999307,
+   "metres": 9.9,
+   "bearing": 225,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.7,
+   "otherLng": 45.999902,
+   "metres": 9.9,
+   "bearing": 270,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.700063,
+   "otherLng": 45.9999307,
+   "metres": 9.9,
+   "bearing": 315,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.7000899,
+   "otherLng": 46,
+   "metres": 10,
+   "bearing": 0,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.7000636,
+   "otherLng": 46.00007,
+   "metres": 10,
+   "bearing": 45,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.7,
+   "otherLng": 46.000099,
+   "metres": 10,
+   "bearing": 90,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.6999364,
+   "otherLng": 46.00007,
+   "metres": 10,
+   "bearing": 135,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.6999101,
+   "otherLng": 46,
+   "metres": 10,
+   "bearing": 180,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.6999364,
+   "otherLng": 45.99993,
+   "metres": 10,
+   "bearing": 225,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.7,
+   "otherLng": 45.999901,
+   "metres": 10,
+   "bearing": 270,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.7000636,
+   "otherLng": 45.99993,
+   "metres": 10,
+   "bearing": 315,
+   "within": true
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.7000908,
+   "otherLng": 46,
+   "metres": 10.1,
+   "bearing": 0,
+   "within": false
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.7000642,
+   "otherLng": 46.0000707,
+   "metres": 10.1,
+   "bearing": 45,
+   "within": false
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.7,
+   "otherLng": 46.0001,
+   "metres": 10.1,
+   "bearing": 90,
+   "within": false
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.6999358,
+   "otherLng": 46.0000707,
+   "metres": 10.1,
+   "bearing": 135,
+   "within": false
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.6999092,
+   "otherLng": 46,
+   "metres": 10.1,
+   "bearing": 180,
+   "within": false
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.6999358,
+   "otherLng": 45.9999293,
+   "metres": 10.1,
+   "bearing": 225,
+   "within": false
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.7,
+   "otherLng": 45.9999,
+   "metres": 10.1,
+   "bearing": 270,
+   "within": false
+  },
+  {
+   "lat": 24.7,
+   "lng": 46,
+   "otherLat": 24.7000642,
+   "otherLng": 45.9999293,
+   "metres": 10.1,
+   "bearing": 315,
+   "within": false
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.300089,
+   "otherLng": 46,
+   "metres": 9.9,
+   "bearing": 0,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.300063,
+   "otherLng": 46.0000737,
+   "metres": 9.9,
+   "bearing": 45,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.3,
+   "otherLng": 46.0001042,
+   "metres": 9.9,
+   "bearing": 90,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.299937,
+   "otherLng": 46.0000737,
+   "metres": 9.9,
+   "bearing": 135,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.299911,
+   "otherLng": 46,
+   "metres": 9.9,
+   "bearing": 180,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.299937,
+   "otherLng": 45.9999263,
+   "metres": 9.9,
+   "bearing": 225,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.3,
+   "otherLng": 45.9998958,
+   "metres": 9.9,
+   "bearing": 270,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.300063,
+   "otherLng": 45.9999263,
+   "metres": 9.9,
+   "bearing": 315,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.3000899,
+   "otherLng": 46,
+   "metres": 10,
+   "bearing": 0,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.3000636,
+   "otherLng": 46.0000744,
+   "metres": 10,
+   "bearing": 45,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.3,
+   "otherLng": 46.0001053,
+   "metres": 10,
+   "bearing": 90,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.2999364,
+   "otherLng": 46.0000744,
+   "metres": 10,
+   "bearing": 135,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.2999101,
+   "otherLng": 46,
+   "metres": 10,
+   "bearing": 180,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.2999364,
+   "otherLng": 45.9999256,
+   "metres": 10,
+   "bearing": 225,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.3,
+   "otherLng": 45.9998947,
+   "metres": 10,
+   "bearing": 270,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.3000636,
+   "otherLng": 45.9999256,
+   "metres": 10,
+   "bearing": 315,
+   "within": true
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.3000908,
+   "otherLng": 46,
+   "metres": 10.1,
+   "bearing": 0,
+   "within": false
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.3000642,
+   "otherLng": 46.0000752,
+   "metres": 10.1,
+   "bearing": 45,
+   "within": false
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.3,
+   "otherLng": 46.0001063,
+   "metres": 10.1,
+   "bearing": 90,
+   "within": false
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.2999358,
+   "otherLng": 46.0000752,
+   "metres": 10.1,
+   "bearing": 135,
+   "within": false
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.2999092,
+   "otherLng": 46,
+   "metres": 10.1,
+   "bearing": 180,
+   "within": false
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.2999358,
+   "otherLng": 45.9999248,
+   "metres": 10.1,
+   "bearing": 225,
+   "within": false
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.3,
+   "otherLng": 45.9998937,
+   "metres": 10.1,
+   "bearing": 270,
+   "within": false
+  },
+  {
+   "lat": 31.3,
+   "lng": 46,
+   "otherLat": 31.3000642,
+   "otherLng": 45.9999248,
+   "metres": 10.1,
+   "bearing": 315,
+   "within": false
+  }
+ ]
+}

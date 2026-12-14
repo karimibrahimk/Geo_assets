@@ -7,7 +7,7 @@ import { rules, type TextRule } from './rules.ts';
  */
 export interface FieldIssue {
   field: string;
-  code: 'REQUIRED' | 'TOO_SHORT' | 'TOO_LONG' | 'FORMAT' | 'INVALID_ROLE';
+  code: 'REQUIRED' | 'TOO_SHORT' | 'TOO_LONG' | 'FORMAT' | 'INVALID_ROLE' | 'INVALID_CATEGORY' | 'INVALID_STATUS' | 'OUTSIDE_KSA' | 'RANGE';
   params?: { min: number; max: number };
 }
 
@@ -19,7 +19,7 @@ export const lengthOf = (text: string): number => [...text].length;
 
 export const normaliseName = (value: unknown): string => (typeof value === 'string' ? value.trim() : '');
 
-function checkText(field: string, value: string, rule: TextRule, trimmedRequired: boolean): FieldIssue | undefined {
+export function checkText(field: string, value: string, rule: TextRule, trimmedRequired: boolean): FieldIssue | undefined {
   if (trimmedRequired && value === '') return { field, code: 'REQUIRED' };
   const length = lengthOf(value);
   const params = { min: rule.min, max: rule.max };

@@ -13,6 +13,8 @@ import { SignInThrottle } from './auth/throttle.ts';
 import { installGuard, type RouteEntry } from './auth/guard.ts';
 import { authRoutes, cookieOptions } from './routes/auth.ts';
 import { healthRoutes } from './routes/health.ts';
+import { assetRoutes } from './routes/assets.ts';
+import { loadKsaBorder, type KsaBorder } from './domain/ksa-border.ts';
 import { categoryRoutes } from './routes/categories.ts';
 import { userRoutes } from './routes/users.ts';
 
@@ -28,13 +30,15 @@ export interface AppDeps {
   logger: Logger;
   db: Db;
   clock: Clock;
+  /** The KSA border (ADR-0006); loaded from the configured file when not given. */
+  border?: KsaBorder;
 }
 
 /**
  * One process serves the JSON API under /api and the built SPA (ADR-0001, ADR-0019).
  * Every error leaves as a problem with `code` and `traceId` (P-08).
  */
-export async function buildApp({ config, logger, db, clock }: AppDeps): Promise<FastifyInstance> {
+export async function buildApp({ config, logger, db, clock, border }: AppDeps): Promise<FastifyInstance> {
   // ADR-0014: the app refuses to start while a migration is pending, and says why.
   const pending = pendingMigrations(db);
   if (pending.length > 0) {
@@ -42,6 +46,9 @@ export async function buildApp({ config, logger, db, clock }: AppDeps): Promise<
     throw new Error(`The database has pending migrations (${pending.join(', ')}). Run 'migrate' first.`);
   }
   logger.info({ event: LogEvents.MigrationsChecked }, 'Migrations checked');
+
+  const ksa = border ?? loadKsaBorder(config.ksaBorderPath);
+  logger.info({ event: LogEvents.BorderLoaded }, 'KSA border loaded');
 
   const app = Fastify({
     loggerInstance: logger as FastifyBaseLogger,
@@ -87,6 +94,7 @@ export async function buildApp({ config, logger, db, clock }: AppDeps): Promise<
       authRoutes(api, { db, clock, throttle });
       userRoutes(api, { db, clock });
       categoryRoutes(api, { db, clock });
+      assetRoutes(api, { db, clock, border: ksa });
       if (config.testRoutes) {
         // Built from a variable so the compiler neither follows nor emits it: the delivery build has no testing/ folder.
         const ext = import.meta.url.endsWith('.ts') ? '.ts' : '.js';

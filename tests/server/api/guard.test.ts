@@ -24,6 +24,12 @@ const EXPECTED: Record<string, Access> = {
   'POST /api/categories': 'admin',
   'PATCH /api/categories/:id': 'admin',
   'DELETE /api/categories/:id': 'admin',
+  'GET /api/assets': 'user',
+  'GET /api/assets/:id': 'user',
+  'POST /api/assets': 'admin',
+  'PATCH /api/assets/:id': 'admin',
+  'POST /api/assets/:id/archive': 'admin',
+  'POST /api/assets/nearby-check': 'admin',
 };
 
 type Caller = 'anonymous' | 'viewer' | 'admin' | 'deactivated';
