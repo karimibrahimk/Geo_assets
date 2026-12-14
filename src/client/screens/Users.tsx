@@ -6,8 +6,9 @@ import { useSession } from '../session.tsx';
 import { checkFullName, checkPassword, checkRole, checkUsername, normaliseName, type RoleValue } from '../../common/user-rules.ts';
 
 /**
- * SCR-09 users (Admin only): list and add (T-06: FR-004, FR-002 AC1). Edit, deactivate and reset password join in
- * T-07…T-09. Field errors use a red border, `aria-describedby`, and focus moves to the first invalid field (D-09).
+ * SCR-09 users (Admin only): list and add (T-06: FR-004, FR-002 AC1), edit name and role (T-07: FR-005),
+ * deactivate / reactivate (T-08: FR-006) and reset password (T-09: FR-007). The own row has no role / deactivate / reset
+ * actions (BR-03); the server refuses them anyway. Field errors use a red border, `aria-describedby`, and focus moves to the first invalid field (D-09).
  * There is no email or mobile field (FR-004 AC4) and no delete (FR-009).
  */
 export interface UserRow {
@@ -134,12 +135,187 @@ function AddUserDialog({ onClose, onCreated }: { onClose: () => void; onCreated:
   );
 }
 
+/** Business refusals that are not a field error (BR-03, P-04): one message each. */
+function refusalFor(err: unknown): TextKey | null {
+  if (!(err instanceof ApiError)) return err instanceof OfflineError ? null : 'serverError';
+  if (err.code === 'LAST_ADMIN') return 'lastAdmin';
+  if (err.code === 'SELF_ACTION') return 'selfAction';
+  if (err.code === 'STALE') return 'stale';
+  return 'serverError';
+}
+
+function Actions({ busy, label, onClose, danger }: { busy: boolean; label: string; onClose: () => void; danger?: boolean }) {
+  const { t } = useI18n();
+  return (
+    <div className="actions">
+      <button className={danger ? 'btn danger' : 'btn primary'} disabled={busy} aria-busy={busy} data-testid="dialog-confirm">
+        {label}
+      </button>
+      <button type="button" className="btn" onClick={onClose}>
+        {t('close')}
+      </button>
+    </div>
+  );
+}
+
+interface ChangeProps {
+  user: UserRow;
+  onClose: () => void;
+  /** `stale` is true when the record changed under the Admin: the list is read again and the dialog closes. */
+  onDone: (message: TextKey, stale?: boolean) => void;
+}
+
+function EditUserDialog({ user, self, onClose, onDone }: ChangeProps & { self: boolean }) {
+  const { t } = useI18n();
+  const [fullName, setFullName] = useState(user.fullName);
+  const [role, setRole] = useState<RoleValue>(user.role);
+  const [errors, setErrors] = useState<Errors>({});
+  const [busy, setBusy] = useState(false);
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    const local = fromIssues([checkFullName(normaliseName(fullName))].filter((i) => i !== undefined));
+    setErrors(local);
+    if (local.fullName) return document.getElementById('en')?.focus();
+    setBusy(true);
+    try {
+      await api.patch(`/api/users/${user.id}`, { fullName, role, version: user.version });
+      onDone('userSaved');
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 400 && err.errors.length > 0) setErrors(fromIssues(err.errors));
+      else if (err instanceof ApiError && err.code === 'STALE') onDone('stale', true);
+      else {
+        const form = refusalFor(err);
+        if (form) setErrors({ form });
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog title={t('edit')} onClose={onClose} label="edit-dialog">
+      <form onSubmit={submit} noValidate data-testid="edit-form">
+        <div className="field">
+          <span className="lbl">{t('username')}</span>
+          <div className="num" data-testid="edit-username">
+            {user.username}
+          </div>
+        </div>
+        <div className={errors.fullName ? 'field invalid' : 'field'}>
+          <div className="row">
+            <label htmlFor="en">{t('fullName')} *</label>
+            <span className="hint">{[...fullName].length}/100</span>
+          </div>
+          <input id="en" name="fullName" autoComplete="off" value={fullName} onChange={(e) => setFullName(e.target.value)} aria-invalid={errors.fullName ? true : undefined} aria-describedby={errors.fullName ? 'en-err' : undefined} />
+          {errors.fullName && (
+            <div className="err-text" id="en-err">
+              {t(errors.fullName)}
+            </div>
+          )}
+        </div>
+        <div className="field">
+          <label htmlFor="er">{t('role')}</label>
+          {self ? (
+            <div data-testid="edit-role-fixed">{t(user.role === 'ADMIN' ? 'admin' : 'viewer')}</div>
+          ) : (
+            <select id="er" name="role" value={role} onChange={(e) => setRole(e.target.value as RoleValue)}>
+              <option value="VIEWER">{t('viewer')}</option>
+              <option value="ADMIN">{t('admin')}</option>
+            </select>
+          )}
+        </div>
+        <div className="err-text" role="alert" data-testid="dialog-error">
+          {errors.form ? t(errors.form) : ''}
+        </div>
+        <Actions busy={busy} label={t('save')} onClose={onClose} />
+      </form>
+    </Dialog>
+  );
+}
+
+function ResetPasswordDialog({ user, onClose, onDone }: ChangeProps) {
+  const { t } = useI18n();
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState<Errors>({});
+  const [busy, setBusy] = useState(false);
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    const local = fromIssues([checkPassword(password)].filter((i) => i !== undefined));
+    setErrors(local);
+    if (local.password) return document.getElementById('rp')?.focus();
+    setBusy(true);
+    try {
+      await api.post(`/api/users/${user.id}/password`, { password, version: user.version });
+      onDone('pwReset');
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 400 && err.errors.length > 0) setErrors(fromIssues(err.errors));
+      else if (err instanceof ApiError && err.code === 'STALE') onDone('stale', true);
+      else {
+        const form = refusalFor(err);
+        if (form) setErrors({ form });
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog title={`${t('resetPw')} — ${user.username}`} onClose={onClose} label="password-dialog">
+      <form onSubmit={submit} noValidate data-testid="password-form">
+        <div className={errors.password ? 'field invalid' : 'field'}>
+          <label htmlFor="rp">{t('newPw')} *</label>
+          <input id="rp" name="password" type="password" dir="ltr" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={errors.password ? true : undefined} aria-describedby={errors.password ? 'rp-err' : undefined} />
+          <div className="hint">{t('pwRule')}</div>
+          {errors.password && (
+            <div className="err-text" id="rp-err">
+              {t(errors.password)}
+            </div>
+          )}
+        </div>
+        <div className="err-text" role="alert" data-testid="dialog-error">
+          {errors.form ? t(errors.form) : ''}
+        </div>
+        <Actions busy={busy} label={t('save')} onClose={onClose} />
+      </form>
+    </Dialog>
+  );
+}
+
+function DeactivateDialog({ user, onClose, onDone }: ChangeProps) {
+  const { t } = useI18n();
+  const [error, setError] = useState<TextKey | null>(null);
+  const [busy, setBusy] = useState(false);
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    setBusy(true);
+    try {
+      await api.post(`/api/users/${user.id}/active`, { active: false, version: user.version });
+      onDone('userDeactivated');
+    } catch (err) {
+      if (err instanceof ApiError && err.code === 'STALE') onDone('stale', true);
+      else setError(refusalFor(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Dialog title={t('deactivate')} onClose={onClose} label="deactivate-dialog">
+      <form onSubmit={submit} data-testid="deactivate-form">
+        <p>{t('deactQ').replace('{name}', user.fullName)}</p>
+        <div className="err-text" role="alert" data-testid="dialog-error">
+          {error ? t(error) : ''}
+        </div>
+        <Actions busy={busy} label={t('deactivate')} onClose={onClose} danger />
+      </form>
+    </Dialog>
+  );
+}
+
 export function Users() {
   const { t } = useI18n();
   const { me } = useSession();
   const [users, setUsers] = useState<UserRow[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [dialog, setDialog] = useState<{ kind: 'edit' | 'password' | 'deactivate'; user: UserRow } | null>(null);
   const [notice, setNotice] = useState('');
 
   // `reloads` is bumped to read the list again (after an add, or on retry).
@@ -159,6 +335,16 @@ export function Users() {
     };
   }, [reloads]);
   const reload = () => setReloads((n) => n + 1);
+
+  const reactivate = async (u: UserRow) => {
+    try {
+      await api.post('/api/users/' + u.id + '/active', { active: true, version: u.version });
+      setNotice(t('userReactivated'));
+    } catch (err) {
+      setNotice(t(err instanceof ApiError && err.code === 'STALE' ? 'stale' : 'serverError'));
+    }
+    reload();
+  };
 
   return (
     <div className="page" data-testid="users-page">
@@ -191,6 +377,9 @@ export function Users() {
                 <th>{t('fullName')}</th>
                 <th>{t('role')}</th>
                 <th>{t('accStatus')}</th>
+                <th>
+                  <span className="sr-only">{t('actions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -202,12 +391,44 @@ export function Users() {
                   <td data-label={t('fullName')}>{u.fullName}</td>
                   <td data-label={t('role')}>{t(u.role === 'ADMIN' ? 'admin' : 'viewer')}</td>
                   <td data-label={t('accStatus')}>{u.active ? t('active') : <span style={{ color: 'var(--danger)' }}>{t('inactive')}</span>}</td>
+                  <td className="acts">
+                    <button className="btn sm" onClick={() => setDialog({ kind: 'edit', user: u })} data-testid={`edit-${u.username}`}>
+                      {t('edit')}
+                    </button>{' '}
+                    {u.id !== me?.id && (
+                      <>
+                        <button className="btn sm" onClick={() => setDialog({ kind: 'password', user: u })} data-testid={`pw-${u.username}`}>
+                          {t('resetPw')}
+                        </button>{' '}
+                        {u.active ? (
+                          <button className="btn sm" onClick={() => setDialog({ kind: 'deactivate', user: u })} data-testid={`off-${u.username}`}>
+                            {t('deactivate')}
+                          </button>
+                        ) : (
+                          <button className="btn sm" onClick={() => void reactivate(u)} data-testid={`on-${u.username}`}>
+                            {t('reactivate')}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
+      {dialog && (() => {
+        const done = (message: TextKey) => {
+          setDialog(null);
+          setNotice(t(message));
+          reload();
+        };
+        const props = { user: dialog.user, onClose: () => setDialog(null), onDone: done };
+        if (dialog.kind === 'edit') return <EditUserDialog {...props} self={dialog.user.id === me?.id} />;
+        if (dialog.kind === 'password') return <ResetPasswordDialog {...props} />;
+        return <DeactivateDialog {...props} />;
+      })()}
       {adding && (
         <AddUserDialog
           onClose={() => setAdding(false)}

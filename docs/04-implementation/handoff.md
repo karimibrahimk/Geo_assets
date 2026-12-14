@@ -10,12 +10,12 @@ Read this first in every new implementation session (methodology §6.8: one sess
 | Sources of truth | `docs/03-planning/technical-spec.md` v0.3 (§4a patterns P-01…P-14; read every .NET name through the ADR-0019 table), `docs/03-planning/tasks.md` v0.3, `docs/adr/`, `docs/traceability-matrix.md` |
 | Skill | `developer` |
 
-## State (end of session 2026-12-14)
-- **Done (Node.js, CR-03), M0 complete:** T-01 skeleton (`2037623`), T-02 SQLite schema, migrations, seed, builders (`88a1ea1`), T-03 app shell, tokens, AR/EN, light/dark (`9cc01f5`; ADR-0020), T-04 sign in / sign out (`28f6ede`), T-05 server guard and permission matrix (`5a88e81`). Evidence in `implementation-notes.md`.
-- **Suite at hand-off:** `npm run check` → Vitest 93 passed; `npm run test:e2e` → 14 passed (each run 3 times, all green).
-- **Measured pace (M0):** about 1.2 h wall time against the 2.6 h estimate (`node scripts/measure-session.cjs <transcript>`). Not yet a basis for re-planning: M0 was a rebuild, and the formal re-forecast is the DEC-57 checkpoint after M1. Remaining by the plan: about 18 h (implementation 10.9 h + QA 3.5 h + bugs 2.5 h + release 1 h).
-- **First thing in the next session:** ask the user to decide the DEC-56 question: **M1 in sequence (recommended: gives clean numbers for the DEC-57 checkpoint) or the two parallel lanes now** (below).
-- **Then M1:** T-06 users list and create → T-07 edit name and role → T-08 deactivate / reactivate (last-Admin guard; delete the user's sessions in the same transaction) → T-09 reset password. Then the DEC-57 checkpoint.
+## State (2026-12-14, M1 done)
+- **Done (Node.js, CR-03):** M0 (T-01…T-05, see `implementation-notes.md`) and **M1 (T-06…T-09)**: users list / create (`cfb1fd7`), edit, deactivate / reactivate, reset password (one commit).
+- **DEC-56 decided by the user: M1 in sequence** (done).
+- **Suite at hand-off:** `npm run check` → Vitest 125 passed; `npm run test:e2e` → 30 passed (3 runs, green).
+- **Next:** the **DEC-57 checkpoint** (below): run `node scripts/measure-session.cjs <transcript>` over the M0 and M1 sessions, fill in actual vs estimate, re-forecast if > 1.2, tell the BO. Then M2 (T-10 categories).
+- **New in M1:** `components/Dialog.tsx` (native dialog, reuse it), `common/user-rules.ts` (shared field rules), `domain/users.ts` (P-04 version check and the last-Admin count inside `inTransaction`), blocklist `src/server/data/common-passwords.json` (SecLists, MIT).
 
 ## Conventions set in M0 (follow them in every new task)
 - **Every `/api` route** declares `{ config: { access: 'public' | 'user' | 'admin' } }`. The app does not start without it. Add each new route to `EXPECTED` in `tests/server/api/guard.test.ts`. The matrix test then checks it for anonymous, Viewer, Admin and deactivated callers.
@@ -26,7 +26,6 @@ Read this first in every new implementation session (methodology §6.8: one sess
 - **Per task:** red → green → `npm run check` + `npm run test:e2e` → implementation-notes section with evidence → matrix row Done → commit `T-xx: … (F-xx, FR-xxx)` with the Co-Authored-By line.
 
 ## Decisions waiting for the user
-- DEC-56: M1 in sequence or parallel lanes now (above).
 - `@fastify/multipart` and `sharp`, needed at T-21: not approved yet (ask before installing).
 - Esri account for T-39 (DEC-55 approved; the account is not opened yet).
 - The Node runtime for delivery (24 or 26 LTS), before release; development stays on Node 22.23.

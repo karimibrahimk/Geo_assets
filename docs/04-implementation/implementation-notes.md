@@ -199,6 +199,27 @@ stays in git history (`cbfbbe0`, `bee29ab`). Kept unchanged: `src/client`, `shar
 - Edit, deactivate and reset-password actions are not on the screen yet: they come with T-07…T-09 (the matrix keeps FR-005…FR-007 open).
 - Defect caught by the linter before commit: loading state set inside an effect (react-hooks rule) → loading moved into the effect with a `reloads` counter.
 
+## T-07, T-08, T-09 — Edit, deactivate / reactivate, reset password (2026-12-14)
+
+**Built** (one slice, one commit: the three tasks share `domain/users.ts`, `routes/users.ts` and `Users.tsx`)
+- T-07 `PATCH /api/users/:id` `{fullName, role, version}`: the body has no username. Own role change → `409 SELF_ACTION` (own name change is allowed, as in the approved prototype). Admin → Viewer checks the last active Admin inside the write transaction.
+- T-08 `POST /api/users/:id/active` `{active, version}`: own deactivation → `SELF_ACTION`; the last active Admin → `409 LAST_ADMIN`; the user's sessions are deleted in the same transaction. Reactivation only sets the flag. There is no DELETE route (404).
+- T-09 `POST /api/users/:id/password` `{password, version}`: same policy as create; own reset → `SELF_ACTION`; the target's sessions are kept; the log (event 4004) has who and whom, never the password.
+- P-04: every change checks `Version` (`UPDATE … WHERE Version = ?`) → `409 STALE`; the screen shows a short message and refreshes the list (the full StaleDialog is T-37).
+- P-05 on SQLite: `BEGIN IMMEDIATE` serialises writers, so the count of other active Admins and the update are one atomic step (ADR-0019 mapping of Serializable). Password hashing runs before the transaction.
+- SCR-09: Edit, Reset password, Deactivate (confirm dialog) and Reactivate (direct) actions. The own row shows only Edit, with the role fixed text. New codes `SELF_ACTION`, `LAST_ADMIN`, `STALE`; log events 4001–4004.
+
+**Evidence**
+| Check | Result |
+|---|---|
+| `npm run check` | tsc + ESLint clean; Vitest **125 passed** (new `users-manage.test.ts`, 20): FR-005 AC1/AC3/AC4/AC5 (101 chars keeps the old value), role change applies at the next request (AC2), STALE, 404, 400; FR-006 AC1/AC3 sign-in off / on with the old password, sessions deleted and the open session gets 401, own deactivation refused, LAST_ADMIN, no DELETE / PUT; **parallel**: two Admins deactivate each other ×5 and demote each other ×5 → exactly one active Admin remains; FR-007 AC1/AC2/AC4, policy refusals change nothing, sessions kept, no password in the log; a Viewer gets 403 on all three routes. Guard matrix covers the 3 new routes. |
+| `npm run test:e2e` | **30 passed**, 3 runs in a row. New `users-manage.spec.ts` (8): edit name and role with read-only username; 101 chars + focus; own row has no role field / deactivate / reset and the server refuses them; deactivate with confirmation then reactivate with the old password; no delete control; reset password (short refused, old fails, new works); stale edit → message, list refreshed, nothing overwritten; open session of a deactivated user gets 401. |
+
+**Deviations and choices**
+- **LAST_ADMIN is not reachable through the API by a single caller:** the caller is itself an active Admin and the target is someone else, so another active Admin always exists. The rule is tested at the service level with an actor that is not an active Admin (FR-006 AC5, BR-03) and by the parallel tests. QA should treat FR-006 AC5 as API/service-verified.
+- The three tasks were committed together, not one by one (shared files); the matrix rows are marked Done together.
+- Lint caught two non-null assertions in the E2E test; replaced by defaults.
+
 ## Tooling fix — measure-session script renamed to `.cjs` (2026-12-14)
 - `package.json` has `"type": "module"` since T-01 (Node). The CommonJS script `scripts/measure-session.js` then failed with "require is not defined".
 - It is renamed to `scripts/measure-session.cjs`; the content is unchanged. References in CLAUDE.md, methodology, tech spec, tasks, readiness report, the tech-planner skill and the hand-off now use the new name. This is a path change only; no rule or number changed.

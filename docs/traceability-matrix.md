@@ -105,4 +105,7 @@ Statuses per methodology §3.3. Details and evidence: `docs/04-implementation/im
 | T-03 App shell, tokens, language, theme | M0 | F-06, F-07 | Done (Viewer-navigation E2E added with T-04) | |
 | T-04 Sign in and sign out | M0 | F-01 | Done | |
 | T-05 Server guard | M0 | F-01 | Done | |
-| T-06 Users list and create user | M1 | F-01 | Done | |
+| T-06 Users list and create user | M1 | F-01 | Done | T-06 |
+| T-07 Edit name and role | M1 | F-01 | Done | |
+| T-08 Deactivate and reactivate (last-Admin guard) | M1 | F-01 | Done | |
+| T-09 Reset password | M1 | F-01 | Done | |

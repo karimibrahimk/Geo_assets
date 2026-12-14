@@ -323,3 +323,5 @@ dialog h2{margin:0 0 8px;font-weight:800;font-size:17px;display:flex;align-items
   table.stack td[data-label]::before{content:attr(data-label) ': ';color:var(--text-2);font-size:11px}
   .acts{display:flex!important;flex-wrap:wrap;gap:6px}
 }
+
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}

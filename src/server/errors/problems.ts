@@ -10,6 +10,12 @@ export const ErrorCodes = {
   SessionEnded: 'SESSION_ENDED',
   Forbidden: 'FORBIDDEN',
   Duplicate: 'DUPLICATE',
+  /** BR-03: an Admin cannot change their own role, deactivate or reset their own account (409). */
+  SelfAction: 'SELF_ACTION',
+  /** BR-03: the action would leave no active Admin (409). */
+  LastAdmin: 'LAST_ADMIN',
+  /** P-04: the record changed since it was read (409). */
+  Stale: 'STALE',
 } as const;
 
 export interface FieldError {
