@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <AssemblyName>GeoAssets</AssemblyName>
+    <RootNamespace>GeoAssets.Api</RootNamespace>
+    <UserSecretsId>geoassets-api</UserSecretsId>
+  </PropertyGroup>
+
+  <!-- Test-only endpoints (P-13) are compiled only in Debug; the Release build does not contain them (checked in T-32). -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DefineConstants>$(DefineConstants);TEST_ENDPOINTS</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="GeoAssets.Tests" />
+  </ItemGroup>
+
+  <!-- Shared rules (P-14): one file read by C# and TypeScript. -->
+  <ItemGroup>
+    <Content Include="..\..\shared\rules.json" Link="shared\rules.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+  </ItemGroup>
+
+</Project>

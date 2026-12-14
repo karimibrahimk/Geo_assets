@@ -21,3 +21,15 @@ build/
 
 # Reference spec from an earlier team project — local only, not published
 chart-to-map-prompt.md
+
+# Build output and local data (Phase 04)
+bin/
+obj/
+src/GeoAssets.Api/wwwroot/
+src/GeoAssets.Api/logs/
+logs/
+data/images/
+test-results/
+playwright-report/
+*.tsbuildinfo
+appsettings.Production.json
