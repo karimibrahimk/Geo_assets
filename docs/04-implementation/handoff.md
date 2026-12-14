@@ -5,21 +5,25 @@ Read this first in every new implementation session (methodology §6.8: one sess
 | | |
 |---|---|
 | Updated | 2026-12-14 |
-| Gate | **G3 approved** (DEC-53). Implementation may start |
+| Gate | **G3 approved** (DEC-53). **CR-03 approved** (DEC-59): back end Node.js + Fastify + SQLite (ADR-0019) |
 | Rules for the build | DEC-56 (parallel agents only where measured as worth it), DEC-57 (checkpoint after M0 + M1; no gate skipped), DEC-58 (changes documented; evidence before Done; bug closed only after retest) |
-| Sources of truth | `docs/03-planning/technical-spec.md` (§4a patterns P-01…P-14), `docs/03-planning/tasks.md`, `docs/adr/`, `docs/traceability-matrix.md` |
+| Sources of truth | `docs/03-planning/technical-spec.md` v0.3 (§4a patterns P-01…P-14; read every .NET name through the ADR-0019 table), `docs/03-planning/tasks.md` v0.3, `docs/adr/`, `docs/traceability-matrix.md` |
 | Skill | `developer` |
 
 ## State
-- **Done:** nothing built yet.
-- **Next:** M0, run sequentially: T-01 → T-02 → T-03 → T-04 → T-05. These are foundation tasks that every other task depends on, so M0 is not parallel.
+- **Done (Node.js, CR-03):** T-01 skeleton (`2037623`), T-02 SQLite schema, migrations, seed, builders (`88a1ea1`). Evidence in `implementation-notes.md`.
+- **Next:** T-03 app shell. **Blocked** until the user approves the font and icon packages `@fontsource/tajawal` (OFL-1.1) and `bootstrap-icons` (MIT); record the decision as its own ADR (not inside ADR-0019). Then T-04, T-05 (M0), then the DEC-57 checkpoint after M1.
+- **Commands:** `npm run check` (tsc + ESLint + Vitest), `npm run test:e2e`, `npm run dev:server` + `npm run dev`, `npm run cli -- migrate | seed [--assets N] [--users N]`, `npm run build` + `npm start`.
+- **Not approved yet:** `@fastify/multipart` and `sharp` (needed at T-21). `@fastify/cookie` is approved, add it at T-04.
+- **Open:** the Node runtime for delivery (24 or 26 LTS) is decided before release; development stays on Node 22.23. The senior manager's review of the plan: ask the user whether it is done; the exported PDF predates CR-03.
+- **Left on the machine from the .NET build:** LocalDB databases `GeoAssets`, `GeoAssets_E2E`, `GeoAssets_Design` (unused now; drop only with the user's OK).
 
 ## Prerequisites
 | Item | State | Who |
 |---|---|---|
-| .NET 10 SDK | **Installed 2026-12-14**: SDK 10.0.405 + ASP.NET Core runtime 10.0.16 (winget, Microsoft installer, hash verified), with the user's approval | — |
-| SQL Server LocalDB | Installed (SQL Server 2019, 15.0.4153) | — |
-| Node.js | v22.23.3 installed. It is only used for the Vite build and Playwright | — |
+| .NET 10 SDK | Installed 2026-12-14; **not used since CR-03** | — |
+| SQL Server LocalDB | Installed; **not used since CR-03** (SQLite file instead) | — |
+| Node.js | v22.23.3 installed: runs the server, the build and the tests (ADR-0019) | — |
 | Esri Location Platform key (T-39) | Approved (DEC-55). The account is not opened yet | BO / team lead. The key goes in user secrets, never in git |
 
 ## Parallel plan (DEC-56), to decide at the end of M0
