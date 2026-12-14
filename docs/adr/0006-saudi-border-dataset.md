@@ -1,6 +1,6 @@
 # 0006. Saudi border dataset and the "inside KSA" check
 
-Status: proposed (G3)      Date: 2026-12-13      Related: FR-036, FR-030, BR-11, DEC-09, NFR-010
+Status: proposed (G3) — revised 2026-12-14: server check now in C# (see "Check method")      Date: 2026-12-13      Related: FR-036, FR-030, BR-11, DEC-09, NFR-010
 
 ## Context
 A location outside the Kingdom is rejected, in the UI and on the server (FR-036 AC1–AC3). The spec leaves the border
@@ -19,8 +19,10 @@ Licences checked on the dataset pages on 2026-12-13.
 
 Cost: every dataset above is free to download and use within its licence; the choice is about licence and detail, not money.
 
-Check method (all options): point-in-polygon on the server (`@turf/boolean-point-in-polygon`, MIT), the polygon loaded
-once at start-up; the UI runs the same check for an immediate message, the server check is the one that counts.
+Check method (all options): point-in-polygon on the server with **NetTopologySuite** (BSD-3-Clause / EDL, checked
+2026-12-14) and `NetTopologySuite.IO.GeoJSON4STJ` to read the file; the polygon is loaded once at start-up as a
+*prepared geometry* (fast repeated checks). The UI runs the same check with `@turf/boolean-point-in-polygon` (MIT) for
+an immediate message; the server check is the one that counts. Both run the same fixed test points (Consequences).
 
 ## Decision + why
 **geoBoundaries gbOpen SAU ADM0 (full resolution)**, with the attribution "Boundary: geoBoundaries, © OpenStreetMap

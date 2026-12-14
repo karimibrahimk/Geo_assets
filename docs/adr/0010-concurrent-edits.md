@@ -1,6 +1,6 @@
 # 0010. Concurrent edits: optimistic version check (NFR-012 — needs study)
 
-Status: **proposed — needs BO decision (DEC-28)**      Date: 2026-12-13      Related: NFR-012, FR-011, FR-005, FR-022, DEC-28
+Status: **option B approved by the BO (DEC-48, 2026-12-14)**; NFR-012 is Core with AC1–AC4 (spec v1.3); implemented by T-37 (now core) following tech spec P-04      Date: 2026-12-13      Related: NFR-012, FR-011, FR-005, FR-022, DEC-28
 
 ## Context
 DEC-28: no user's change may be lost silently because another user saved on stale data; the mechanism is not yet
@@ -24,6 +24,11 @@ for example:
 - AC3 Given the same case for a category rename or a user edit, Then the same rule applies.
 Deletion (archive) of an asset that another Admin is editing: the later save is refused the same way.
 
-## Consequences
-- If B is approved: a `version` column on assets, categories and users; every update is `… WHERE id = ? AND version = ?`.
-- If the BO prefers another option, a new ADR supersedes this one.
+## Consequences (B approved)
+- `Version int NOT NULL` on Users, Categories, Assets, configured in EF Core as a concurrency token; every update and
+  the archive are one statement `UPDATE … SET …, Version = Version + 1 WHERE Id = @id AND Version = @v` (atomic — the
+  check and the write cannot be split, DEC-48). 0 rows → `DbUpdateConcurrencyException` → `409 STALE` with the current
+  record; the form keeps the input and offers "View latest" and retry (tech spec P-04).
+- An `int` token (not SQL Server `rowversion`) keeps the schema portable (ADR-0017).
+- Tests: two sessions on the same record for asset, category and user (edit vs edit, edit vs archive, image replace
+  vs edit); exactly one save wins, the other gets 409, nothing of the first is lost (NFR-012 AC1–AC4).

@@ -1,6 +1,6 @@
 # 0004. Database: SQLite (one file); spatial checks done in code
 
-Status: proposed (G3)      Date: 2026-12-13      Related: NFR-001, NFR-011, NFR-014, NFR-015, FR-035, FR-036, BR-06, BR-12
+Status: **superseded by ADR-0017** (database: SQL Server, company standard) **and ADR-0018** (nearby check: the fixed ±0.0001° box below is wrong in the north — see ADR-0018)      Date: 2026-12-13      Related: NFR-001, NFR-011, NFR-014, NFR-015, FR-035, FR-036, BR-06, BR-12
 
 ## Context
 Data: users, sessions, categories, assets (point location, status, dates, image reference). Volumes: 10,000 →

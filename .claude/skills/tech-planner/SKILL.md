@@ -40,12 +40,51 @@ Status: proposed | accepted | superseded by NNNN      Date:      Related: FR/NFR
 - **Needs-study items** (e.g. NFR-012): ADR with alternatives, cost and recommendation, status `proposed`; send to
   the BO; it becomes a requirement only after approval.
 
+## Implementation patterns (tech spec section "Implementation patterns")
+Before writing tasks, write the **shared engineering patterns** once (P-01, P-02, …). Tasks then reference them instead of repeating them. No code: the "how", decided.
+
+Cover each of these that the product has:
+- endpoint shape and the current-user check;
+- the order of normalising and validating input;
+- transactions, and which races the database constraints catch;
+- concurrency (version check);
+- rules that span several rows (for example "at least one Admin") under parallel requests;
+- generated identifiers;
+- consistency between files and the database;
+- the error model (status + code);
+- the API client: retries and offline;
+- UI state shared between views;
+- time and dates;
+- logging;
+- the test pattern: a real database where behaviour depends on it, and test-data builders;
+- rules shared between two languages.
+
 ## Task format
 ```
-### T-07 — <verb + outcome>   Size: S   Feature: F-03   FRs: FR-012   Rules: BR-12   AC: FR-012 AC1–AC3
-Description · Verification (test/command that proves it) · Depends on · Files likely touched
+### T-07 — <verb + outcome>   Size: S (15 min)   Feature: F-03   FRs: FR-012   Rules: BR-12   AC: FR-012 AC1–AC3   ADR: …   Patterns: P-03, P-04
+**How:** the engineering steps (or "as P-xx" + what is specific to this task)
+**Verification:** the test or command that proves it
+**Build deps:** code that must exist first · **Test deps:** what the tests need (prefer builders) · **Files:** likely touched
 ```
-- Sizes XS–L; split anything larger, longer than ~2 h, or with "and" in the title.
+
+## Engineering completeness checklist (every task, DEC-52)
+For each task, answer every row that applies. "n/a" is allowed only with a reason the reviewer can see.
+
+| # | Question the task's How must answer |
+|---|---|
+| E1 | Data: which tables and columns, and which constraints guard the rule in the database? |
+| E2 | Transaction: what is one unit, at which isolation level, and what happens on failure (nothing half-saved)? |
+| E3 | Concurrency: what happens if two users do this at once (version check, lock, unique index, sequence)? Is there a parallel test? |
+| E4 | Errors: which status + code for each refusal? Does the form keep the input? |
+| E5 | Files and external services: in what order are the steps done, and what is cleaned up on failure? |
+| E6 | State: where does UI state live (URL, server, component), and how do views stay in sync? |
+| E7 | Security: who may call it, what is validated on the server, and what is never logged? |
+| E8 | Tests: the unit / API / E2E split; boundary values; a real database where needed; build deps vs test deps |
+- Sizes XS–L, each with a wall-time estimate based on **measured** throughput (`scripts/measure-session.js`), not on guesses.
+- Split any task larger than L, or with "and" in its title.
+- Separate **build** dependencies from **test** dependencies.
+- Give the critical path.
+- Estimate the whole remaining cycle (implementation, QA, bug fixing + retest, release), with ranges and a re-forecast checkpoint.
 - Slice **vertically** (one user-visible path end-to-end); a big feature = several slices, each runnable.
 - Every MUST FR and every BR is covered by at least one task; optional FRs (COULD) are separate, last tasks.
 

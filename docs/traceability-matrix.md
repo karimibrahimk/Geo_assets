@@ -15,7 +15,7 @@ A feature is `Done` only when the Definition of Done (methodology §3.2) holds.
 | F-01 Sign-in & users | Planned (G3 pending) | 9 | BR-01…05, 19 | 0 / 6 | – | – | – | – |
 | F-02 Assets | Planned (G3 pending) | 9 | BR-06…10, 12, 17, 19 | 0 / 7 | – | – | – | – |
 | F-03 Categories | Planned (G3 pending) | 5 | BR-14, 15, 19 | 0 / 3 | – | – | – | – |
-| F-04 Map | Planned (G3 pending) | 7 (+1 COULD) | BR-07, 11…13, 16 | 0 / 7 | – | – | – | – |
+| F-04 Map | Planned (G3 pending) | 7 (+1 COULD) | BR-07, 11…13, 16 | 0 / 7 (+ T-39 if BO approves ADR-0005) | – | – | – | – |
 | F-05 Dashboard | Planned (G3 pending) | 3 | BR-09, 12 | 0 / 1 | – | – | – | – |
 | F-06 Bilingual | Planned (G3 pending) | 2 | BR-07, 17, 18 | 0 / 3 | – | – | – | – |
 | F-07 Responsive | Planned (G3 pending) | 1 | — | 0 / 3 | – | – | – | – |
@@ -49,13 +49,13 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 | FR-021 | MUST | BR-08 | DEC-06 | SCR-06 | 0008, 0015 | T-16 | | NOT RUN | | |
 | FR-022 | MUST | BR-14, 19 | DEC-13, 24, 41 | SCR-08 | — | T-11 | | NOT RUN | | |
 | FR-023 | MUST | BR-15 | DEC-13, 29 | SCR-08 | — | T-12 | | NOT RUN | | |
-| FR-024 | MUST | BR-14 | DEC-13, 16 | n/a (seed; visible on SCR-08) | 0004, 0008 | T-02, T-10 | | NOT RUN | | |
+| FR-024 | MUST | BR-14 | DEC-13, 16 | n/a (seed; visible on SCR-08) | 0017, 0008 | T-02, T-10 | | NOT RUN | | |
 | FR-030 | MUST | BR-11 | DEC-09 | SCR-06 | 0005, 0006 | T-17 | | NOT RUN | | |
 | FR-031 | MUST | BR-12 | — (brief) | SCR-03 | 0005, 0012, 0013 | T-13, T-34 | | NOT RUN | | |
 | FR-032 | MUST | BR-09 | DEC-38 | SCR-03, 04, 05 | 0005, 0012 | T-13, T-30 | | NOT RUN | | |
 | FR-033 | MUST | BR-01 | — (brief) | SCR-03 | — | T-14 | | NOT RUN | | |
 | FR-034 | MUST | BR-07, 12, 16 | DEC-14, 25, 39 | SCR-03, SCR-04 | 0012 | T-23, T-24, T-25 | | NOT RUN | | |
-| FR-035 | MUST | BR-12, 13 | DEC-10, 23 | SCR-06 (dialog) | 0004 | T-19 | | NOT RUN | | |
+| FR-035 | MUST | BR-12, 13 | DEC-10, 23 | SCR-06 (dialog) | 0018 | T-19 | | NOT RUN | | |
 | FR-036 | MUST | BR-11 | DEC-09 | SCR-06; AC3 n/a (API test) | 0006 | T-17 | | NOT RUN | | |
 | FR-037 | COULD | BR-11 | DEC-26 | SCR-06 | — | T-36 | | NOT RUN | | |
 | FR-040 | MUST | BR-01, 12 | DEC-02 | SCR-07 | — | T-26 | | NOT RUN | | |
@@ -70,21 +70,21 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 
 | NFR | Class | DEC | ADR | Tasks / TC | Result |
 |---|---|---|---|---|---|
-| NFR-001 Initial volume (50 users, 10,000 assets) | Core | DEC-36, 37, 42 | 0004, 0008, 0012, 0013 | T-02, T-34 | NOT RUN |
+| NFR-001 Initial volume (50 users, 10,000 assets) | Core | DEC-36, 37, 42 | 0017, 0008, 0012, 0013 | T-02, T-34 | NOT RUN |
 | NFR-002 Page load ≤ 3 s | Core | DEC-32, 34 | 0012, 0013 | T-34 | NOT RUN |
 | NFR-003 Server-side authorization | Core | DEC-22 | 0007, 0009 | T-05, T-32 | NOT RUN |
 | NFR-004 Data protection | Core | DEC-21 | 0007, 0009 | T-32 | NOT RUN |
 | NFR-005 Simple UX | Core | — | 0002 | T-03 | NOT RUN |
-| NFR-006 KSA map coverage | Core | DEC-19 | 0005, 0012 | T-13 | NOT RUN |
+| NFR-006 KSA map coverage | Core | DEC-19 | 0005, 0012 | T-13, T-39 (if approved) | NOT RUN |
 | NFR-007 Browsers | Core | DEC-35 | 0013 | T-29 | NOT RUN |
 | NFR-008 Logs | Core | DEC-15 | 0011 | T-31 | NOT RUN |
-| NFR-009 Demo data | Core | DEC-16 | 0004, 0008, 0014 | T-02 | NOT RUN |
-| NFR-010 No unapproved cost | Core | DEC-19 | 0005 | T-13 (no cost, no account) | NOT RUN |
-| NFR-011 Runnable deliverable | Core | DEC-19 | 0001, 0002, 0003, 0013, 0014 | T-01, T-35 | NOT RUN |
-| NFR-012 No silent lost update | Needs study | DEC-28 | 0010 (proposed → BO) | T-37 | — |
+| NFR-009 Demo data | Core | DEC-16 | 0017, 0008, 0014 | T-02 | NOT RUN |
+| NFR-010 No unapproved cost | Core | DEC-19 | 0005 (Esri account needs BO approval) | T-13 (no account), T-39 (only after BO approval; pay-as-you-go off) | NOT RUN |
+| NFR-011 Runnable deliverable | Core | DEC-19 | 0001, 0002, 0016, 0013, 0014 | T-01, T-35 | NOT RUN |
+| NFR-012 No silent lost update (AC1–AC4) | Core | DEC-28, DEC-48 | 0010 (approved DEC-48), 0017 | T-37 (+ version checks in T-07…T-21) | NOT RUN |
 | NFR-013 Accessibility basics | Core | DEC-38 | 0013, 0015 | T-30 | NOT RUN |
 | NFR-014 Search / filter ≤ 2 s | Core | DEC-33, 34 | 0012, 0013 | T-34 | NOT RUN |
-| NFR-015 Scalability to 250 users / 50,000 assets without redesign (measured, documented) | Core | DEC-42 | 0001, 0004, 0012, 0013 | T-34 | NOT RUN |
+| NFR-015 Scalability to 250 users / 50,000 assets without redesign (measured, documented) | Core | DEC-42 | 0001, 0017, 0012, 0013 | T-34 | NOT RUN |
 
 ## D. Change requests
 

@@ -1,6 +1,6 @@
 # 0003. Back end: Node.js 24 LTS + Fastify 5 + TypeScript
 
-Status: proposed (G3)      Date: 2026-12-13      Related: NFR-003, NFR-004, NFR-008, NFR-011, BR-02
+Status: **superseded by ADR-0016** (2026-12-14, G3 review 1: company standard .NET; study in ADR-0016)      Date: 2026-12-13      Related: NFR-003, NFR-004, NFR-008, NFR-011, BR-02
 
 ## Context
 A JSON API with per-request checks of the current user (BR-02), validation of every field rule on the server

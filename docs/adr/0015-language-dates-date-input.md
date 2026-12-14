@@ -1,6 +1,6 @@
 # 0015. Language, dates and the date input
 
-Status: proposed (G3)      Date: 2026-12-13      Related: FR-050, FR-051, FR-018, FR-034 AC5–AC6, BR-07, BR-17, BR-18
+Status: proposed (G3) — revised 2026-12-14: server date computed in C# (ADR-0016)      Date: 2026-12-13      Related: FR-050, FR-051, FR-018, FR-034 AC5–AC6, BR-07, BR-17, BR-18
 
 ## Context
 Arabic default (RTL) and English (LTR), choice remembered on the device (BR-18); names / notes shown as entered
@@ -24,7 +24,7 @@ even just after midnight (FR-018 AC1). Phase 02 found the browser's native date 
 
 ## Decision + why
 Translations **A**; date input **B** (C is the fallback if the keyboard tests show our calendar is weak).
-Dates: stored as `YYYY-MM-DD` (date only) computed with `Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Riyadh' })`
+Dates: stored as `YYYY-MM-DD` (date only) computed in C# as `DateOnly` from the injected `TimeProvider` (.NET) converted with `TimeZoneInfo` "Asia/Riyadh" (UTC+3, no daylight saving; Windows id "Arab Standard Time" as fallback)
 on the **server** at creation; displayed by one `formatDate()` → `DD/MM/YYYY`, Western digits in both languages
 (design decision DD-06).
 

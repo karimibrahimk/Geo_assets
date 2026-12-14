@@ -1,25 +1,42 @@
 # 0014. Build artifacts, run and delivery
 
-Status: proposed (G3)      Date: 2026-12-13      Related: NFR-011, NFR-009, DEC-19, release-manager skill
+Status: proposed (G3). Revised 2026-12-14 for ASP.NET Core and SQL Server (ADR-0016, ADR-0017).
+Date: 2026-12-13
+Related: NFR-011, NFR-009, DEC-19, release-manager skill
 
 ## Context
-NFR-011 / DEC-19: deliver a system that runs, can be tested and handed over; no production-hosting constraints.
+NFR-011 / DEC-19: deliver a system that runs, can be tested and can be handed over. There are no production-hosting constraints.
 
 ## Considered options
 | Option | Pros | Cons | Cost | Effort |
 |---|---|---|---|---|
-| **A. Source release (git tag) + release zip: built front end + compiled server + `package-lock.json`; run with Node 24: `npm ci --omit=dev`, `npm run migrate`, `npm run seed` (demo), `npm start`** | Works on Windows, macOS, Linux with only Node installed; simplest to inspect | Needs Node on the target machine | Free | Low |
-| B. Docker image | Same runtime everywhere | Docker required on the target; image build/publish to maintain; better-sqlite3 native build per image arch | Free (Docker Desktop has licence terms for larger companies) | Medium |
-| C. Single executable (Node SEA / pkg) | No Node install | Native SQLite module + static files complicate bundling; fragile | Free | Medium-high |
+| **A. Source release (git tag) + release zip.** The zip holds the output of `dotnet publish -c Release`, framework-dependent, with the built React files in `wwwroot` | Small zip. Runs on Windows, Linux or macOS with the ASP.NET Core 10 runtime. Familiar to the company's .NET maintainers | Needs the .NET 10 runtime and a SQL Server on the target | Free | Low |
+| B. Self-contained publish (runtime inside the zip) | No .NET install | About 100 MB per OS; one build per OS | Free | Low |
+| C. Docker image (app + SQL Server container) | Same runtime everywhere | Docker on the target. The SQL Server container image has its own licence terms. More for maintainers to learn | Free / licence terms | Medium |
 
 ## Decision + why
-**A.** The smallest artifact that satisfies NFR-011; the run guide (Phase 06) is tested on a clean machine. A
-Dockerfile can be added later without changing the app.
+**A.** It is the smallest artifact that meets NFR-011 for a company that already runs .NET and SQL Server. B is a one-flag change if the BO ever asks for it.
+
+**Commands of the delivered app** (the same executable):
+- `GeoAssets migrate` applies the EF Core migrations.
+- `GeoAssets seed [--assets N]` loads the demo data (NFR-009):
+  - 3 demo categories (FR-024);
+  - demo users with **generated** passwords, printed once and never in git;
+  - realistic KSA sample assets;
+  - `--assets 50000` for the NFR-015 measurement.
+- `GeoAssets setup-admin <username>` creates the first Admin with a one-time password printed to the console. There is no default password.
+- `GeoAssets` (no argument) starts the app.
+  - It **refuses to start** if migrations are pending, and logs why.
 
 ## Consequences
-- Configuration by environment variables with safe defaults (`PORT`, `DATA_DIR`, `LOG_DIR`, `NODE_ENV`); a first-run
-  command creates the first Admin from a one-time password printed to the console (no default password in the repo).
-- Demo data (NFR-009): `npm run seed` loads the 3 demo categories (FR-024), demo users and realistic KSA sample assets;
-  `npm run seed -- --assets 50000` for the NFR-015 measurement.
-- HTTPS: the app serves HTTP on localhost; for any non-local use it runs behind a TLS reverse proxy (documented in the
-  run guide). The session cookie is `Secure` outside localhost (NFR-004 "protected in transit").
+- **Configuration:**
+  - comes from environment variables or `appsettings.Production.json`, which is not in git;
+  - settings: `ConnectionStrings__Main`, `DATA_DIR`, `LOG_DIR`, `ASPNETCORE_URLS`, `Basemaps__EsriKey` (ADR-0005, only if approved).
+- **Target prerequisites** (run guide):
+  - the ASP.NET Core 10 runtime;
+  - SQL Server 2019 or later. Express 2025 is free.
+- **HTTPS:**
+  - Kestrel serves HTTP on localhost.
+  - For any other use, it runs behind a TLS reverse proxy (IIS or nginx), as the run guide documents.
+  - The session cookie is `Secure` outside localhost (NFR-004, "protected in transit").
+- **Backup:** the database (a scheduled `BACKUP DATABASE` script, because Express has no SQL Agent) plus `DATA_DIR/images/`, taken together (ADR-0009).

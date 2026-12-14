@@ -1,6 +1,6 @@
 # 0012. Search, filter and map data: filtered in the API, clustered in the browser
 
-Status: proposed (G3)      Date: 2026-12-13      Related: FR-016, FR-031, FR-034, BR-12, BR-16, NFR-002, NFR-014, NFR-015
+Status: proposed (G3) — revised 2026-12-14: fold implemented in C# (server) and TypeScript (highlight) with one shared test-vector file; filter state in the URL (tech spec P-10); nearby box moved to ADR-0018      Date: 2026-12-13      Related: FR-016, FR-031, FR-034, BR-12, BR-16, NFR-002, NFR-014, NFR-015
 
 ## Context
 One search + filter set drives list, map and KPI tiles together (FR-034, DD-01). Search tolerance rules (BR-16:
@@ -14,13 +14,13 @@ page ≤ 3 s, search / filter ≤ 2 s at 10,000 assets; measured and documented 
 | B. Server-side vector tiles (e.g. from SQLite / PostGIS) | Scales to millions | Tile server, cache invalidation on every edit; far beyond the need | Free / setup | High |
 | C. Send all assets once, filter in the browser | Instant filtering | Full data to every client; search rules duplicated; worse at 50,000 | Free | Low |
 
-Search normalisation: on every save the server stores `search_key` = name and number folded (lower-case, أ/إ/آ→ا,
+Search normalisation: on every save the server stores `SearchKey` = name and number folded (lower-case, أ/إ/آ→ا,
 ة→ه, ى→ي, diacritics and tatweel removed); a search term is folded the same way and matched with `LIKE %term%`.
-Stored and displayed values stay unchanged (BR-16). Same fold function shared with the UI for the highlight only.
+Stored and displayed values stay unchanged (BR-16). The fold exists twice (C# on the server — the one that counts — and TypeScript for the highlight); both run the same `fold-cases.json` test vectors (P-14).
 
 ## Decision + why
 **A.** Simplest design that keeps list, map and tiles consistent; fits the volumes; reuses the approved prototype's
-clustering. Indexes: `(archived, category_id)`, `(archived, status)`, `(archived, registered_on)`, `search_key`.
+clustering. Indexes: `(Archived, CategoryId)`, `(Archived, Status)`, `(Archived, RegisteredOn)`. `SearchKey LIKE %term%` cannot use an index; at 10,000–50,000 rows a scan is milliseconds — measured in T-34 (NFR-014/015).
 
 ## Consequences
 - NFR-015 check in QA: same queries at 50,000 assets, timings recorded. If the map payload is too slow there,

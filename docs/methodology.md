@@ -214,6 +214,52 @@ Built-in Claude Code skills (`security-review`, `code-review`, `simplify`, `run`
 need no redistribution. **Rule for any external material:** used only if its licence allows it; published only if
 we own it or the licence permits redistribution; otherwise referenced by name only.
 
+### 6.7 Measuring the value of skills, automation and reviews (DEC-52 item 9)
+Source: `scripts/measure-session.js` on the session transcript. It reports wall time, AI time and tokens per request.
+**Single-project data; not a controlled test.**
+
+| Item | Measured cost | Measured value | Reuse |
+|---|---|---|---|
+| `geo-ui-house-style` (Phase 02) | v0.3 + v0.4: 51 min AI | The two iterations before it (v0.1, v0.2) were rejected and cost 162k output tokens. After it existed, every iteration was accepted | Any map product of the team |
+| Independent design check (agent) | ~164k tokens | Found 12 real defects (5 fixed in the prototype, 7 became tasks), and 1 gap (FR-032 AC2) | Any project with a prototype + AC |
+| Coverage script (readiness checks 6, 10–12) | < 1 min per run | Found 2 gaps in v0.1 (FR-003 AC1, NFR-005). Proved 119 / 119 AC and 14 / 14 patterns in v0.2 | Any project with these ID conventions |
+| `readiness-check` v1 | — | Gave **PASS**, but the manager still found that the *how* of the tasks was missing (G3 review 1) → checks 10–12 added. Lesson: a check only finds what it is told to look for | Improved skill |
+| `measure-session.js` | Written once | Replaced estimates that were ~4× too high with measured times. It is the basis of the v0.2 estimates | Any Claude Code project |
+
+**How it continues:**
+- One `ai-log.md` row per gate, with the same columns.
+- The estimate checkpoint after M0 + M1 compares measured and estimated time per task (tasks.md §Estimates).
+
+### 6.8 Re-read context and its effect on cost (DEC-52 item 9)
+Every AI call re-sends the whole conversation so far. The repeated part is billed as **cache read**: it is cheaper than new input, but it is paid on **every** call.
+
+**Measured on this project's main session, 2026-12-12 → 2026-12-14** (480 AI calls):
+
+| Token type | Tokens | Price ratio vs new input (Opus 5.5) | Cost equivalent ($ at list price) | Share |
+|---|---|---|---|---|
+| Cache read (re-read context) | 181.4 M | 0.05× | ≈ 36 | **≈ 57%** |
+| New input | 2.56 M | 1× (1.25× if written to cache) | ≈ 10–13 | ≈ 17–20% |
+| Output | 0.81 M | 5× | ≈ 16 | ≈ 25% |
+
+Price ratios are from Anthropic's model price table for Claude Opus 5.5 as of 2026-11-03: input $4, output $20 and cache read $0.20 per million tokens.
+The dollar values are **list-price equivalents for comparison only**. The project runs on a subscription.
+
+**Reading it:**
+- On average each call re-reads about **380k tokens** of context. That is more than 200 times the output of a typical call.
+- So the **length of a session** costs more than the documents it writes.
+- Long phases in one session (Phase 02 + 03 + this review) let the context grow to hundreds of thousands of tokens, and every small step then pays for all of it.
+
+**Rules adopted (smallest changes, no new tools):**
+- **One session per milestone in Phase 04** (M0, M1, …).
+  - The next session starts from the repository plus a short hand-off note in `docs/04-implementation/` (state, next task, open issues), not from the old conversation.
+- **Reading-heavy work goes to a sub-agent**, for example research, a design check, or reading large files. Only its conclusion enters the main context.
+  - In this project, the design check and the licence research cost 82k and 164k tokens in their agents, and their file dumps never entered the main context.
+- **No re-reading of large files** that are already in context; read only the needed line ranges.
+
+**Effect check:**
+- Re-measure cache read per call after M1. The expectation is a clear drop from ~380k.
+- Logged in `ai-log.md`.
+
 ## 7. Keeping the process lean
 - **A new document only if no existing one can hold it.** Review-1 answers went into the spec, this file, the matrix
   and the skills — no new documents except the review record itself.

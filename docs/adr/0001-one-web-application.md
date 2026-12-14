@@ -1,6 +1,6 @@
-# 0001. Build one web application: SPA + JSON API in one Node.js process
+# 0001. Build one web application: SPA + JSON API in one server process
 
-Status: proposed (G3)      Date: 2026-12-13      Related: NFR-001, NFR-003, NFR-011, NFR-015, FR-060, DEC-19
+Status: proposed (G3) — revised 2026-12-14 (review 2): the process is ASP.NET Core (ADR-0016), not Node.js; the decision (one app) is unchanged      Date: 2026-12-13      Related: NFR-001, NFR-003, NFR-011, NFR-015, FR-060, DEC-19
 
 ## Context
 The system is used by ≤ 50 accounts (initial) / 250 (growth), 10,000 → 50,000 point assets, desktop and mobile
@@ -20,6 +20,6 @@ over. Every protected action is checked on the server against the user's current
 (NFR-015 — no redesign needed: the same process, more rows). Mirrors the team's recent products, so it is familiar.
 
 ## Consequences
-- Good: one `npm start`; the API is also the test surface for "UI or server" ACs (FR-003 AC4, FR-005 AC4 …).
+- Good: one process to start (`GeoAssets` published app, ADR-0014); the API is also the test surface for "UI or server" ACs (FR-003 AC4, FR-005 AC4 …).
 - Bad: single process = single point of failure (accepted: no availability NFR).
 - Risk: none for the stated volumes; if far larger volumes come later, the API can be split without changing the UI.

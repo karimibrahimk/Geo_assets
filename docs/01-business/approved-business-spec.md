@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Version | **1.2 — APPROVED (G1, 2026-12-13)** |
+| Version | **1.3 — APPROVED (G1 v1.2 + BO decisions DEC-48…50, 2026-12-14)** |
 | Date | 2026-12-13 |
 | Status | **Approved by the BO — Gate G1.** Changes from now on only through change requests (`CR-xx`, methodology §5). |
 | Sources | `docs/00-brief/business-brief.md` · `docs/decisions.md` (DEC-01…DEC-42) |
@@ -25,7 +25,7 @@
 |---|---|---|
 | **Core** | Approved, must be delivered | All MUST FRs: FR-001…FR-036, FR-040…FR-042, FR-050, FR-051, FR-060; NFR-001…NFR-011, NFR-013…NFR-015 |
 | **Optional** | Allowed improvement; may be deferred without affecting core completion or design approval | FR-037 GPS "my location" (DEC-26) |
-| **Needs study** | Principle approved; solution needs engineering study (alternatives, cost, recommendation) and BO approval before it becomes a requirement | NFR-012 concurrent edits (DEC-28) |
+| **Needs study** | Principle approved; solution needs engineering study (alternatives, cost, recommendation) and BO approval before it becomes a requirement | none left — NFR-012 became Core by DEC-48 |
 | **Future** | Valuable, not in v1 | FE-01…FE-15 in `future-enhancements.md` |
 
 Also excluded (not proposals): self-registration (DEC-01), extra asset fields (DEC-03), place/street search
@@ -108,14 +108,14 @@ No email and no mobile number are stored (DEC-20).
 | BR-07 | Registration date is set at creation and never changes. All dates: Gregorian, DD/MM/YYYY, Asia/Riyadh. | DEC-07, DEC-08 | F-02, F-04, F-06 | FR-018, FR-034, FR-051 |
 | BR-08 | Required asset fields: name, category, status, location. Name 1–100 characters; notes ≤ 1,000 (blank values: BR-19). | DEC-06, DEC-30, DEC-31 | F-02 | FR-010, FR-011, FR-021 |
 | BR-09 | Status is exactly one of 3 values; only the current value is kept. | brief, DEC-11 | F-02, F-04, F-05 | FR-014, FR-032, FR-042 |
-| BR-10 | Image is optional; at most one; JPG or PNG; ≤ 5 MB. | DEC-06 | F-02 | FR-015 |
+| BR-10 | Image is optional; at most one; JPG or PNG; ≤ 5 MB. Hidden data in the image (e.g. location, device) is removed when it is saved; orientation and adequate quality are kept. | DEC-06, DEC-50 | F-02 | FR-015 |
 | BR-11 | Location is one point, picked on the map, inside Saudi Arabia; otherwise rejected with the reason. | DEC-09 | F-02, F-04 | FR-030, FR-036 |
 | BR-12 | "Delete" archives the asset: kept in storage, excluded from list, map, search, filter and dashboard, not restorable in v1, number stays reserved. | DEC-12 | F-02, F-04, F-05 | FR-012, FR-016, FR-031, FR-034, FR-035, FR-040…FR-042 |
 | BR-13 | Nearby check: on create, location change or category change; active assets of the same category within 10 m, excluding the asset itself; warning only — the Admin may save without a reason. | DEC-10, DEC-23 | F-04 | FR-035 |
 | BR-14 | Category needs an Arabic and an English name, 1–50 characters each. Arabic name unique (exact text); English name unique ignoring letter case; checked on add and rename. Search tolerance does **not** apply here. | DEC-05, DEC-24, DEC-25, DEC-41 | F-03 | FR-020, FR-022 |
 | BR-15 | A category linked to any asset (active or archived) cannot be deleted. | DEC-13, DEC-29 | F-03 | FR-023 |
 | BR-16 | Search: partial match on number or name; English case-insensitive; Arabic أ/إ/آ/ا, ة/ه, ى/ي treated as equal; diacritics ignored. Affects matching only — stored and displayed text is unchanged. | DEC-25, DEC-39 | F-04 | FR-034 |
-| BR-17 | Asset names may repeat. Names and notes are stored and shown exactly as entered, never translated. | DEC-05, DEC-24 | F-02, F-06 | FR-010, FR-050 |
+| BR-17 | Asset names may repeat. Spaces at the start and end of a name (asset name, full name, username, category names) are removed before validation, duplicate check and saving; inner spaces are kept; passwords are never changed. Otherwise names and notes are stored and shown exactly as entered, never translated. | DEC-05, DEC-24, DEC-49 | F-01…F-03, F-06 | FR-004, FR-005, FR-010, FR-011, FR-020, FR-022, FR-050 |
 | BR-18 | Interface language: Arabic by default; user's choice remembered on the device. | DEC-17 | F-06 | FR-050 |
 | BR-19 | Every mandatory field rejects empty values and values made only of spaces. | DEC-41 | F-01, F-02, F-03 | FR-004, FR-005, FR-010, FR-011, FR-020, FR-022 |
 
@@ -200,7 +200,7 @@ No email and no mobile number are stored (DEC-20).
 - AC2 Given an asset, When edited, Then its number and registration date cannot be changed (UI or server).
 - AC3 Given values breaking BR-08 or BR-11, When the Admin saves, Then the change is refused and the previous values remain.
 - AC4 Given a status change, When saved, Then only the new status is kept (no history).
-- Concurrent edits by two Admins: NFR-012 (needs study).
+- Concurrent edits by two Admins: NFR-012 (DEC-48).
 
 **FR-012: MUST — An Admin can delete (archive) an asset.** (brief §Asset Mgmt, DEC-12) — Rules: BR-06, BR-12
 - AC1 Given an asset, When the Admin chooses delete, Then they must confirm; cancelling leaves the asset unchanged.
@@ -362,12 +362,19 @@ No email and no mobile number are stored (DEC-20).
 | NFR-009 | Demo data for development, testing and demo | Core | DEC-16 | Seed with realistic KSA sample assets |
 | NFR-010 | No paid map/GIS service without real need; any cost needs prior BO approval | Core | DEC-19 | ADR lists cost and licence |
 | NFR-011 | Runnable and testable deliverable; no production-hosting constraints | Core | DEC-19 | Run guide (Phase 06) |
-| NFR-012 | No user's change is lost silently when two users edit the same record | **Needs study** | DEC-28 | Phase 03 ADR (alternatives, cost, recommendation) → BO approval → then a requirement with AC |
+| NFR-012 | No user's change is lost silently when two users edit the same record (asset, category, user): a save based on data that changed since it was opened is refused with a clear message, the user's input is kept, the latest data can be reviewed and the edit retried; the check and the update are one atomic step | **Core** | DEC-28, DEC-48 | Concurrency tests (NFR-012 AC1–AC4 below) |
 | NFR-013 | Accessibility basics: keyboard use, visible focus, color contrast, field labels, clear error messages, status not by color alone. No formal certificate. | Core | DEC-38 | Design checklist (Phase 02) + QA checks |
 | NFR-014 | Search and filter results **≤ 2 s** under the approved test conditions | Core | DEC-33, DEC-34 | Measured in QA at the initial volume |
 | NFR-015 | Scalability: the core architecture handles 250 accounts and 50,000 assets without redesign (not 250 concurrent users). NFR-002 / NFR-014 are mandatory at the initial volume; at this larger volume performance is measured and documented. No extra complexity only for scalability. | Core | DEC-42 | Phase 03 ADR shows no redesign is needed; QA measures and documents at 250 / 50,000 |
 
 ---
+
+**NFR-012 acceptance criteria (DEC-48)**
+- AC1 Given two users opened the same asset, category or user record, When the first saves and the second then saves, Then the second save is refused with a message that the record was changed by another user, and the first save is kept.
+- AC2 Given that refusal, Then the second user's input stays in the form and the latest saved values can be viewed, and the edit can be retried.
+- AC3 Given an asset archived by one Admin while another edits it, When the second saves, Then the save is refused the same way.
+- AC4 Given two saves arriving at the same moment, When processed, Then exactly one succeeds (atomic check and update).
+- Safari (NFR-007, DEC-51): a real Safari run needs a Mac or iPhone; if none is available, WebKit is used and the test report states that real Safari was **not** tested — WebKit passing is not counted as Safari passing.
 
 ## 8. Business-rule coverage (every BR is tested by at least one AC)
 
@@ -389,7 +396,7 @@ No email and no mobile number are stored (DEC-20).
 | BR-14 | FR-020 AC2–AC6 · FR-022 AC2–AC4 |
 | BR-15 | FR-023 AC1–AC2 |
 | BR-16 | FR-034 AC1–AC4 |
-| BR-17 | FR-010 AC6 · FR-050 AC4 |
+| BR-17 | FR-010 AC6 · FR-050 AC4 · trimming: covered by the field tests of FR-004, FR-010, FR-020 (TC in Phase 05) |
 | BR-18 | FR-050 AC1, AC3 |
 | BR-19 | FR-004 AC3 · FR-005 AC5 · FR-010 AC2 · FR-020 AC6 · FR-022 AC4 |
 
@@ -431,6 +438,7 @@ None. Q-30 → DEC-41, Q-31 → DEC-42.
 | 1.0-RC1 | 2026-12-13 | First consolidated spec | DEC-01…19 |
 | 1.0 | 2026-12-13 | Round-2 decisions, scope classes, C-1/C-2 raised | DEC-20…29 |
 | 1.1 | 2026-12-13 | Business Rules BR-01…18 with feature/FR mapping and AC coverage; field limits; NFR-002 refined (≤ 3 s), NFR-013 accessibility, NFR-014 search ≤ 2 s, NFR-007 browsers, NFR-001 volume wording; C-1/C-2 confirmed (FR-007 AC2, FR-034 AC4); edge-case AC (empty states, date range, file disguised as image, cancel on warning, own-case rename); AC count no longer fixed | Review-1, DEC-30…40 |
+| 1.3 | 2026-12-14 | BO decisions at G3 review 1: NFR-012 Core with AC1–AC4 (DEC-48); BR-17 trimming of names (DEC-49); BR-10 image metadata removed (DEC-50); Safari test rule (DEC-51) | `bo-answers/2026-12-14-g3-review-1.md` |
 | 1.2 | 2026-12-13 | Field limits for username / full name / category names; BR-19 blank values in all mandatory fields; FR-004 AC3, AC5, AC6; FR-005 AC5; FR-020 AC6; FR-022 AC4; NFR-001 wording; NFR-015 scalability; no open items | Review-2, DEC-41, DEC-42 |
 
 ## 12. Approval
@@ -440,3 +448,4 @@ None. Q-30 → DEC-41, Q-31 → DEC-42.
 | 1.0 | 2026-12-13 | Business Owner | Reviewed — changes requested (Review-1) |
 | 1.1 | 2026-12-13 | Business Owner | Reviewed — Q-30, Q-31 decided; minor updates requested (Review-2) |
 | 1.2 | 2026-12-13 | Business Owner | **Approved — Gate G1** (`bo-answers/2026-12-13-g1-approval.md`) |
+| 1.3 | 2026-12-14 | Business Owner | Changes are the BO's own decisions DEC-48…51 (`bo-answers/2026-12-14-g3-review-1.md`); no other content changed |

@@ -1,26 +1,37 @@
 # 0013. Test tooling and quality gates
 
-Status: proposed (G3)      Date: 2026-12-13      Related: all FR AC, NFR-002, NFR-007, NFR-013, NFR-014, NFR-015; methodology §3
+Status: proposed (G3). Revised 2026-12-14 for ASP.NET Core and SQL Server (ADR-0016, ADR-0017), and the Safari rule (DEC-51).
+Date: 2026-12-13
+Related: all FR AC, NFR-002, NFR-007, NFR-012, NFR-013, NFR-014, NFR-015, DEC-51; methodology §3
 
 ## Context
-Every AC becomes a test case (Phase 05); "UI or server" ACs need API tests; browsers: latest Chrome, Edge, Safari,
-Firefox, desktop and mobile (NFR-007); accessibility basics (NFR-013); performance under defined conditions
-(DEC-34). A task is Done only when its tests and the whole suite pass (methodology §3.3).
+- Every AC becomes a test case in Phase 05.
+- "UI or server" ACs need API tests.
+- Concurrency (DEC-48) and the last-Admin rule (BR-03) need tests with **parallel requests against a real database**.
+- Browsers: latest Chrome, Edge, Safari and Firefox, on desktop and mobile (NFR-007).
+- Accessibility basics (NFR-013), and timing under defined conditions (DEC-34).
 
 ## Considered options
 | Need | Chosen | Alternatives (why not) | Cost |
 |---|---|---|---|
-| Unit + API tests | **Vitest**; API through Fastify `inject()` (no network) | Jest (slower setup with ESM/TS; Vitest is the team's tool) | MIT |
-| End-to-end (browser) | **Playwright**: Chromium, Firefox, WebKit engines + branded Chrome and Edge channels; phone viewports | Cypress (no WebKit / Safari engine; one tab) | Apache-2.0 |
-| Accessibility | **axe-core via `@axe-core/playwright`** per screen + keyboard-path tests | Manual only (not repeatable) | MPL-2.0 |
-| Performance | Playwright script with fixed network/CPU conditions and seeded data (tech spec §Performance) | Lighthouse only (measures a page, not "filter → results") | Free |
-| Static checks | TypeScript strict + ESLint | — | MIT / Apache |
+| Server unit tests | **xUnit** (pure functions: rules, fold, distance, dates, image signature) | NUnit / MSTest: either works; xUnit is the ASP.NET Core default | Apache-2.0 |
+| API tests | **xUnit + `WebApplicationFactory`** (in-process). A **real LocalDB database** per test class: created from the migrations, dropped at the end | EF in-memory provider: no transactions, locks or unique errors, so concurrency tests would give false passes | MIT |
+| Assertions | xUnit `Assert` | FluentAssertions v8 needs a paid licence for commercial use | — |
+| Client unit tests | **Vitest** (fold vectors, filter-state parsing, date field) | Jest: slower setup with ESM and TS | MIT |
+| End-to-end | **Playwright (Node)**: Chromium, Firefox and WebKit engines, plus the branded Chrome and Edge channels; phone viewports | Playwright for .NET works too, but the team's E2E tooling and the prototype review script are Node-based | Apache-2.0 |
+| Accessibility | **`@axe-core/playwright`** on each screen, plus keyboard-path tests | Manual only: not repeatable | MPL-2.0 |
+| Performance | Playwright script with fixed network and CPU conditions and seeded data (tech spec §8) | Lighthouse only: measures a page, not "filter → results" | Free |
+| Static checks | C#: nullable enabled + warnings as errors. TS: strict + ESLint | — | Free |
 
 ## Decision + why
-As chosen above — the team's existing tools (`building_fix` uses Vitest, Playwright and axe-core), all free, and
-they cover unit, API, browser, accessibility and timing in one `npm test` / `npm run test:e2e`.
+As chosen above. The tools are free. A real database is used where behaviour depends on the database.
 
 ## Consequences
-- Gate per task: `npm run check` (types + lint + unit/API) green; E2E for the touched screens green.
-- **Safari limit:** Playwright's WebKit is the Safari engine, not Safari itself. Real Safari (macOS / iPhone) needs
-  an Apple device for the final NFR-007 run — open question for the BO (device access), see tech spec §Open questions.
+- **Gate per task:**
+  - `dotnet test` and `npm run check` are green;
+  - the E2E tests for the screens the task touches are green.
+- **Concurrency tests** start two requests with `Task.WhenAll` on separate clients. They assert that exactly one wins and that the database state is valid afterwards (tech spec P-04, P-05).
+- **Safari (DEC-51):**
+  - The final NFR-007 run uses a real Mac or iPhone if one is available.
+  - If not, WebKit is used, and the test report states that **real Safari was not tested**.
+  - A WebKit pass is **not** counted as Safari evidence.
