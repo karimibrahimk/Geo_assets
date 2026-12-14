@@ -10,7 +10,7 @@ import { createLogger } from './logging/logger.ts';
 
 /**
  * Entry point (ADR-0014). `main migrate` / `main seed …` run a command and exit; with no arguments the web server
- * starts. `setup-admin` arrives with T-04.
+ * starts. `setup-admin <username>` creates the first Admin.
  */
 const version = pkg.version;
 const config = loadConfig();

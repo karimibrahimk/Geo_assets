@@ -141,7 +141,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </header>
       <OfflineBanner />
-      <main id="main" data-testid="app-root">
+      {/* tabIndex 0: the page body scrolls inside <main>, so a keyboard user must be able to focus it and scroll (WCAG 2.1.1) */}
+      <main id="main" data-testid="app-root" tabIndex={0}>
         {children}
       </main>
       <BottomBar />

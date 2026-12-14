@@ -263,6 +263,28 @@ stays in git history (`cbfbbe0`, `bee29ab`). Kept unchanged: `src/client`, `shar
 - The E2E tests choose "No basemap" so they do not depend on the tile provider; the real streets basemap loads from OpenFreeMap in the running app.
 - T-28 (states), T-37 (StaleDialog) and the cross-cutting tasks T-29…T-35 follow.
 
+## T-27…T-37, T-39 (code), T-36 — Cross-cutting, measure, ship (2026-12-14)
+
+**Built**
+- T-28 states: `FormError` (live region + trace id of the failed request), load errors with Try again on every list screen, offline banner (also on sign-in). T-37 `StaleDialog` on the asset form: message, input kept, "View latest" side by side, "Retry with my input", saving disabled when the asset was archived meanwhile.
+- T-31 logs: concurrency refusals logged (event 2001); `logs.test.ts` checks the security and user-change events and that no password, cookie, session id or hash is in a line. T-32: one security-header set on every answer (CSP with the map hosts, nosniff, no-referrer, frame-ancestors none), JSON-only change requests, no test routes in the delivery build; `npm audit --omit=dev` = 0.
+- T-33: `ERROR_TEXT` + a test that AR and EN have the same keys, no empty text, the same placeholders, and a text for every API error code. T-30: axe on every screen and open dialog (0 serious / critical) and keyboard paths. T-34: `tests/perf/run.mjs`; reports in `docs/05-testing/performance-10000.md` and `-50000.md`. T-35: `scripts/package.cjs` + `docs/06-release/run-guide.md`; `setup-admin <username>` added (ADR-0014). T-36: "My location" on the picker. T-39: satellite only with `ESRI_API_KEY`, Esri attribution, fallback to streets when the provider refuses.
+
+**Evidence**
+| Check | Result |
+|---|---|
+| `npm run check` | tsc + ESLint clean; Vitest **283 passed** |
+| Chromium E2E | **86 passed** |
+| T-29 browser matrix (`npm run test:e2e:matrix`: Chromium, Firefox, WebKit, Chrome, Edge, phone viewport on the responsive checks) | **348 of 350 passed**; the 2 failures were a timing race in a dashboard test that compared two reads while other tests add assets (made self-consistent) and a WebKit offline-banner wait under load (timeout 15 s); each passes alone. Real defects found and fixed by the matrix: `<main>` was a scrollable region with no keyboard access (axe, WebKit) → `tabIndex=0`; a category test used a name too easy to collide across projects |
+| Performance (median of 5, 10 Mbit/s, 50 ms, 1440 × 900) | 10,000 assets: page load **2.16 s** (limit 3), search **0.42 s** and filter **0.16 s** (limit 2), list 1.09 s. 50,000 assets (documented): page load 3.9 s, search 1.17 s |
+| Package | `release/geoassets-0.1.0.zip` (28 MB): unzipped to a clean folder, `migrate`, `setup-admin`, start, SPA 200, test route 404, CSP present, sign-in 200 |
+
+**Deviations and choices**
+- Safari is checked with WebKit (DEC-51); no real device here. Chrome and Edge ran as installed channels.
+- The map's Arabic place-name labels show unjoined letters (the RTL text plugin for the map library is not installed: a new dependency, ask first). Our own texts are not affected. Stated in the run guide.
+- `tar.exe` crashed on the package folder, so Windows packaging uses `Compress-Archive`.
+- **Open: T-21 (asset image)** needs `@fastify/multipart` and an image library (candidate `sharp`): not installed. **T-39** waits for the real key from the BO's Esri account. The `node:sqlite` / Node runtime choice for delivery (24 or 26 LTS) is still open.
+
 ## Tooling fix — measure-session script renamed to `.cjs` (2026-12-14)
 - `package.json` has `"type": "module"` since T-01 (Node). The CommonJS script `scripts/measure-session.js` then failed with "require is not defined".
 - It is renamed to `scripts/measure-session.cjs`; the content is unchanged. References in CLAUDE.md, methodology, tech spec, tasks, readiness report, the tech-planner skill and the hand-off now use the new name. This is a path change only; no rule or number changed.

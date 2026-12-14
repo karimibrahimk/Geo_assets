@@ -17,7 +17,19 @@ export default defineConfig({
     baseURL: `http://localhost:${port}`,
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // T-29 / ADR-0013: Chromium is the default while building (fast). `E2E_MATRIX=1` runs every browser: Chromium, Firefox, WebKit
+  // (the Safari stand-in, DEC-51) and the installed Chrome and Edge, on a desktop (1440 x 900) and a phone (390 x 844) viewport.
+  projects: process.env.E2E_MATRIX
+    ? [
+        { name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } },
+        { name: 'firefox', use: { ...devices['Desktop Firefox'], viewport: { width: 1440, height: 900 } } },
+        { name: 'webkit', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
+        { name: 'chrome', use: { ...devices['Desktop Chrome'], channel: 'chrome', viewport: { width: 1440, height: 900 } } },
+        { name: 'edge', use: { ...devices['Desktop Edge'], channel: 'msedge', viewport: { width: 1440, height: 900 } } },
+        // The phone viewport runs the responsive checks only: the other specs drive the desktop navigation.
+        { name: 'chromium-phone', testMatch: /responsive\.spec/, use: { ...devices['Pixel 7'], viewport: { width: 390, height: 844 } } },
+      ]
+    : [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
     command: 'node --disable-warning=ExperimentalWarning src/server/main.ts migrate && node --disable-warning=ExperimentalWarning src/server/main.ts',
     url: `http://localhost:${port}/api/health`,

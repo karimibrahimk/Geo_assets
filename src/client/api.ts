@@ -25,6 +25,10 @@ export class ApiError extends Error {
   }
 }
 
+/** The trace id of the last failed request, shown next to a server error so it can be found in the log (P-08, T-28). */
+let lastTraceId: string | undefined;
+export const getLastTraceId = (): string | undefined => lastTraceId;
+
 export class OfflineError extends Error {
   constructor() {
     super('OFFLINE');
@@ -121,6 +125,7 @@ export async function request<T>(method: string, path: string, body?: unknown, o
     // Not a problem body (proxy error page…): keep the status only.
   }
   const error = new ApiError(response.status, problem.code ?? 'SERVER_ERROR', problem.errors ?? [], problem.traceId);
+  lastTraceId = problem.traceId;
   if (response.status === 401 && !options.quiet401 && error.code === 'SESSION_ENDED') unauthorizedHandler?.();
   if (response.status === 403 && error.code === 'FORBIDDEN') forbiddenHandler?.();
   throw error;

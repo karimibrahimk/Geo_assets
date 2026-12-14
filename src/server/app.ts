@@ -8,6 +8,7 @@ import type { Config } from './config.ts';
 import { pendingMigrations, type Db } from './db/database.ts';
 import type { Clock } from './domain/clock.ts';
 import { codeForStatus, DomainError, ErrorCodes, problem } from './errors/problems.ts';
+import { SECURITY_HEADERS } from './security.ts';
 import { LogEvents } from './logging/log-events.ts';
 import { SignInThrottle } from './auth/throttle.ts';
 import { installGuard, type RouteEntry } from './auth/guard.ts';
@@ -58,6 +59,10 @@ export async function buildApp({ config, logger, db, clock, border }: AppDeps): 
 
   app.setErrorHandler((error: FastifyError | DomainError, request, reply) => {
     if (error instanceof DomainError) {
+      // ADR-0011: a concurrency refusal is logged with the route (record type and id are in the address).
+      if (error.code === ErrorCodes.Stale) {
+        request.log.warn({ event: LogEvents.ConcurrencyRefused, method: request.method, url: request.url, userId: (request.user as { id: number } | undefined)?.id }, 'Concurrent change refused');
+      }
       return reply
         .code(error.status)
         .type('application/problem+json')
@@ -68,6 +73,11 @@ export async function buildApp({ config, logger, db, clock, border }: AppDeps): 
       request.log.error({ event: LogEvents.UnhandledError, err: error, traceId: request.id }, 'Unhandled error');
     }
     return reply.code(status).type('application/problem+json').send(problem(status, codeForStatus(status), request.id));
+  });
+
+  // T-32: the same security headers on every answer, including errors and the SPA files.
+  app.addHook('onSend', async (_request, reply) => {
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) reply.header(name, value);
   });
 
   await app.register(fastifyCookie);

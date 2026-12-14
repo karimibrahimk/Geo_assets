@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { api, ApiError, OfflineError } from '../../api.ts';
 import { Dialog } from '../../components/Dialog.tsx';
+import { FormError } from '../../components/FormError.tsx';
+import { StaleDialog, type StaleRow } from '../../components/StaleDialog.tsx';
 import { lengthOf, normaliseName } from '../../../common/user-rules.ts';
 import { rules } from '../../../common/rules.ts';
 import { formatDate } from '../../dates.ts';
@@ -52,6 +54,8 @@ export function AssetForm({ mode }: { mode: 'create' | 'edit' }) {
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [near, setNear] = useState<NearMatch[] | null>(null);
+  // T-37: the latest saved record when a save found it changed (null = it was archived meanwhile).
+  const [stale, setStale] = useState<{ latest: AssetDetail | null } | null>(null);
   const form = useRef<HTMLFormElement>(null);
   // One id per form, so a re-submit after a lost answer cannot register the asset twice (P-09).
   const requestId = useMemo(() => crypto.randomUUID(), []);
@@ -97,20 +101,23 @@ export function AssetForm({ mode }: { mode: 'create' | 'edit' }) {
 
   const body = () => ({ name, categoryId: Number(categoryId), status, notes, lat: point?.lat, lng: point?.lng });
 
-  const save = async () => {
+  const save = async (version = original?.version) => {
     setBusy(true);
     try {
       const saved =
         mode === 'create'
           ? await api.post<AssetDetail>('/api/assets', { ...body(), createRequestId: requestId })
-          : await api.patch<AssetDetail>(`/api/assets/${id}`, { ...body(), version: original?.version });
+          : await api.patch<AssetDetail>(`/api/assets/${id}`, { ...body(), version });
       navigate(`/assets/${saved.id}`, { replace: true, state: { saved: saved.number } });
     } catch (err) {
       if (err instanceof ApiError && err.status === 400 && err.errors.length > 0) {
         const next: Errors = {};
         for (const e of err.errors) if ((ORDER as string[]).includes(e.field)) next[e.field as Field] ??= messageFor(e.field as Field, e.code);
         show(next);
-      } else if (err instanceof ApiError && err.code === 'STALE') setErrors({ form: 'assetStale' });
+      } else if (err instanceof ApiError && err.code === 'STALE') {
+        const latest = await api.get<AssetDetail>(`/api/assets/${id}`).catch(() => null);
+        setStale({ latest });
+      }
       else if (err instanceof ApiError && err.code === 'NOT_FOUND') setLoaded('gone');
       else if (!(err instanceof OfflineError)) setErrors({ form: 'assetFormError' });
     } finally {
@@ -151,6 +158,19 @@ export function AssetForm({ mode }: { mode: 'create' | 'edit' }) {
     );
   const aria = (f: Field) => ({ 'aria-invalid': errors[f] ? true : undefined, 'aria-describedby': errors[f] ? `${IDS[f]}-err` : undefined });
   const title = t(mode === 'create' ? 'newAsset' : 'editAsset');
+  const staleRows = (): StaleRow[] => {
+    const latest = stale?.latest;
+    if (!latest) return [];
+    const catName = (cid: number) => { const c = categories.find((x) => x.id === cid); return c ? (lang === 'ar' ? c.nameAr : c.nameEn) : String(cid); };
+    const rows: StaleRow[] = [
+      { label: t('name'), mine: normaliseName(name), latest: latest.name },
+      { label: t('category'), mine: catName(Number(categoryId)), latest: lang === 'ar' ? latest.categoryNameAr : latest.categoryNameEn },
+      { label: t('status'), mine: status ? t(statusKey(status)) : '', latest: t(statusKey(latest.status)) },
+      { label: t('notes'), mine: notes, latest: latest.notes ?? '' },
+      { label: t('location'), mine: point ? `${point.lat.toFixed(6)}, ${point.lng.toFixed(6)}` : '', latest: `${latest.lat.toFixed(6)}, ${latest.lng.toFixed(6)}` },
+    ];
+    return rows.filter((r) => String(r.mine) !== String(r.latest));
+  };
 
   if (loaded === 'loading') return <AppShell><div className="page"><div className="empty">{t('loading')}</div></div></AppShell>;
   if (loaded === 'gone') {
@@ -236,9 +256,7 @@ export function AssetForm({ mode }: { mode: 'create' | 'edit' }) {
               </div>
             </div>
           </div>
-          <div className="err-text" role="alert" data-testid="form-error">
-            {errors.form ? t(errors.form) : ''}
-          </div>
+          <FormError k={errors.form} />
           <div className="actions">
             <button className="btn primary" disabled={busy} aria-busy={busy} data-testid="asset-save">
               {t('save')}
@@ -248,6 +266,21 @@ export function AssetForm({ mode }: { mode: 'create' | 'edit' }) {
             </Link>
           </div>
         </form>
+        {stale && (
+          <StaleDialog
+            rows={staleRows()}
+            archived={stale.latest === null}
+            onCancel={() => setStale(null)}
+            onRetry={() => {
+              const latest = stale.latest;
+              setStale(null);
+              if (latest) {
+                setOriginal(latest);
+                void save(latest.version);
+              }
+            }}
+          />
+        )}
         {near && (
           <Dialog title={`⚠ ${t('nearTitle')}`} onClose={() => setNear(null)} label="near-dialog">
             <p>{t('nearText').replace('{n}', String(near.length))}</p>

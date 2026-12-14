@@ -26,6 +26,7 @@ export function Picker({ value, onChange, invalid, describedBy }: { value: Point
   const initial = useRef(value);
   const placeRef = useRef<((p: Point) => void) | null>(null);
   const [ready, setReady] = useState(false);
+  const [locError, setLocError] = useState(false);
 
   useEffect(() => {
     if (!el.current) return;
@@ -114,6 +115,17 @@ export function Picker({ value, onChange, invalid, describedBy }: { value: Point
     onChange(point);
   };
 
+  // FR-037 (COULD): move the map to the device position. It never sets the asset location by itself (AC2).
+  const myLocation = () => {
+    setLocError(false);
+    if (!navigator.geolocation) return setLocError(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => mapRef.current?.flyTo({ center: [pos.coords.longitude, pos.coords.latitude], zoom: 17 }),
+      () => setLocError(true),
+      { timeout: 10_000 },
+    );
+  };
+
   return (
     <div>
       <div className={invalid ? 'picker invalid' : 'picker'} style={{ position: 'relative' }}>
@@ -127,10 +139,19 @@ export function Picker({ value, onChange, invalid, describedBy }: { value: Point
           <i className="bi bi-crosshair" aria-hidden="true" />
           {t('setHere')}
         </button>
+        <button type="button" className="btn sm" onClick={myLocation} data-testid="my-location">
+          <i className="bi bi-geo" aria-hidden="true" />
+          {t('myLoc')}
+        </button>
         <span className="hint num" data-testid="picked-at" aria-live="polite">
           {value ? t('pickedAt').replace('{lat}', value.lat.toFixed(6)).replace('{lng}', value.lng.toFixed(6)) : t('pickHint')}
         </span>
       </div>
+      {locError && (
+        <div className="err-text" role="alert" data-testid="loc-denied">
+          {t('locDenied')}
+        </div>
+      )}
     </div>
   );
 }

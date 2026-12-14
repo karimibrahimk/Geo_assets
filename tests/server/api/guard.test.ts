@@ -100,8 +100,10 @@ describe('server guard', () => {
     for (const caller of CALLERS) {
       it(`${caller}`, async () => {
         const rows: string[] = [];
+        // One user per case (creating one costs a full password hash); a fresh session per route, because DELETE /session ends its own.
+        const who = caller === 'anonymous' ? undefined : await sessionFor(caller);
         for (const route of routes()) {
-          const token = caller === 'anonymous' ? undefined : (await sessionFor(caller)).token;
+          const token = who ? createSession(t.db, who.userId, time.clock) : undefined;
           const res = await call(route.method, route.url.replace(/:[^/]+/g, '1'), token);
           const want = expected(route.access, caller);
           const got = res.statusCode === 401 || res.statusCode === 403 ? res.statusCode : 'ok';

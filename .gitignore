@@ -32,3 +32,6 @@ data/images/
 test-results/
 playwright-report/
 *.tsbuildinfo
+
+release/
+test-results/

@@ -383,7 +383,10 @@ test.describe('dashboard (SCR-07)', () => {
       const d = (await (await page.request.get('/api/dashboard')).json()) as { total: number; byStatus: Record<string, number>; byCategory: { id: number; count: number }[] };
       return d;
     };
-    await expect(page.getByTestId('dash-total-value')).toHaveText(String((await read()).total));
+    // other tests add assets at the same time, so the screen is checked against itself (one response), not against a second read
+    const num = async (id: string) => Number(await page.getByTestId(id).innerText());
+    await expect(page.getByTestId('dash-total-value')).toBeVisible();
+    expect((await num('dash-GOOD-value')) + (await num('dash-MAINT-value')) + (await num('dash-OUT-value'))).toBe(await num('dash-total-value'));
     const d = await read();
     expect(d.byStatus.GOOD + d.byStatus.MAINT + d.byStatus.OUT).toBe(d.total);
     expect(d.byCategory.reduce((n, x) => n + x.count, 0)).toBe(d.total);
@@ -403,5 +406,141 @@ test.describe('dashboard (SCR-07)', () => {
     const c = await createCategory(page.request);
     await page.goto('/dashboard');
     await expect(page.getByTestId(`cat-row-${c.id}`).locator('b')).toHaveText('0');
+  });
+});
+
+test.describe('concurrent edit (T-37, NFR-012)', () => {
+  test('a second browser saves first → message, input kept, latest viewable, retry succeeds', async ({ page, browser }) => {
+    await noBasemap(page);
+    await signedInAs(page, 'ADMIN');
+    const c = await createCategory(page.request);
+    const a = await createAsset(page.request, c.id, { name: 'الأصلي', lat: 24.7136, lng: 46.6753 });
+    await page.goto(`/assets/${a.id}/edit`);
+    await expect(page.getByLabel('اسم الأصل *')).toHaveValue('الأصلي');
+
+    // another Admin, in another browser context, saves first
+    const other = await browser.newContext();
+    const otherPage = await other.newPage();
+    await signedInAs(otherPage, 'ADMIN');
+    const saved = await otherPage.request.patch(`/api/assets/${a.id}`, { data: { name: 'نسخة الآخر', categoryId: c.id, status: 'OUT', lat: 24.7136, lng: 46.6753, version: 1 } });
+    expect(saved.status()).toBe(200);
+    await other.close();
+
+    await page.getByLabel('اسم الأصل *').fill('نسختي');
+    await page.getByTestId('asset-save').click();
+    await expect(page.getByTestId('stale-dialog')).toBeVisible();
+    await page.getByTestId('stale-view').click();
+    await expect(page.getByTestId('stale-diff')).toContainText('نسخة الآخر');
+    await expect(page.getByTestId('stale-diff')).toContainText('نسختي');
+    await page.getByTestId('stale-cancel').click();
+    await expect(page.getByLabel('اسم الأصل *')).toHaveValue('نسختي'); // input kept
+    await page.getByTestId('asset-save').click();
+    await page.getByTestId('stale-retry').click();
+    await expect(page).toHaveURL(new RegExp(`/assets/${a.id}$`));
+    await expect(page.getByTestId('d-name')).toHaveText('نسختي');
+  });
+
+  test('an asset archived meanwhile disables saving', async ({ page }) => {
+    await noBasemap(page);
+    await signedInAs(page, 'ADMIN');
+    const c = await createCategory(page.request);
+    const a = await createAsset(page.request, c.id, { name: 'سيُؤرشف' });
+    await page.goto(`/assets/${a.id}/edit`);
+    await expect(page.getByLabel('اسم الأصل *')).toHaveValue('سيُؤرشف');
+    expect((await page.request.post(`/api/assets/${a.id}/archive`, { data: { version: 1 } })).status()).toBe(204);
+    await page.getByLabel('اسم الأصل *').fill('تعديل');
+    await page.getByTestId('asset-save').click();
+    // an archived asset answers 404: the form shows "not available" (nothing can be saved)
+    await expect(page.getByTestId('not-available')).toBeVisible();
+  });
+});
+
+test('FR-050 AC2 / AC4, BR-17: switching the language on every screen changes the interface text, never an asset name', async ({ page }) => {
+  await noBasemap(page);
+  await signedInAs(page, 'ADMIN');
+  const c = await createCategory(page.request, { nameAr: `تصنيف عربي ${Date.now()}`, nameEn: `English category ${Date.now()}` });
+  const name = `اسم أصل بالعربية ${Date.now()}`;
+  const a = await createAsset(page.request, c.id, { name });
+  await page.goto(`/assets/list?cat=${c.id}`);
+  await page.getByTestId('lang-btn').first().click();
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  await expect(page.getByTestId('asset-table')).toContainText(name); // the stored name is not translated
+  await expect(page.getByTestId('asset-table')).toContainText(c.nameEn); // the category follows the language
+  await expect(page.getByRole('columnheader', { name: 'Asset name' })).toBeVisible();
+  for (const [url, text] of [[`/assets/${a.id}`, 'Registration date'], ['/dashboard', 'Assets by status'], ['/categories', 'Add category'], ['/users', 'Add user'], ['/assets', 'Assets map'], ['/assets/new', 'New asset']] as const) {
+    await page.goto(url);
+    await expect(page.getByText(text).first()).toBeVisible();
+  }
+  await page.goto(`/assets/${a.id}`);
+  await expect(page.getByTestId('d-name')).toHaveText(name);
+});
+
+test.describe('satellite basemap (T-39, ADR-0005)', () => {
+  const style = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#456' } }] };
+  const config = (key: boolean) => ({ basemaps: [...(key ? [{ id: 'satellite', style: 'https://basemapstyles-api.arcgis.com/mock-imagery' }] : []), { id: 'streets', style: 'https://tiles.openfreemap.org/styles/liberty' }, { id: 'dark', style: 'https://tiles.openfreemap.org/styles/dark' }, { id: 'none', style: null }], default: key ? 'satellite' : 'streets', ...(key ? { esriKey: 'test-key' } : {}) });
+
+  test('with a key: satellite is the default and the Esri attribution is visible', async ({ page }) => {
+    await signedInAs(page, 'VIEWER');
+    await page.route('**/api/config', (route) => route.fulfill({ json: config(true) }));
+    await page.route('https://basemapstyles-api.arcgis.com/**', (route) => route.fulfill({ json: style }));
+    await page.goto('/assets');
+    await expect(page.getByTestId('esri-attribution')).toContainText('Powered by Esri');
+    await expect(page.getByTestId('esri-attribution')).toContainText('Esri, Vantor, Earthstar Geographics, and the GIS User Community');
+    await page.getByTestId('btn-basemap').click();
+    await expect(page.getByTestId('basemap-satellite')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('a refused key: the map falls back to streets, says so, and there is no error loop', async ({ page }) => {
+    await signedInAs(page, 'VIEWER');
+    let requests = 0;
+    await page.route('**/api/config', (route) => route.fulfill({ json: config(true) }));
+    await page.route('https://basemapstyles-api.arcgis.com/**', (route) => {
+      requests += 1;
+      return route.fulfill({ status: 498, json: { error: { code: 498, message: 'Invalid token' } } });
+    });
+    await page.goto('/assets');
+    await expect(page.getByTestId('tiles-failed')).toBeVisible();
+    await expect(page.getByTestId('esri-attribution')).toHaveCount(0);
+    await page.waitForTimeout(2000);
+    expect(requests).toBeLessThan(5);
+  });
+});
+
+test.describe('my location (T-36, FR-037 COULD)', () => {
+  test('AC1 / AC2: with permission the map moves to the device, but the asset location is only what the Admin picks', async ({ browser }) => {
+    const context = await browser.newContext({ geolocation: { latitude: 21.5, longitude: 39.2 }, permissions: ['geolocation'] });
+    const page = await context.newPage();
+    await noBasemap(page);
+    await signedInAs(page, 'ADMIN');
+    await page.goto('/assets/new');
+    await page.getByTestId('my-location').click();
+    await expect(page.getByTestId('loc-denied')).toHaveCount(0);
+    await expect(page.getByTestId('picked-at')).toContainText('اضغط على الخريطة'); // nothing was picked by the button
+    // the map flies to the device (animated); once it arrives, the centre is near 21.5, and only then does "Set location here" pick it
+    await expect
+      .poll(async () => {
+        await page.getByTestId('set-location').click();
+        return page.getByTestId('picked-at').innerText();
+      })
+      .toMatch(/ 21\.[3-9]\d*، 39\.\d+/);
+    await context.close();
+  });
+
+  test('AC3: permission refused → the message, and registration works by picking on the map', async ({ browser }) => {
+    const context = await browser.newContext({ permissions: [] });
+    const page = await context.newPage();
+    await noBasemap(page);
+    await signedInAs(page, 'ADMIN');
+    const c = await createCategory(page.request);
+    await page.goto('/assets/new');
+    await page.getByTestId('my-location').click();
+    await expect(page.getByTestId('loc-denied')).toHaveText('تعذر الوصول إلى موقعك — حدّد الموقع على الخريطة.');
+    await page.getByLabel('اسم الأصل *').fill('بدون موقع الجهاز');
+    await page.getByLabel('التصنيف *').selectOption(String(c.id));
+    await page.getByLabel('الحالة *').selectOption('GOOD');
+    await page.getByTestId('set-location').click();
+    await page.getByTestId('asset-save').click();
+    await expect(page).toHaveURL(/\/assets\/\d+$/);
+    await context.close();
   });
 });

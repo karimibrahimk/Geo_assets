@@ -126,4 +126,15 @@ Statuses per methodology §3.3. Details and evidence: `docs/04-implementation/im
 | T-25 Map and list share the query | M4 | F-04 | Done | |
 | T-26 Dashboard | M5 | F-05 | Done | |
 | T-27 Dates DD/MM/YYYY | M6 | F-06 | Done | |
-| T-21 Asset image | M3 | F-02 | Not started (needs approval: multipart + image library) | |
+| T-21 Asset image | M3 | F-02 | **Not started** (needs approval: multipart + image library) | |
+| T-28 States: loading, error, offline | M6 | F-07 | Done | |
+| T-29 Responsive layout and browser matrix | M6 | F-07 | Done (matrix result in implementation-notes) | |
+| T-30 Accessibility basics | M6 | F-07 | Done | |
+| T-31 Logs | M6 | — | Done | |
+| T-32 Security hardening | M6 | — | Done | |
+| T-33 Text and language review | M6 | F-06 | Done | |
+| T-34 Performance at 10,000 / 50,000 assets | M7 | — | Done (docs/05-testing/performance-*.md) | |
+| T-35 Release package and run guide draft | M7 | — | Done (package verified on a clean folder) | |
+| T-36 My location (COULD) | — | F-04 | Done | |
+| T-37 Concurrent edits: StaleDialog | M3 | F-01…F-03 | Done | |
+| T-39 Satellite basemap (Esri key) | — | F-04 | Code done, verified with a mocked provider; **waits for the real key** | |

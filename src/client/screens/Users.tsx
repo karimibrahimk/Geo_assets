@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, OfflineError, type FieldError } from '../api.ts';
 import { Dialog } from '../components/Dialog.tsx';
+import { FormError } from '../components/FormError.tsx';
 import { Actions } from '../components/DialogActions.tsx';
 import { useI18n, type TextKey } from '../i18n/i18n.tsx';
 import { useSession } from '../session.tsx';
@@ -120,9 +121,7 @@ function AddUserDialog({ onClose, onCreated }: { onClose: () => void; onCreated:
           <div className="hint">{t('pwRule')}</div>
           {err('password')}
         </div>
-        <div className="err-text" role="alert">
-          {errors.form ? t(errors.form) : ''}
-        </div>
+        <FormError k={errors.form} />
         <div className="actions">
           <button className="btn primary" disabled={busy} aria-busy={busy} data-testid="user-save">
             {t('save')}
@@ -210,9 +209,7 @@ function EditUserDialog({ user, self, onClose, onDone }: ChangeProps & { self: b
             </select>
           )}
         </div>
-        <div className="err-text" role="alert" data-testid="dialog-error">
-          {errors.form ? t(errors.form) : ''}
-        </div>
+        <FormError k={errors.form} testId="dialog-error" />
         <Actions busy={busy} label={t('save')} onClose={onClose} />
       </form>
     </Dialog>
@@ -257,9 +254,7 @@ function ResetPasswordDialog({ user, onClose, onDone }: ChangeProps) {
             </div>
           )}
         </div>
-        <div className="err-text" role="alert" data-testid="dialog-error">
-          {errors.form ? t(errors.form) : ''}
-        </div>
+        <FormError k={errors.form} testId="dialog-error" />
         <Actions busy={busy} label={t('save')} onClose={onClose} />
       </form>
     </Dialog>
@@ -287,9 +282,7 @@ function DeactivateDialog({ user, onClose, onDone }: ChangeProps) {
     <Dialog title={t('deactivate')} onClose={onClose} label="deactivate-dialog">
       <form onSubmit={submit} data-testid="deactivate-form">
         <p>{t('deactQ').replace('{name}', user.fullName)}</p>
-        <div className="err-text" role="alert" data-testid="dialog-error">
-          {error ? t(error) : ''}
-        </div>
+        <FormError k={error} testId="dialog-error" />
         <Actions busy={busy} label={t('deactivate')} onClose={onClose} danger />
       </form>
     </Dialog>

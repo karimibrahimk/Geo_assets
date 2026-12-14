@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, OfflineError } from '../api.ts';
 import { Dialog } from '../components/Dialog.tsx';
+import { FormError } from '../components/FormError.tsx';
 import { Actions } from '../components/DialogActions.tsx';
 import { useI18n, type TextKey } from '../i18n/i18n.tsx';
 import { checkCategoryName, normaliseName, lengthOf } from '../../common/user-rules.ts';
@@ -82,9 +83,7 @@ function NamesDialog({ category, onClose, onDone }: { category: CategoryRow | nu
       <form ref={form} onSubmit={submit} noValidate data-testid="category-form">
         {input('nameAr', 'cn-ar', 'catAr', nameAr, setNameAr)}
         {input('nameEn', 'cn-en', 'catEn', nameEn, setNameEn, 'ltr')}
-        <div className="err-text" role="alert">
-          {errors.form ? t(errors.form) : ''}
-        </div>
+        <FormError k={errors.form} />
         <Actions busy={busy} label={t('save')} onClose={onClose} />
       </form>
     </Dialog>

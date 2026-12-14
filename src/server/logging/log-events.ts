@@ -9,6 +9,7 @@ export const LogEvents = {
   MigrationsPending: 1003,
   BorderLoaded: 1004,
   UnhandledError: 2000,
+  ConcurrencyRefused: 2001,
   SignInSucceeded: 3000,
   SignInFailed: 3001,
   SignInThrottled: 3002,

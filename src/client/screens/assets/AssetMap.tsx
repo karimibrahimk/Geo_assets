@@ -84,9 +84,10 @@ export function AssetMap() {
     setFailedFrom(null);
   }, []);
   const failed = useCallback(() => {
+    // ADR-0005 / T-39: a satellite that cannot load (free limit reached, key refused) falls back to streets; any other basemap to "no basemap".
     setBasemap((current) => {
       if (current !== 'none') setFailedFrom(current);
-      return 'none';
+      return current === 'satellite' ? 'streets' : 'none';
     });
   }, []);
 
@@ -125,6 +126,11 @@ export function AssetMap() {
       {(menuButton) => (
         <div className={assetsVisible ? 'stage' : 'stage hide-assets'} ref={stage} data-testid="map-stage">
           {config && <MapView ref={map} points={query.data?.points ?? []} labelOf={labelOf} config={config} basemap={basemap} padding={padding} selectedId={selected} onSelect={setSelected} onBasemapFailed={failed} />}
+          {basemap === 'satellite' && (
+            <div className="glass" style={{ position: 'absolute', insetInlineEnd: 8, bottom: 26, zIndex: 5, padding: '3px 8px', fontSize: 10, direction: 'ltr' }} data-testid="esri-attribution">
+              Powered by Esri · Esri, Vantor, Earthstar Geographics, and the GIS User Community
+            </div>
+          )}
           <div className="mapcol" data-testid="map-tools">
             <button type="button" className="mbtn" aria-expanded={popup === 'layers'} aria-label={t('layers')} title={t('layers')} onClick={() => setPopup(popup === 'layers' ? null : 'layers')} data-testid="btn-layers">
               <i className="bi bi-layers" aria-hidden="true" />

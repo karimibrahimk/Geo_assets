@@ -88,3 +88,9 @@ Phase 00–01 (03:47 → 12:41) took ≈ 8 h 54 min wall, mostly waiting for BO 
 | M1 (T-06…T-09) | 80 min | ≈ 22 min (44 calls, 56k output tokens) | 0.28 | ≈ 122k (was ≈ 380k) |
 
 Result: actual / estimate is far below 1.2, so **no re-forecast and nothing to tell the BO**. The cache-read goal of methodology §6.8 is met. Caveat: M0 was a rebuild of known work; both ratios are single-project data. DEC-56 was decided by the user (M1 in sequence).
+
+## Phase 04 progress — M1 to M7 in one run (2026-12-14, after the DEC-57 checkpoint)
+- The user asked to finish the implementation without stopping at each milestone. Done in sequence (DEC-56): M1 (T-06…T-09), M2 (T-10…T-12), M3 server and screens (T-13…T-20, T-37), M4 (T-22…T-25), M5 (T-26), M6 (T-27, T-28, T-30…T-33, T-29 matrix), M7 (T-34, T-35), T-36 and the code side of T-39.
+- **Stopped on an Ask-first rule:** T-21 (asset image) needs `@fastify/multipart` and an image library (`sharp`); the key for T-39 needs the BO / team lead's Esri account. Neither was installed or invented.
+- **Notable AI corrections (caught by tests, not by review):** MapLibre's stylesheet collapsed the map to height 0 (E2E could not click a pin) → CSS specificity; the linter rejected state-in-effect and ref-in-render patterns in the search box and date field → derived-state pattern; `tar.exe` crashed on the package folder → PowerShell `Compress-Archive`; a test wrote its log into `test-results/`, which Playwright empties → log kept outside; a broad process kill was refused by the permission layer and not retried.
+- **Gate G4 is not yet PASS:** T-21 is open, and `code-review` on the full change is still to run.
