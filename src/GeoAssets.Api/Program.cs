@@ -1,8 +1,12 @@
 using System.Reflection;
+using GeoAssets.Api.Auth;
+using GeoAssets.Api.Cli;
+using GeoAssets.Api.Data;
 using GeoAssets.Api.Domain;
 using GeoAssets.Api.Endpoints;
 using GeoAssets.Api.Errors;
 using GeoAssets.Api.Logging;
+using GeoAssets.Api.Startup;
 using Serilog;
 using Serilog.Formatting.Compact;
 
@@ -20,15 +24,33 @@ builder.Services.AddSerilog((services, log) =>
     {
         log.WriteTo.Console();
     }
-});
+}, preserveStaticLogger: true); // each host keeps its own logger (no global state; parallel test hosts stay apart)
 
 builder.Services.AddSingleton(Rules.Load(builder.Configuration["RULES_PATH"] ?? Rules.DefaultPath));
+builder.Services.AddSingleton(KsaBorder.Load(builder.Configuration["KSA_BORDER_PATH"] ?? KsaBorder.DefaultPath));
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<Passwords>();
+
+// Database (ADR-0017): connection string from configuration (ConnectionStrings__Main), never from git outside Development.
+builder.Services.AddDbContext<GeoAssetsDb>((services, options) =>
+    GeoAssetsDb.Configure(options, services.GetRequiredService<IConfiguration>().GetConnectionString("Main")
+        ?? throw new InvalidOperationException("ConnectionStrings:Main is not set")));
+builder.Services.AddHostedService<MigrationGuard>();
+#if TEST_ENDPOINTS
+builder.Services.AddScoped<GeoAssets.Api.Testing.TestData>();
+#endif
 
 // Errors (P-08): one handler, ProblemDetails with code + traceId, no stack.
 builder.Services.AddProblemDetails(o => o.CustomizeProblemDetails = Problems.AddTraceId);
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
+
+// `GeoAssets migrate` / `GeoAssets seed …` run and exit without starting the web server (ADR-0014).
+if (Commands.IsCommand(args))
+{
+    return await Commands.RunAsync(app.Services, args);
+}
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
@@ -55,4 +77,6 @@ app.Lifetime.ApplicationStarted.Register(() =>
 app.Lifetime.ApplicationStopping.Register(() =>
     app.Logger.LogInformation(LogEvents.AppStopping, "GeoAssets {Version} stopping", version));
 
+app.Logger.LogInformation(LogEvents.BorderLoaded, "KSA border loaded");
 app.Run();
+return 0;

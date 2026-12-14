@@ -100,7 +100,7 @@ Statuses per methodology §3.3. Details and evidence: `docs/04-implementation/im
 | Task | Milestone | Feature | Status | Commit |
 |---|---|---|---|---|
 | T-01 Runnable skeleton | M0 | — (all) | Done | T-01 |
-| T-02 Database, migrations, seed, builders | M0 | F-02, F-03 | To do | |
+| T-02 Database, migrations, seed, builders | M0 | F-02, F-03 | Done | T-02 |
 | T-03 App shell, tokens, language, theme | M0 | F-06, F-07 | To do | |
 | T-04 Sign in and sign out | M0 | F-01 | To do | |
 | T-05 Server guard | M0 | F-01 | To do | |

@@ -1,0 +1,57 @@
+{
+  "source": "ADR-0012 / BR-16 search folding: lower-case; أ إ آ → ا; ة → ه; ى → ي; Arabic diacritics and tatweel removed. Matching only; stored text is unchanged.",
+  "cases": [
+    {
+      "input": "Light Pole",
+      "output": "light pole"
+    },
+    {
+      "input": "A-000123",
+      "output": "a-000123"
+    },
+    {
+      "input": "أحمد",
+      "output": "احمد"
+    },
+    {
+      "input": "إنارة",
+      "output": "اناره"
+    },
+    {
+      "input": "آبار",
+      "output": "ابار"
+    },
+    {
+      "input": "حديقة",
+      "output": "حديقه"
+    },
+    {
+      "input": "مستشفى",
+      "output": "مستشفي"
+    },
+    {
+      "input": "مُحَمَّد",
+      "output": "محمد"
+    },
+    {
+      "input": "شجرةٌ",
+      "output": "شجره"
+    },
+    {
+      "input": "طريـــق",
+      "output": "طريق"
+    },
+    {
+      "input": "رحمٰن",
+      "output": "رحمن"
+    },
+    {
+      "input": "عمود إنارة طريق الملك فهد 101",
+      "output": "عمود اناره طريق الملك فهد 101"
+    },
+    {
+      "input": "  inner  spaces  ",
+      "output": "  inner  spaces  "
+    }
+  ]
+}
