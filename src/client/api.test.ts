@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ApiError, api, isOffline, OfflineError, onUnauthorized } from './api.ts';
+import { ApiError, api, isOffline, OfflineError, onForbidden, onUnauthorized } from './api.ts';
 
 // P-09: one client; GET retried once on a network error, changes never; 401 SESSION_ENDED → sign-in.
 const json = (status: number, body: unknown) =>
@@ -9,6 +9,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.useRealTimers();
   onUnauthorized(undefined);
+  onForbidden(undefined);
 });
 
 describe('api client', () => {
@@ -65,5 +66,13 @@ describe('api client', () => {
     vi.stubGlobal('fetch', vi.fn(async () => json(401, { code: 'SIGNIN_FAILED' })));
     await expect(api.post('/api/session', {})).rejects.toMatchObject({ code: 'SIGNIN_FAILED' });
     expect(handler).not.toHaveBeenCalled();
+  });
+
+  it('403 FORBIDDEN calls the forbidden handler, so the role is read again (UF-02)', async () => {
+    const handler = vi.fn();
+    onForbidden(handler);
+    vi.stubGlobal('fetch', vi.fn(async () => json(403, { code: 'FORBIDDEN' })));
+    await expect(api.post('/api/users', {})).rejects.toMatchObject({ status: 403, code: 'FORBIDDEN' });
+    expect(handler).toHaveBeenCalledTimes(1);
   });
 });

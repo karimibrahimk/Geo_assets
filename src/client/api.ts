@@ -57,6 +57,12 @@ export function onOfflineChange(listener: Listener): () => void {
 }
 
 /** Called on any 401 except the sign-in call itself: the app goes to sign-in with "session ended" (P-09). */
+let forbiddenHandler: (() => void) | undefined;
+/** UF-02: a 403 means the user's role may have changed; the session reloads it so the screen shows the new permissions. */
+export function onForbidden(handler: (() => void) | undefined): void {
+  forbiddenHandler = handler;
+}
+
 let unauthorizedHandler: (() => void) | undefined;
 export function onUnauthorized(handler: (() => void) | undefined): void {
   unauthorizedHandler = handler;
@@ -116,6 +122,7 @@ export async function request<T>(method: string, path: string, body?: unknown, o
   }
   const error = new ApiError(response.status, problem.code ?? 'SERVER_ERROR', problem.errors ?? [], problem.traceId);
   if (response.status === 401 && !options.quiet401 && error.code === 'SESSION_ENDED') unauthorizedHandler?.();
+  if (response.status === 403 && error.code === 'FORBIDDEN') forbiddenHandler?.();
   throw error;
 }
 

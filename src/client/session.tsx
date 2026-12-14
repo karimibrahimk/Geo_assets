@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { api, onUnauthorized } from './api.ts';
+import { api, onForbidden, onUnauthorized } from './api.ts';
 import type { Role } from './shell/nav.ts';
 
 /**
@@ -20,6 +20,11 @@ interface Session {
   ended: boolean;
   signIn: (username: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
+  /**
+   * Reads the current user again (UF-02): called on every page change and after a 403, so a role change shows at the
+   * next action and a deactivated user sees "session ended".
+   */
+  refresh: () => void;
   /** True after the user signed out on purpose: protected pages then go to plain /signin, not ?next=. */
   signedOut: boolean;
 }
@@ -32,6 +37,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [ended, setEnded] = useState(false);
   const [signedOut, setSignedOut] = useState(false);
 
+  // Not quiet: a 401 here is a session the server ended, so sign-in shows "session ended" (P-09).
+  const refresh = useCallback(() => {
+    api
+      .get<Me>('/api/me')
+      .then(setMe)
+      .catch(() => undefined);
+  }, []);
+
   useEffect(() => {
     let live = true;
     api
@@ -43,11 +56,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
       setMe(null);
       setEnded(true);
     });
+    onForbidden(() => refresh());
     return () => {
       live = false;
       onUnauthorized(undefined);
+      onForbidden(undefined);
     };
-  }, []);
+  }, [refresh]);
 
   const signIn = useCallback(async (username: string, password: string) => {
     const user = await api.post<Me>('/api/session', { username, password }, { quiet401: true });
@@ -66,7 +81,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const value = useMemo<Session>(() => ({ me, loading, ended, signIn, signOut, signedOut }), [me, loading, ended, signIn, signOut, signedOut]);
+  const value = useMemo<Session>(() => ({ me, loading, ended, signIn, signOut, refresh, signedOut }), [me, loading, ended, signIn, signOut, refresh, signedOut]);
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 

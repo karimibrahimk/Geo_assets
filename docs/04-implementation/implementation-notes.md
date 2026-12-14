@@ -142,6 +142,40 @@ stays in git history (`cbfbbe0`, `bee29ab`). Kept unchanged: `src/client`, `shar
 - The "your session ended" banner on SCR-01 is wired to a 401 `SESSION_ENDED` from any non-quiet call (unit-tested). Its E2E waits for T-05, where sessions can actually expire (8 h idle limit); before T-05 no screen makes such a call.
 - Found while testing: signing out from a protected page first redirected to `/signin?next=<that page>`, because the session was cleared before the navigation. Fixed with the `signedOut` flag; the E2E AC5 test caught it.
 
+## T-05 — Server guard: current user, role and status on every request (2026-12-14)
+
+**Built**
+- `auth/guard.ts` (P-01a, ADR-0007, BR-02):
+  - Every `/api` route declares `config.access`: `public`, `user` (the AnyUser policy) or `admin` (the Admin policy).
+  - A route without a policy stops the app at start-up (fail closed).
+  - The guard runs on every request after the cookie parser. It reads the session and the **current** user row with one query (`findSession`).
+  - Refusals:
+    - no session, or an unknown token → `401 SESSION_ENDED`;
+    - a deactivated user → 401, and **all** their sessions are deleted;
+    - idle for more than 8 h → 401, and the session row is deleted;
+    - an Admin route called by a Viewer → `403 FORBIDDEN`, logged as event 3004 AccessDenied.
+  - Every 401 from the guard also clears the cookie. `LastSeenAt` is written at most once a minute.
+- Route registry: `app.routeRegistry` lists every `/api` route with its policy; the permission matrix test reads it.
+- `GET /api/me` now relies on the guard (`user`).
+- Test-only routes (P-13):
+  - an Admin-only probe (`GET` / `POST /api/_test/admin-probe`), so the Admin policy is tested before the first management route (T-06) exists;
+  - `PATCH /api/_test/users/:id`, so an E2E test can change a role or status.
+- Client (UF-02, P-09):
+  - the SPA reads `/me` again on every page change and after any `403 FORBIDDEN`, so a role change shows at the next action;
+  - a deactivated user's next action reaches sign-in with "Your session ended" and `?next=` back to the page.
+
+**Evidence**
+| Check | Result |
+|---|---|
+| `npm run check` | tsc + ESLint clean; Vitest **93 passed**. New `guard.test.ts`: registry equals the reviewed table (4 product routes); a route without a policy fails start-up; the permission matrix (every route × anonymous / Viewer / Admin / deactivated, plus the Admin probe) matches; FR-003 AC4 a Viewer change request is refused with 403 and logged; FR-005 AC2 a role change applies at the next request, both ways; FR-006 AC2 a deactivated user gets 401, all sessions deleted, cookie cleared, and stays out after reactivation until signing in again; exactly 8 h idle works, longer has ended and the row is gone; `LastSeenAt` is not written within a minute, then written; activity every 7 h keeps a session past 8 h; a forged or empty token gets 401. New in `api.test.ts`: 403 calls the forbidden handler. |
+| Mutation check | Turning off the Admin check fails 3 tests; turning off the idle limit fails the 8 h test. The tests catch real breakage. |
+| `npm run test:e2e` | **14 passed**. New `guard.spec.ts`: FR-006 AC2 deactivated → next click goes to sign-in with the "session ended" banner, then reactivation and sign-in return to the page; FR-005 AC2 Viewer → Admin shows Users in the drawer at the next action, and Admin → Viewer removes it, with `/users` showing no access. This also closes the "session ended" E2E left from T-04. |
+| Repeat runs | Vitest and Playwright each run 2 more times: all green. The delivery build has 0 testing files. |
+
+**Deviations and choices**
+- Policies are declared per route (`config.access`) rather than once per route group. The start-up check makes a missing policy impossible, and the matrix test makes every route's policy a reviewed line.
+- Deleting all sessions when an Admin deactivates a user (in the same transaction, tech spec Sessions table) belongs to the deactivate service (T-07). The guard also deletes them at the user's next request, so FR-006 AC2 holds either way.
+
 ## T-01 (.NET, superseded by CR-03) — Runnable project skeleton (2026-12-14)
 
 **Built**

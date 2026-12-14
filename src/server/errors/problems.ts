@@ -7,6 +7,8 @@ export const ErrorCodes = {
   NotFound: 'NOT_FOUND',
   ServerError: 'SERVER_ERROR',
   UnsupportedMedia: 'UNSUPPORTED_MEDIA',
+  SessionEnded: 'SESSION_ENDED',
+  Forbidden: 'FORBIDDEN',
 } as const;
 
 export interface FieldError {
@@ -46,6 +48,8 @@ export function problem(status: number, code: string, traceId: string, errors?: 
 /** The code for a framework error that has only an HTTP status (bad JSON, too large, unknown route…). */
 export function codeForStatus(status: number): string {
   if (status === 404) return ErrorCodes.NotFound;
+  if (status === 401) return ErrorCodes.SessionEnded;
+  if (status === 403) return ErrorCodes.Forbidden;
   if (status === 415) return ErrorCodes.UnsupportedMedia;
   if (status >= 400 && status < 500) return ErrorCodes.Validation;
   return ErrorCodes.ServerError;

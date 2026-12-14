@@ -4,6 +4,7 @@ import { expect, type APIRequestContext, type Page } from '@playwright/test';
 export const PASSWORD = 'correct horse battery staple';
 
 export interface TestUser {
+  id: number;
   username: string;
   role: 'ADMIN' | 'VIEWER';
   fullName: string;
@@ -14,7 +15,8 @@ export async function createUser(request: APIRequestContext, role: 'ADMIN' | 'VI
   const fullName = options.fullName ?? (role === 'ADMIN' ? 'مسؤول الاختبار' : 'مستخدم الاختبار');
   const res = await request.post('/api/_test/users', { data: { username, role, fullName, active: options.active ?? true } });
   expect(res.status()).toBe(200);
-  return { username, role, fullName };
+  const { id } = (await res.json()) as { id: number };
+  return { id, username, role, fullName };
 }
 
 /** Signs in through the API: the page's browser context gets the session cookie. */
@@ -23,4 +25,10 @@ export async function signedInAs(page: Page, role: 'ADMIN' | 'VIEWER'): Promise<
   const res = await page.request.post('/api/session', { data: { username: user.username, password: PASSWORD } });
   expect(res.status()).toBe(200);
   return user;
+}
+
+/** Changes a user's role or status as an Admin would (test-only route, P-13). */
+export async function changeUser(request: APIRequestContext, id: number, change: { role?: 'ADMIN' | 'VIEWER'; active?: boolean }): Promise<void> {
+  const res = await request.patch(`/api/_test/users/${id}`, { data: change });
+  expect(res.status()).toBe(200);
 }

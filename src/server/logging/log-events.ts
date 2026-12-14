@@ -13,4 +13,5 @@ export const LogEvents = {
   SignInFailed: 3001,
   SignInThrottled: 3002,
   SignedOut: 3003,
+  AccessDenied: 3004,
 } as const;

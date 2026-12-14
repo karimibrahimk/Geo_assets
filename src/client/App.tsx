@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
 import { I18nProvider, useI18n, type TextKey } from './i18n/i18n.tsx';
 import { SessionProvider, useSession } from './session.tsx';
@@ -37,8 +37,17 @@ function NoAccess() {
 
 /** FR-001 AC1: a visitor who is not signed in is sent to sign-in, then back to the page they asked for. */
 function RequireSignIn() {
-  const { me, loading, signedOut } = useSession();
+  const { me, loading, signedOut, refresh } = useSession();
   const location = useLocation();
+  // UF-02: each page change asks the server again, so the role and status shown are the current ones (BR-02).
+  const firstPage = useRef(true);
+  useEffect(() => {
+    if (firstPage.current) {
+      firstPage.current = false;
+      return;
+    }
+    refresh();
+  }, [location.pathname, refresh]);
   if (loading) return null;
   if (!me && signedOut) return <Navigate to="/signin" replace />;
   if (!me) return <Navigate to={`/signin?next=${encodeURIComponent(location.pathname + location.search)}`} replace />;

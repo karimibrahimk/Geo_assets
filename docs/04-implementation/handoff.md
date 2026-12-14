@@ -11,8 +11,8 @@ Read this first in every new implementation session (methodology §6.8: one sess
 | Skill | `developer` |
 
 ## State
-- **Done (Node.js, CR-03):** T-01 skeleton (`2037623`), T-02 SQLite schema, migrations, seed, builders (`88a1ea1`), T-03 app shell, tokens, AR/EN, light/dark (`9cc01f5`; font and icons by ADR-0020), T-04 sign in / sign out (see `git log`). Evidence in `implementation-notes.md`.
-- **Next:** T-05 server guard (8 h idle limit, LastSeenAt, AnyUser / Admin, 403, permission matrix test; also the E2E for the "session ended" banner left from T-04). That ends M0. Then M1 and the DEC-57 checkpoint.
+- **Done (Node.js, CR-03):** T-01 skeleton (`2037623`), T-02 SQLite schema, migrations, seed, builders (`88a1ea1`), T-03 app shell, tokens, AR/EN, light/dark (`9cc01f5`; font and icons by ADR-0020), T-04 sign in / sign out, T-05 server guard and permission matrix (see `git log`). **M0 is complete.** Evidence in `implementation-notes.md`.
+- **Next:** decide the DEC-56 parallel plan (below) with the user, then M1: T-06 users list and create, T-07, T-08, T-09. Each new route sets `config.access` and is added to `EXPECTED` in `tests/server/api/guard.test.ts`. The DEC-57 checkpoint comes after M1.
 - **Commands:** `npm run check` (tsc + ESLint + Vitest), `npm run test:e2e`, `npm run dev:server` + `npm run dev`, `npm run cli -- migrate | seed [--assets N] [--users N]`, `npm run build` + `npm start`.
 - **Not approved yet:** `@fastify/multipart` and `sharp` (needed at T-21).
 - **Open:** the Node runtime for delivery (24 or 26 LTS) is decided before release; development stays on Node 22.23. The senior manager's review of the plan: ask the user whether it is done; the exported PDF predates CR-03.

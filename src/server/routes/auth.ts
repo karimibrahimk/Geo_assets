@@ -9,7 +9,7 @@ import { SignInThrottle, throttleKey } from '../auth/throttle.ts';
 
 /**
  * Sign-in and sign-out (T-04; FR-001, FR-007 AC3, FR-008; ADR-0007). `GET /me` returns the current user for the
- * navigation. The full guard on every route (idle limit, policies, permission matrix) is T-05.
+ * navigation. The guard (`auth/guard.ts`, T-05) checks the session, idle limit and role before `/me` runs.
  */
 export interface AuthDeps {
   db: Db;
@@ -28,7 +28,7 @@ const signInFailed = (): DomainError => new DomainError(401, 'SIGNIN_FAILED');
 const dummyHash = hashPassword('not a real password, timing only');
 
 /** `Secure` everywhere except plain-http localhost (tech spec §5). */
-function cookieOptions(request: FastifyRequest) {
+export function cookieOptions(request: FastifyRequest) {
   const local = ['localhost', '127.0.0.1', '[::1]'].includes(request.hostname);
   return { path: '/', httpOnly: true, sameSite: 'strict' as const, secure: !local };
 }
@@ -38,7 +38,7 @@ export function toMe(user: CurrentUser) {
 }
 
 export function authRoutes(api: FastifyInstance, { db, clock, throttle }: AuthDeps): void {
-  api.post<{ Body: SignInBody }>('/session', async (request, reply) => {
+  api.post<{ Body: SignInBody }>('/session', { config: { access: 'public' } }, async (request, reply) => {
     const body = (request.body ?? {}) as SignInBody;
     // BR-17: the username is trimmed; the password never is (DEC-49).
     const username = typeof body.username === 'string' ? body.username.trim() : '';
@@ -79,7 +79,7 @@ export function authRoutes(api: FastifyInstance, { db, clock, throttle }: AuthDe
     return toMe({ id: user.Id, username: user.Username, fullName: user.FullName, role: user.Role, active: true, version: user.Version });
   });
 
-  api.delete('/session', async (request, reply: FastifyReply) => {
+  api.delete('/session', { config: { access: 'public' } }, async (request, reply: FastifyReply) => {
     const token = request.cookies[SESSION_COOKIE];
     if (token) {
       const session = findSession(db, token);
@@ -90,10 +90,5 @@ export function authRoutes(api: FastifyInstance, { db, clock, throttle }: AuthDe
     return reply.code(204).send();
   });
 
-  api.get('/me', async (request) => {
-    const token = request.cookies[SESSION_COOKIE];
-    const session = token ? findSession(db, token) : undefined;
-    if (!session || !session.user.active) throw new DomainError(401, 'SESSION_ENDED');
-    return toMe(session.user);
-  });
+  api.get('/me', { config: { access: 'user' } }, async (request) => toMe(request.user as CurrentUser));
 }

@@ -10,8 +10,16 @@ import type { Clock } from './domain/clock.ts';
 import { codeForStatus, DomainError, ErrorCodes, problem } from './errors/problems.ts';
 import { LogEvents } from './logging/log-events.ts';
 import { SignInThrottle } from './auth/throttle.ts';
-import { authRoutes } from './routes/auth.ts';
+import { installGuard, type RouteEntry } from './auth/guard.ts';
+import { authRoutes, cookieOptions } from './routes/auth.ts';
 import { healthRoutes } from './routes/health.ts';
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    /** Every /api route with its access policy (T-05); read by the permission matrix test. */
+    routeRegistry: RouteEntry[];
+  }
+}
 
 export interface AppDeps {
   config: Config;
@@ -65,6 +73,10 @@ export async function buildApp({ config, logger, db, clock }: AppDeps): Promise<
       throw new DomainError(415, ErrorCodes.UnsupportedMedia);
     }
   });
+
+  // T-05: after the cookie parser and the CSRF check; every /api route must declare its access policy.
+  const registry = installGuard(app, { db, clock, cookieOptions });
+  app.decorate('routeRegistry', registry);
 
   const throttle = new SignInThrottle();
   await app.register(
