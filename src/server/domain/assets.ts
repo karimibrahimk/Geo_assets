@@ -208,12 +208,12 @@ export interface NearbyMatch {
 }
 
 /** FR-035: active assets of the same category within 10.0 m of the point, never the asset itself. */
-export function nearbyCheck(db: Db, border: KsaBorder, input: { lat?: unknown; lng?: unknown; categoryId?: unknown; excludeId?: unknown }): NearbyMatch[] {
+export function nearbyCheck(db: Db, input: { lat?: unknown; lng?: unknown; categoryId?: unknown; excludeId?: unknown }): NearbyMatch[] {
   const { lat, lng, categoryId, excludeId } = input;
-  if (typeof lat !== 'number' || typeof lng !== 'number' || typeof categoryId !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lng)) {
-    throw new DomainError(400, ErrorCodes.Validation, [{ field: 'location', code: 'REQUIRED' }]);
+  if (typeof lat !== 'number' || typeof lng !== 'number' || !Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
+    throw new DomainError(400, ErrorCodes.Validation, [{ field: 'location', code: 'FORMAT' }]);
   }
-  void border;
+  if (typeof categoryId !== 'number' || !Number.isInteger(categoryId)) throw new DomainError(400, ErrorCodes.Validation, [{ field: 'categoryId', code: 'REQUIRED' }]);
   const point = { lat: round7(lat), lng: round7(lng) };
   const box = boundingBox(point.lat, point.lng);
   const rows = db
@@ -253,10 +253,18 @@ export interface AssetList {
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 /** One WHERE for list, map and tiles. An invalid value is a 400 with its field (the UI never sends one: P-10). */
-function filterSql(query: AssetQuery, withStatus: boolean): { where: string; args: (string | number)[] } {
+function filterSql(raw: AssetQuery, withStatus: boolean): { where: string; args: (string | number)[] } {
   const parts = [ACTIVE];
   const args: (string | number)[] = [];
   const issues: FieldIssue[] = [];
+  // A repeated parameter (?q=a&q=b) arrives as an array: that is a bad value (400), never a crash.
+  const query: AssetQuery = {};
+  for (const key of ['q', 'cat', 'st', 'from', 'to', 'page'] as const) {
+    const value: unknown = raw[key];
+    if (value === undefined) continue;
+    if (typeof value === 'string') query[key] = value;
+    else issues.push({ field: key, code: 'FORMAT' });
+  }
   if (query.q !== undefined && query.q.trim() !== '') {
     parts.push("a.SearchKey LIKE ? ESCAPE '\\'");
     args.push(`%${fold(query.q.trim()).replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
@@ -293,9 +301,10 @@ function filterSql(query: AssetQuery, withStatus: boolean): { where: string; arg
 export function listAssets(db: Db, query: AssetQuery): AssetList {
   const all = filterSql(query, true);
   const others = filterSql(query, false);
-  const page = Math.max(1, Math.floor(Number(query.page ?? 1)) || 1);
-
   const total = (db.prepare(`SELECT COUNT(*) AS n FROM Assets a WHERE ${all.where}`).get(...all.args) as { n: number }).n;
+  // A page past the last one (assets archived since the address was saved) answers the last page, never an empty screen.
+  const requested = Math.max(1, Math.floor(Number(typeof query.page === 'string' ? query.page : 1)) || 1);
+  const page = Math.min(requested, Math.max(1, Math.ceil(total / PAGE_SIZE)));
   const rows = db
     .prepare(`${SELECT} WHERE ${all.where} ORDER BY a.Number LIMIT ? OFFSET ?`)
     .all(...all.args, PAGE_SIZE, (page - 1) * PAGE_SIZE) as unknown as AssetRow[];

@@ -544,3 +544,25 @@ test.describe('my location (T-36, FR-037 COULD)', () => {
     await context.close();
   });
 });
+
+test('FR-013: "Show on map" from the LIST also opens the card and moves the map to the asset', async ({ page }) => {
+  await noBasemap(page);
+  await signedInAs(page, 'VIEWER');
+  const c = await createCategory(page.request);
+  const a = await createAsset(page.request, c.id, { name: 'بعيد', lat: 21.5, lng: 39.2 });
+  await page.goto(`/assets/list?cat=${c.id}`);
+  await page.getByTestId('row-' + a.id).getByTestId(`onmap-${a.id}`).click();
+  await expect(page).toHaveURL(new RegExp(`/assets\\?cat=${c.id}`));
+  await expect(page.getByTestId('card-number')).toHaveText(a.number);
+  // the map moved to street level (the home view of the whole Kingdom is about zoom 4)
+  await expect.poll(async () => Number(await page.getByTestId('map').getAttribute('data-zoom'))).toBeGreaterThan(15);
+});
+
+test('a list page past the last one shows the last page, with the pager', async ({ page }) => {
+  await signedInAs(page, 'VIEWER');
+  const c = await createCategory(page.request);
+  for (let i = 0; i < 52; i++) await createAsset(page.request, c.id);
+  await page.goto(`/assets/list?cat=${c.id}&page=9`);
+  await expect(page.getByTestId('pager')).toBeVisible();
+  await expect(page.getByTestId('page-of')).toHaveText('2 / 2');
+});

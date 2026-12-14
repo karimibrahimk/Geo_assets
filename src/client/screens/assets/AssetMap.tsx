@@ -95,14 +95,21 @@ export function AssetMap() {
   const labelOf = useCallback((id: number, status: Status) => `${rowsById.get(id)?.number ?? `#${id}`} — ${rowsById.get(id)?.name ?? ''} — ${t(statusKey(status))}`, [rowsById, t]);
 
   // Focus an asset from "Show on map" (FR-013): open the card; once its point is known, jump there.
-  const focusTarget = (location.state as { focus?: number; lng?: number; lat?: number } | null) ?? null;
+  // The list sends only the id; the point comes from the same query response (the link keeps the filters, so it is there).
+  const focusId = (location.state as { focus?: number } | null)?.focus;
+  const focusPoint = useMemo(() => {
+    const state = location.state as { focus?: number; lng?: number; lat?: number } | null;
+    if (state?.lng !== undefined && state.lat !== undefined) return { lng: state.lng, lat: state.lat };
+    const found = query.data?.points.find((p) => p[0] === focusId);
+    return found ? { lng: found[1], lat: found[2] } : null;
+  }, [location.state, query.data, focusId]);
   const focused = useRef(false);
   useEffect(() => {
-    if (focused.current || !focusTarget?.focus || focusTarget.lng === undefined || focusTarget.lat === undefined) return;
+    if (focused.current || !focusPoint || !config) return;
     focused.current = true;
-    const timer = setTimeout(() => map.current?.focus(focusTarget.lng as number, focusTarget.lat as number, 17), 400);
-    return () => clearTimeout(timer);
-  }, [focusTarget]);
+    // Not cleared on re-render: `focused` already guards against a second jump, and a cleared timer would lose the only one.
+    setTimeout(() => map.current?.focus(focusPoint.lng, focusPoint.lat, 17), 400);
+  }, [focusPoint, config]);
 
   const total = query.data?.total ?? 0;
   const legend = (

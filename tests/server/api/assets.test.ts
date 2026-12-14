@@ -280,3 +280,39 @@ describe('assets', () => {
     });
   });
 });
+
+describe('review fixes: bad query values and paging', () => {
+  let t: TestApp;
+  let admin: string;
+  beforeAll(async () => {
+    t = await startTestApp();
+    admin = createSession(t.db, (await t.data.user({ username: unique('adm.'), role: 'ADMIN' })).Id, systemClock);
+  });
+  afterAll(async () => {
+    await t.close();
+  });
+  const get = (url: string) => t.app.inject({ method: 'GET', url, cookies: { ga_sid: admin } });
+
+  it('a repeated query parameter is a 400 with the field, not a 500', async () => {
+    for (const qs of ['q=a&q=b', 'cat=1&cat=2', 'st=GOOD&st=OUT', 'from=2026-01-01&from=2026-02-01', 'page=1&page=2']) {
+      const res = await get(`/api/assets?${qs}`);
+      expect(res.statusCode, qs).toBe(400);
+    }
+  });
+
+  it('a page past the last one answers the last page with rows', async () => {
+    const c = t.data.category({ nameAr: 'صفحات', nameEn: 'Pages' });
+    for (let i = 0; i < 52; i++) t.data.asset({ categoryId: c.Id });
+    const res = await get(`/api/assets?cat=${c.Id}&page=9`);
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toMatchObject({ total: 52, page: 2 });
+    expect(res.json().rows).toHaveLength(2);
+  });
+
+  it('nearby-check refuses out-of-range coordinates and a missing category', async () => {
+    const post = (payload: Record<string, unknown>) => t.app.inject({ method: 'POST', url: '/api/assets/nearby-check', payload, cookies: { ga_sid: admin } });
+    expect((await post({ lat: 1e9, lng: 46, categoryId: 1 })).statusCode).toBe(400);
+    expect((await post({ lat: 24, lng: 500, categoryId: 1 })).statusCode).toBe(400);
+    expect((await post({ lat: 24, lng: 46 })).statusCode).toBe(400);
+  });
+});

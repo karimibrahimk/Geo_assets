@@ -46,6 +46,6 @@ export function assetRoutes(api: FastifyInstance, { db, clock, border }: { db: D
   });
 
   api.post<{ Body: { lat?: unknown; lng?: unknown; categoryId?: unknown; excludeId?: unknown } }>('/assets/nearby-check', admin, async (request) => ({
-    matches: nearbyCheck(db, border, request.body ?? {}),
+    matches: nearbyCheck(db, request.body ?? {}),
   }));
 }

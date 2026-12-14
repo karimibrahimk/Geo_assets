@@ -152,6 +152,9 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView({ points, l
       if (e.sourceId === SOURCE && e.isSourceLoaded) updateMarkers();
     });
     map.on('zoom', () => container.current?.classList.toggle('near', map.getZoom() >= 15));
+    map.on('moveend', () => {
+      if (container.current) container.current.dataset.zoom = map.getZoom().toFixed(1); // read by the E2E tests
+    });
     map.on('error', (e) => {
       // A basemap that cannot be reached (offline, blocked, over the free limit) falls back to "no basemap" (ADR-0005).
       if ((e as { sourceId?: string }).sourceId === SOURCE) return;
