@@ -36,11 +36,12 @@ test.describe('map (SCR-03)', () => {
   test('the number of markers equals the active count from the API (all assets)', async ({ page }) => {
     await noBasemap(page);
     await signedInAs(page, 'VIEWER');
-    await page.goto('/assets');
-    // The shared test database changes while other tests run, so compare at the same moment and retry; then the markers must equal what the map was given.
-    const mapCount = async (): Promise<number> => Number(await page.getByTestId('map').getAttribute('data-point-count'));
-    await expect.poll(async () => (await mapCount()) === (await apiTotal(page, ''))).toBe(true);
-    await expect.poll(async () => (await markerTotal(page)) === (await mapCount())).toBe(true);
+    // The shared test database changes while other tests run, so the count is taken from the very answer the map received.
+    const [answer] = await Promise.all([page.waitForResponse((r) => r.request().method() === 'GET' && new URL(r.url()).pathname === '/api/assets' && new URL(r.url()).search === ''), page.goto('/assets')]);
+    const body = (await answer.json()) as { total: number; points: unknown[] };
+    expect(body.points.length).toBe(body.total);
+    await expect(page.getByTestId('map')).toHaveAttribute('data-point-count', String(body.total));
+    await expect.poll(() => markerTotal(page)).toBe(body.total);
   });
 
   test('FR-033: selecting a pin shows number, name, category, status; an Admin sees Edit and Delete, a Viewer does not (FR-003)', async ({ page }) => {

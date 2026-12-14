@@ -1,0 +1,88 @@
+import { expect, test } from '@playwright/test';
+import { createAsset, createCategory, noBasemap, signedInAs } from './helpers.ts';
+
+// Phase 05: acceptance criteria that no earlier test asserted directly (FR-014 AC1, FR-016 AC4, FR-030 AC1 / AC2, FR-032 AC2).
+const EMPTY = { rows: [], total: 0, points: [], byStatus: { GOOD: 0, MAINT: 0, OUT: 0 }, page: 1, pageSize: 50 };
+
+test('FR-014 AC1: the status list of the form offers exactly the three values', async ({ page }) => {
+  await noBasemap(page);
+  await signedInAs(page, 'ADMIN');
+  await page.goto('/assets/new');
+  const values = await page.locator('#as option').evaluateAll((options) => options.map((o) => (o as HTMLOptionElement).value));
+  expect(values).toEqual(['', 'GOOD', 'MAINT', 'OUT']); // the empty first entry is the "choose" prompt
+});
+
+test('FR-016 AC4: with no active assets the list shows the empty message, not an empty table', async ({ page }) => {
+  await noBasemap(page);
+  await signedInAs(page, 'VIEWER');
+  await page.route('**/api/assets?**', (route) => route.fulfill({ json: EMPTY }));
+  await page.route('**/api/assets', (route) => route.fulfill({ json: EMPTY }));
+  await page.goto('/assets/list');
+  await expect(page.getByTestId('empty-state')).toContainText('لا توجد أصول مسجلة بعد.');
+  await expect(page.getByTestId('asset-table')).toHaveCount(0);
+});
+
+const decimals = (text: string): [number, number] => {
+  const found = text.match(/-?\d+\.\d+/g);
+  if (!found || found.length < 2) throw new Error(`no coordinates in "${text}"`);
+  return [Number(found[0]), Number(found[1])];
+};
+
+test('FR-030 AC1: the point picked by a click on the map is the one that is stored', async ({ page }) => {
+  await noBasemap(page);
+  await signedInAs(page, 'ADMIN');
+  const c = await createCategory(page.request);
+  await page.goto('/assets/new');
+  await page.getByLabel('اسم الأصل *').fill('أصل بنقرة');
+  await page.getByLabel('التصنيف *').selectOption(String(c.id));
+  await page.getByLabel('الحالة *').selectOption('GOOD');
+  await page.getByTestId('picker').click({ position: { x: 120, y: 90 } });
+  await expect(page.getByTestId('picker-pin')).toBeVisible();
+  const picked = decimals((await page.getByTestId('picked-at').textContent()) ?? '');
+  await page.getByTestId('asset-save').click();
+  await expect(page).toHaveURL(/\/assets\/(\d+)$/);
+  const id = page.url().split('/').pop();
+  const stored = (await (await page.request.get(`/api/assets/${id}`)).json()) as { lat: number; lng: number };
+  expect(stored.lat).toBeCloseTo(picked[0], 5);
+  expect(stored.lng).toBeCloseTo(picked[1], 5);
+});
+
+test('FR-030 AC2: moving the point of an existing asset stores the new location', async ({ page }) => {
+  await noBasemap(page);
+  await signedInAs(page, 'ADMIN');
+  const c = await createCategory(page.request);
+  const a = await createAsset(page.request, c.id, { lat: 24.7136, lng: 46.6753 });
+  await page.goto(`/assets/${a.id}/edit`);
+  await expect(page.getByTestId('picked-at')).toBeVisible();
+  const before = decimals((await page.getByTestId('picked-at').textContent()) ?? '');
+  await page.getByTestId('picker').click({ position: { x: 60, y: 60 } });
+  await expect.poll(async () => decimals((await page.getByTestId('picked-at').textContent()) ?? '')[0]).not.toBeCloseTo(before[0], 6);
+  const after = decimals((await page.getByTestId('picked-at').textContent()) ?? '');
+  await page.getByTestId('asset-save').click(); // the nearby check may warn: no other asset is near, so it saves directly
+  await expect(page).toHaveURL(new RegExp(`/assets/${a.id}$`));
+  const stored = (await (await page.request.get(`/api/assets/${a.id}`)).json()) as { lat: number; lng: number };
+  expect(stored.lat).toBeCloseTo(after[0], 5);
+  expect(stored.lng).toBeCloseTo(after[1], 5);
+});
+
+test('FR-032 AC2: the three statuses have three different shapes (not colour alone)', async ({ page }) => {
+  await noBasemap(page);
+  await signedInAs(page, 'VIEWER');
+  const c = await createCategory(page.request);
+  // Far apart so they stay single pins.
+  await createAsset(page.request, c.id, { status: 'GOOD', lat: 24.7, lng: 46.7 });
+  await createAsset(page.request, c.id, { status: 'MAINT', lat: 21.5, lng: 39.2 });
+  await createAsset(page.request, c.id, { status: 'OUT', lat: 26.4, lng: 50.1 });
+  await page.goto(`/assets?cat=${c.id}`);
+  await expect(page.getByTestId('map')).toHaveAttribute('data-point-count', '3');
+  const shapes = await page.evaluate(() => {
+    // The legend uses the same symbols: read them there, where nothing is clustered.
+    const legend = document.querySelector('[aria-label="دليل الحالات"]');
+    return legend ? [...legend.querySelectorAll('svg')].map((s) => s.innerHTML.replace(/\s+/g, ' ').trim()) : [];
+  });
+  expect(shapes.length).toBeGreaterThanOrEqual(3);
+  expect(new Set(shapes.slice(0, 3)).size).toBe(3);
+  await expect(page.getByLabel('دليل الحالات')).toContainText('بحالة جيدة');
+  await expect(page.getByLabel('دليل الحالات')).toContainText('يحتاج إلى صيانة');
+  await expect(page.getByLabel('دليل الحالات')).toContainText('خارج الخدمة');
+});
