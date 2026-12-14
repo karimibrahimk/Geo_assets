@@ -58,6 +58,8 @@ export async function buildApp({ config, logger, db, clock, border }: AppDeps): 
   const app = Fastify({
     loggerInstance: logger as FastifyBaseLogger,
     genReqId: () => randomUUID(),
+    // BUG-01: the largest JSON body is far below this (notes are 1,000 characters); uploads are multipart and have their own limit.
+    bodyLimit: 256 * 1024,
   });
 
   app.setErrorHandler((error: FastifyError | DomainError, request, reply) => {

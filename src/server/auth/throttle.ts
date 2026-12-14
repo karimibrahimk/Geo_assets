@@ -5,6 +5,8 @@
  */
 export const MAX_FAILURES = 10;
 export const WINDOW_MS = 15 * 60 * 1000;
+/** BUG-01: the table cannot grow without limit when many different usernames fail. */
+export const MAX_KEYS = 10_000;
 
 export class SignInThrottle {
   private readonly failures = new Map<string, number[]>();
@@ -21,7 +23,25 @@ export class SignInThrottle {
   }
 
   fail(key: string, now: number): void {
-    this.failures.set(key, [...this.recent(key, now), now]);
+    const list = [...this.recent(key, now), now];
+    if (!this.failures.has(key) && this.failures.size >= MAX_KEYS) this.makeRoom(now);
+    this.failures.set(key, list);
+  }
+
+  get size(): number {
+    return this.failures.size;
+  }
+
+  /** Drops the keys whose failures have all expired; if the table is still full, the oldest key goes (a Map keeps insertion order). */
+  private makeRoom(now: number): void {
+    for (const [key, list] of this.failures) {
+      if (list.every((at) => now - at >= WINDOW_MS)) this.failures.delete(key);
+    }
+    while (this.failures.size >= MAX_KEYS) {
+      const oldest = this.failures.keys().next();
+      if (oldest.done) break;
+      this.failures.delete(oldest.value);
+    }
   }
 
   succeed(key: string): void {

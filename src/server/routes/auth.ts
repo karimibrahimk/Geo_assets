@@ -6,6 +6,8 @@ import { LogEvents } from '../logging/log-events.ts';
 import { hashPassword, verifyPassword } from '../auth/passwords.ts';
 import { createSession, deleteSession, findSession, SESSION_COOKIE, type CurrentUser } from '../auth/sessions.ts';
 import { SignInThrottle, throttleKey } from '../auth/throttle.ts';
+import { rules } from '../../common/rules.ts';
+import { lengthOf } from '../../common/user-rules.ts';
 
 /**
  * Sign-in and sign-out (T-04; FR-001, FR-007 AC3, FR-008; ADR-0007). `GET /me` returns the current user for the
@@ -48,6 +50,13 @@ export function authRoutes(api: FastifyInstance, { db, clock, throttle }: AuthDe
       ...(password === '' ? [{ field: 'password', code: 'REQUIRED' }] : []),
     ];
     if (missing.length > 0) throw new DomainError(400, ErrorCodes.Validation, missing);
+
+    // BUG-01: no account can have a longer username or password (BR-05, ADR-0007), so a longer one is refused at once:
+    // nothing is hashed, remembered or logged whole. The answer is the same generic one.
+    if (username.length > rules.username.max || lengthOf(password) > rules.password.max) {
+      request.log.info({ event: LogEvents.SignInFailed, ip: request.ip, reason: 'too long' }, 'Sign-in failed');
+      throw signInFailed();
+    }
 
     const usernameKey = username.toUpperCase();
     const key = throttleKey(usernameKey, request.ip);

@@ -1,0 +1,20 @@
+# Bugs found in Phase 05
+
+This repository has no GitHub remote, so issues cannot be opened here. Each bug is recorded in this file with the same fields the `qa-tester` skill asks for (title, severity, feature, task, TC, steps, expected / actual, evidence, recommendation). When a remote exists, each row becomes an issue with label `bug` and its severity label. States: `Open` → `Fixed – awaiting retest` → `Closed` (by QA only, after the retest).
+
+| ID | Severity | Title | Feature / Task / TC | State |
+|---|---|---|---|---|
+| BUG-01 | P1 | Sign-in accepts a username or password of any size, and keeps every failed username in memory for ever | F-01 · T-04 · NFR-003, SEC-01 | **Closed** (retest in `test-report.md`) |
+
+## BUG-01 — Sign-in input is unbounded (P1)
+- **Found by:** the independent security review in Phase 05 (read-only review of `src/server`), then confirmed by reading the code.
+- **Why P1:** an anonymous caller can exhaust memory and the thread pool. No data is exposed or lost, so it is not P0; the requirement NFR-003 (protected, robust access) is not met until fixed.
+- **Steps:** `POST /api/session` repeatedly with a new username of about 1 MB each time (the body limit was Fastify's default 1 MiB).
+- **Expected:** a username longer than 30 characters or a password longer than 128 cannot belong to any account (BR-05, ADR-0007), so it is refused at once with the generic answer, nothing is hashed or remembered, and the sign-in table cannot grow without limit.
+- **Actual:** every request ran a PBKDF2 verification against a dummy hash and stored `USERNAME|ip` in the in-memory throttle table, which was emptied only when the same key was looked up again. Failed usernames were also logged whole.
+- **Fix:** length check before any work (`routes/auth.ts`; the password is counted in characters as at creation); throttle table capped at `MAX_KEYS = 10,000` (expired keys first, then the oldest); JSON body limit 256 KiB (`app.ts`). Test first (it failed before the fix): `tests/server/api/signin-limits.test.ts`.
+- **Retest:** `signin-limits.test.ts` (6 tests) and the other mandatory TCs of the touched FRs (FR-001 AC1–AC5, SEC-01) — see `test-report.md`.
+
+## Findings that are not bugs of this release (known issues, P3)
+- **KI-01 (P3):** sessions have an 8-hour idle limit (ADR-0007) but no absolute lifetime, and rows of sessions that are never presented again are not swept. A token stolen and used at least every 8 hours stays valid until sign-out or deactivation. Not exploitable on its own; a design choice of ADR-0007. To be accepted by the BO or turned into a change request.
+- **KI-02 (P3):** an image upload is held in memory (at most 5 MB) and decoded (up to 50 MP). Only Admins can reach it. A burst of simultaneous uploads from several Admins could use a lot of memory. Not changed: within the volumes of the brief (a few Admins).
