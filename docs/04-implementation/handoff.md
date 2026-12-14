@@ -11,8 +11,8 @@ Read this first in every new implementation session (methodology §6.8: one sess
 | Skill | `developer` |
 
 ## State
-- **Done (Node.js, CR-03):** T-01 skeleton (`2037623`), T-02 SQLite schema, migrations, seed, builders (`88a1ea1`). Evidence in `implementation-notes.md`.
-- **Next:** T-03 app shell. **Blocked** until the user approves the font and icon packages `@fontsource/tajawal` (OFL-1.1) and `bootstrap-icons` (MIT); record the decision as its own ADR (not inside ADR-0019). Then T-04, T-05 (M0), then the DEC-57 checkpoint after M1.
+- **Done (Node.js, CR-03):** T-01 skeleton (`2037623`), T-02 SQLite schema, migrations, seed, builders (`88a1ea1`), T-03 app shell, tokens, AR/EN, light/dark (`9cc01f5`; font and icons by ADR-0020). Evidence in `implementation-notes.md`.
+- **Next:** T-04 sign in / sign out (add the approved `@fastify/cookie`; add the Viewer-navigation E2E left from T-03), then T-05 server guard (end of M0), then M1 and the DEC-57 checkpoint.
 - **Commands:** `npm run check` (tsc + ESLint + Vitest), `npm run test:e2e`, `npm run dev:server` + `npm run dev`, `npm run cli -- migrate | seed [--assets N] [--users N]`, `npm run build` + `npm start`.
 - **Not approved yet:** `@fastify/multipart` and `sharp` (needed at T-21). `@fastify/cookie` is approved, add it at T-04.
 - **Open:** the Node runtime for delivery (24 or 26 LTS) is decided before release; development stays on Node 22.23. The senior manager's review of the plan: ask the user whether it is done; the exported PDF predates CR-03.
