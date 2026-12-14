@@ -17,7 +17,7 @@ Read this first in every new implementation session (methodology §6.8: one sess
 ## Prerequisites
 | Item | State | Who |
 |---|---|---|
-| .NET 10 SDK | **Not installed.** The machine has SDK 8.0.202 and 5.0.408 | User approves the install (Microsoft's official installer) |
+| .NET 10 SDK | **Installed 2026-12-14**: SDK 10.0.405 + ASP.NET Core runtime 10.0.16 (winget, Microsoft installer, hash verified), with the user's approval | — |
 | SQL Server LocalDB | Installed (SQL Server 2019, 15.0.4153) | — |
 | Node.js | v22.23.3 installed. It is only used for the Vite build and Playwright | — |
 | Esri Location Platform key (T-39) | Approved (DEC-55). The account is not opened yet | BO / team lead. The key goes in user secrets, never in git |
