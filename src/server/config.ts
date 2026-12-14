@@ -13,6 +13,8 @@ export interface Config {
   dataDir: string;
   /** The SQLite database file (ADR-0019). */
   dbPath: string;
+  /** The KSA border polygon (ADR-0006). */
+  ksaBorderPath: string;
   /** Built SPA files (Vite output). Missing folder = API only (tests). */
   clientDir: string;
   /** Test-only seeding routes (P-13). Never set in delivery; the delivery build does not contain them. */
@@ -28,6 +30,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     logDir: resolve(env.LOG_DIR ?? 'logs'),
     dataDir,
     dbPath: resolve(env.DB_PATH ?? resolve(dataDir, 'geoassets.db')),
+    ksaBorderPath: resolve(env.KSA_BORDER_PATH ?? 'data/ksa-adm0.geojson'),
     clientDir: resolve(env.CLIENT_DIR ?? 'dist/client'),
     testRoutes: env.GEOASSETS_TEST_ROUTES === '1',
   };

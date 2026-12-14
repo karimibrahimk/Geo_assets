@@ -8,14 +8,16 @@
   },
   "scripts": {
     "dev": "vite",
-    "dev:server": "node --watch --env-file-if-exists=.env.development src/server/main.ts",
+    "dev:server": "node --disable-warning=ExperimentalWarning --watch --env-file-if-exists=.env.development src/server/main.ts",
     "build": "tsc -b && vite build && tsc -p tsconfig.build-server.json",
-    "start": "node dist/server/src/server/main.js",
+    "start": "node --disable-warning=ExperimentalWarning dist/server/src/server/main.js",
     "check": "tsc -b && eslint . && vitest run",
-    "test:e2e": "npm run build && playwright test"
+    "test:e2e": "npm run build && playwright test",
+    "cli": "node --disable-warning=ExperimentalWarning src/server/main.ts"
   },
   "dependencies": {
     "@fastify/static": "11.0.0",
+    "@turf/boolean-point-in-polygon": "7.5.1",
     "fastify": "5.12.9",
     "pino-roll": "4.0.0",
     "react": "19.3.1",

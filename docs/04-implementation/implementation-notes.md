@@ -45,6 +45,43 @@ stays in git history (`cbfbbe0`, `bee29ab`). Kept unchanged: `src/client`, `shar
 - No vendored type stripping tool: Node 22.23 runs `.ts` with erasable syntax only (`erasableSyntaxOnly` in
   `tsconfig.server.json`); `rewriteRelativeImportExtensions` makes the compiled build import `.js`.
 
+## T-02 (SQLite) — Database, migrations, seed and test builders (2026-12-14)
+
+**Built**
+- `src/server/db/`: `database.ts` (`node:sqlite`; WAL, `foreign_keys = ON`, `busy_timeout` 5 s; `inTransaction` =
+  `BEGIN IMMEDIATE` … `COMMIT` / `ROLLBACK`; `migrate` / `pendingMigrations` with a `_migrations` table),
+  `migrations.ts` (`0001_initial`, kept as code so the delivery build carries it), `asset-numbers.ts` (counter row,
+  only inside a transaction), `constraints.ts` (SQLite codes 2067 UNIQUE, 787 FOREIGN KEY, 275 CHECK).
+- Schema as tech spec §3, mapped by ADR-0019: STRICT tables; `UsernameKey` / `NameEnKey` (upper-case) unique; `NameAr`
+  unique with the BINARY collation (exact text); CHECKs on `Role`, `Status`, `Active`, `Archived`; FKs NO ACTION;
+  `REAL` coordinates rounded to 7 decimals by the code; the 3 asset indexes plus `CategoryId` (FK lookups); filtered
+  unique `CreateRequestId`; `Counters` row `asset`.
+- `buildApp` refuses to start while a migration is pending (log event 1003; the process prints the reason and exits 1).
+- CLI (`npm run cli -- migrate | seed [--assets N] [--users N]`; delivery: `node dist/server/src/server/main.js …`):
+  same behaviour and output as the .NET version (3 FR-024 categories once, demo `admin` / `viewer` once with a
+  generated password printed once, N active + N/20 archived assets near 16 cities, every point inside the border).
+- Domain: `src/common/fold.ts` (one implementation for server and client), `domain/asset-number.ts`, `domain/clock.ts`
+  (`Clock`, Riyadh date through `Intl`), `domain/ksa-border.ts` (turf, bounding box first), `auth/passwords.ts`
+  (`node:crypto` PBKDF2-SHA512 220,000, format `pbkdf2-sha512$220000$salt$hash`).
+- Test builders (P-13): `src/server/testing/test-data.ts` (`TestData.user / category / asset`) used by the API tests and
+  by the test-only routes `POST /api/_test/{users,categories,assets}`.
+
+**Evidence**
+| Check | Result |
+|---|---|
+| `npm run check` | tsc + ESLint clean; Vitest **57 passed**, 3 runs in a row: UNIQUE username in any case; `NameAr` exact (أ ≠ ا); `NameEnKey` any case; FK missing category; category in use (archived asset) cannot be deleted; CHECK status `BAD` and role `OWNER`; STRICT refuses text in `Lat` (3091); migrate twice = no change; refuse start with a pending migration (+ log 1003); number format and +1; number only inside a transaction and a rollback gives it back; 8 creates over two connections distinct; test routes; seed refused before migrate, bad arguments exit 2; seed twice: 3 categories AR+EN once, demo users once, 80 + 4 assets inside KSA with correct `SearchKey` and 7 decimals, no hash printed; 13 fold vectors; 11 KSA points; number format; Riyadh date 23:59 / 00:01; hash format, verify, random salt |
+| `npm run cli -- migrate` ×2 (dev `data/geoassets.db`) | "Applied 1 migration(s): 0001_initial", then "No pending migrations; the database is up to date." |
+| `npm run cli -- seed --assets 10000 --users 48` | **10,000 active + 500 archived in 8.2 s**; numbers `A-000001…A-010500`; 50 accounts (6 Admins); status 8,361 / 1,618 / 521; Arabic names stored correctly |
+| `npm run test:e2e` | 2 passed (the server migrates its own E2E database, then starts) |
+| Delivery build | `dist/` has no `testing/` file and no `_test` / `test-data` text; the built app serves `/api/health` 200 on the seeded database and **refuses to start** on a new database ("pending migrations … Run 'migrate' first.", exit 1) |
+
+**Deviations and choices**
+- The same pulled-forward work as in the .NET T-02 (fold for T-23, KSA check for T-17, password hashing for T-04).
+- The coastline finding of the .NET T-02 stands (same polygon, same vectors pass).
+- `node:sqlite` prints an ExperimentalWarning on Node 22; the npm scripts and the Playwright server pass
+  `--disable-warning=ExperimentalWarning`. Vitest still shows it once per worker (no effect on results).
+- Package added (approved 2026-12-14): `@turf/boolean-point-in-polygon` 7.5.1.
+
 ## T-01 (.NET, superseded by CR-03) — Runnable project skeleton (2026-12-14)
 
 **Built**

@@ -17,7 +17,7 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'node src/server/main.ts',
+    command: 'node --disable-warning=ExperimentalWarning src/server/main.ts migrate && node --disable-warning=ExperimentalWarning src/server/main.ts',
     url: `http://localhost:${port}/api/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

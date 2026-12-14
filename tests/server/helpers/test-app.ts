@@ -5,23 +5,37 @@ import type { FastifyInstance } from 'fastify';
 import type { Logger } from 'pino';
 import { buildApp } from '../../../src/server/app.ts';
 import { loadConfig, type Config } from '../../../src/server/config.ts';
+import { migrate, openDb, type Db } from '../../../src/server/db/database.ts';
+import { systemClock, type Clock } from '../../../src/server/domain/clock.ts';
 import { createLogger, flushLogger } from '../../../src/server/logging/logger.ts';
+import { TestData } from '../../../src/server/testing/test-data.ts';
 
 /**
- * One app per test file (P-13): its own temporary folder for logs and data, removed at the end.
- * Requests go through Fastify `inject()` (in process, no network).
+ * One app per test file (P-13): its own temporary folder with a fresh SQLite database (created by the migrations)
+ * and the log files, removed at the end. Requests go through Fastify `inject()` (in process, no network).
  */
 export interface TestApp {
   app: FastifyInstance;
   config: Config;
+  db: Db;
+  data: TestData;
   /** All JSON log lines written so far. */
   readLogs(): Promise<Record<string, unknown>[]>;
   close(): Promise<void>;
 }
 
-export async function startTestApp(overrides: Partial<Config> = {}): Promise<TestApp> {
+export interface TestOptions {
+  clock?: Clock;
+  config?: Partial<Config>;
+}
+
+export function tempFolder(): { root: string; remove: () => void } {
   const root = mkdtempSync(join(tmpdir(), 'geoassets-test-'));
-  const config: Config = {
+  return { root, remove: () => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }) };
+}
+
+export function testConfig(root: string, overrides: Partial<Config> = {}): Config {
+  return {
     ...loadConfig({}),
     logDir: join(root, 'logs'),
     dataDir: join(root, 'data'),
@@ -30,25 +44,47 @@ export async function startTestApp(overrides: Partial<Config> = {}): Promise<Tes
     testRoutes: true,
     ...overrides,
   };
+}
+
+export async function startTestApp(options: TestOptions = {}): Promise<TestApp> {
+  const folder = tempFolder();
+  const config = testConfig(folder.root, options.config);
+  const clock = options.clock ?? systemClock;
+  const db = openDb(config.dbPath);
+  migrate(db);
   const logger: Logger = await createLogger(config.logDir, false);
-  const app = await buildApp({ config, logger });
+  const app = await buildApp({ config, logger, db, clock });
   await app.ready();
 
   return {
     app,
     config,
+    db,
+    data: new TestData(db, clock),
     async readLogs() {
       await flushLogger(logger);
-      return readdirSync(config.logDir)
-        .filter((f) => f.endsWith('.json'))
-        .flatMap((f) => readFileSync(join(config.logDir, f), 'utf8').split('\n'))
-        .filter((line) => line.trim() !== '')
-        .map((line) => JSON.parse(line) as Record<string, unknown>);
+      return readLogFiles(config.logDir);
     },
     async close() {
       await app.close();
       await flushLogger(logger);
-      rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+      db.close();
+      folder.remove();
     },
   };
+}
+
+export function readLogFiles(logDir: string): Record<string, unknown>[] {
+  return readdirSync(logDir)
+    .filter((f) => f.endsWith('.json'))
+    .flatMap((f) => readFileSync(join(logDir, f), 'utf8').split('\n'))
+    .filter((line) => line.trim() !== '')
+    .map((line) => JSON.parse(line) as Record<string, unknown>);
+}
+
+let counter = 0;
+/** A name no other test uses. */
+export function unique(prefix: string): string {
+  counter += 1;
+  return `${prefix}${String(counter).padStart(4, '0')}${process.pid % 1000}`;
 }

@@ -4,6 +4,8 @@ import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyBaseLogger, type FastifyError, type FastifyInstance } from 'fastify';
 import type { Logger } from 'pino';
 import type { Config } from './config.ts';
+import { pendingMigrations, type Db } from './db/database.ts';
+import type { Clock } from './domain/clock.ts';
 import { codeForStatus, DomainError, ErrorCodes, problem } from './errors/problems.ts';
 import { LogEvents } from './logging/log-events.ts';
 import { healthRoutes } from './routes/health.ts';
@@ -11,13 +13,23 @@ import { healthRoutes } from './routes/health.ts';
 export interface AppDeps {
   config: Config;
   logger: Logger;
+  db: Db;
+  clock: Clock;
 }
 
 /**
  * One process serves the JSON API under /api and the built SPA (ADR-0001, ADR-0019).
  * Every error leaves as a problem with `code` and `traceId` (P-08).
  */
-export async function buildApp({ config, logger }: AppDeps): Promise<FastifyInstance> {
+export async function buildApp({ config, logger, db, clock }: AppDeps): Promise<FastifyInstance> {
+  // ADR-0014: the app refuses to start while a migration is pending, and says why.
+  const pending = pendingMigrations(db);
+  if (pending.length > 0) {
+    logger.fatal({ event: LogEvents.MigrationsPending, pending }, "Pending migrations; run 'migrate' first");
+    throw new Error(`The database has pending migrations (${pending.join(', ')}). Run 'migrate' first.`);
+  }
+  logger.info({ event: LogEvents.MigrationsChecked }, 'Migrations checked');
+
   const app = Fastify({
     loggerInstance: logger as FastifyBaseLogger,
     genReqId: () => randomUUID(),
@@ -44,9 +56,9 @@ export async function buildApp({ config, logger }: AppDeps): Promise<FastifyInst
         // Built from a variable so the compiler neither follows nor emits it: the delivery build has no testing/ folder.
         const ext = import.meta.url.endsWith('.ts') ? '.ts' : '.js';
         const testing = (await import(/* @vite-ignore */ `./testing/routes${ext}`)) as {
-          testRoutes: (api: FastifyInstance) => void;
+          testRoutes: (api: FastifyInstance, deps: { db: Db; clock: Clock }) => void;
         };
-        testing.testRoutes(api);
+        testing.testRoutes(api, { db, clock });
       }
     },
     { prefix: '/api' },
