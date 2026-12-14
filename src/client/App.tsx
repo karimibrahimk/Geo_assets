@@ -1,26 +1,22 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation } from 'react-router';
-import { I18nProvider, useI18n, type TextKey } from './i18n/i18n.tsx';
+import { I18nProvider, useI18n } from './i18n/i18n.tsx';
 import { SessionProvider, useSession } from './session.tsx';
 import { Categories } from './screens/Categories.tsx';
+import { Dashboard } from './screens/Dashboard.tsx';
+import { AssetDetails } from './screens/assets/AssetDetails.tsx';
+import { AssetForm } from './screens/assets/AssetForm.tsx';
+import { AssetList } from './screens/assets/AssetList.tsx';
+import { AssetMap } from './screens/assets/AssetMap.tsx';
 import { SignIn } from './screens/SignIn.tsx';
 import { Users } from './screens/Users.tsx';
-import { AppShell, CanvasShell } from './shell/AppShell.tsx';
+import { AppShell } from './shell/AppShell.tsx';
 import { ThemeProvider } from './shell/theme.tsx';
 
 /**
  * Routes and shells (SCR-02). Each screen fills its route in its own task: SCR-03 map (T-22), SCR-04 list (T-23),
  * SCR-07 dashboard (T-26), SCR-08 categories (T-10…T-12), SCR-09 users (T-06…T-09).
  */
-function PageTitle({ title }: { title: TextKey }) {
-  const { t } = useI18n();
-  return (
-    <div className="page">
-      <h1>{t(title)}</h1>
-    </div>
-  );
-}
-
 /** FR-003 AC3: a page the role may not open shows "no access" with a link home. The API refuses it anyway. */
 function NoAccess() {
   const { t } = useI18n();
@@ -62,28 +58,6 @@ function AdminOnly({ children }: { children: ReactNode }) {
   return me?.role === 'ADMIN' ? children : <NoAccess />;
 }
 
-function MapPage() {
-  const { t } = useI18n();
-  return (
-    <CanvasShell>
-      {(menuButton) => (
-        <div className="stage">
-          <div className="overlay">
-            <div className="toprow">
-              <div className="titlecard glass pe">
-                <div className="t">
-                  {menuButton}
-                  <h1>{t('assets')}</h1>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-    </CanvasShell>
-  );
-}
-
 function MorePage() {
   const { t } = useI18n();
   return (
@@ -113,8 +87,12 @@ export function App() {
               <Route path="/signin" element={<SignIn />} />
               <Route element={<RequireSignIn />}>
                 <Route path="/" element={<Navigate to="/assets" replace />} />
-                <Route path="/assets" element={<MapPage />} />
-                <Route path="/dashboard" element={<AppShell><PageTitle title="dashboard" /></AppShell>} />
+                <Route path="/assets" element={<AssetMap />} />
+                <Route path="/assets/list" element={<AssetList />} />
+                <Route path="/assets/new" element={<AdminOnly><AssetForm mode="create" /></AdminOnly>} />
+                <Route path="/assets/:id" element={<AssetDetails />} />
+                <Route path="/assets/:id/edit" element={<AdminOnly><AssetForm mode="edit" /></AdminOnly>} />
+                <Route path="/dashboard" element={<AppShell><Dashboard /></AppShell>} />
                 <Route path="/categories" element={<AppShell><AdminOnly><Categories /></AdminOnly></AppShell>} />
                 <Route path="/users" element={<AppShell><AdminOnly><Users /></AdminOnly></AppShell>} />
                 <Route path="/more" element={<AppShell><AdminOnly><MorePage /></AdminOnly></AppShell>} />

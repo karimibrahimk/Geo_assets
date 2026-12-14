@@ -13,6 +13,7 @@ import { SignInThrottle } from './auth/throttle.ts';
 import { installGuard, type RouteEntry } from './auth/guard.ts';
 import { authRoutes, cookieOptions } from './routes/auth.ts';
 import { healthRoutes } from './routes/health.ts';
+import { miscRoutes } from './routes/misc.ts';
 import { assetRoutes } from './routes/assets.ts';
 import { loadKsaBorder, type KsaBorder } from './domain/ksa-border.ts';
 import { categoryRoutes } from './routes/categories.ts';
@@ -95,6 +96,7 @@ export async function buildApp({ config, logger, db, clock, border }: AppDeps): 
       userRoutes(api, { db, clock });
       categoryRoutes(api, { db, clock });
       assetRoutes(api, { db, clock, border: ksa });
+      miscRoutes(api, { db, config });
       if (config.testRoutes) {
         // Built from a variable so the compiler neither follows nor emits it: the delivery build has no testing/ folder.
         const ext = import.meta.url.endsWith('.ts') ? '.ts' : '.js';

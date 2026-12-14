@@ -8,6 +8,8 @@ const port = 5179;
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
+  // The map pages use software WebGL in headless Chromium; too many at once makes timing-sensitive tests flaky.
+  workers: 4,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: [['list']],

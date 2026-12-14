@@ -19,6 +19,8 @@ export interface Config {
   clientDir: string;
   /** Test-only seeding routes (P-13). Never set in delivery; the delivery build does not contain them. */
   testRoutes: boolean;
+  /** Esri ArcGIS Location Platform key for the satellite basemap (ADR-0005, T-39). Unset = satellite hidden; never in git. */
+  esriApiKey: string | undefined;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -33,5 +35,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     ksaBorderPath: resolve(env.KSA_BORDER_PATH ?? 'data/ksa-adm0.geojson'),
     clientDir: resolve(env.CLIENT_DIR ?? 'dist/client'),
     testRoutes: env.GEOASSETS_TEST_ROUTES === '1',
+    esriApiKey: env.ESRI_API_KEY && env.ESRI_API_KEY.trim() !== '' ? env.ESRI_API_KEY.trim() : undefined,
   };
 }

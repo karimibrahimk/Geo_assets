@@ -239,6 +239,30 @@ stays in git history (`cbfbbe0`, `bee29ab`). Kept unchanged: `src/client`, `shar
 - Categories are listed by English name, case-insensitive; the order is not specified in the spec.
 - T-11's E2E 'assets show the new name' is covered at the data level (assets reference the id); the visible check on the asset screens comes with T-15 / T-22.
 
+## T-13…T-20, T-22…T-27 — Assets, map, list, search, filters, dashboard, dates (2026-12-14)
+
+**Built** (M3 without the image, M4, M5, T-27; committed in two slices: server, then screens)
+- Server (`domain/assets.ts`, `nearby.ts`, `dashboard.ts`; `routes/assets.ts`, `misc.ts`):
+  - `GET /api/assets?q&cat&st&from&to&page` → `{rows, total, points[id,lng,lat,status], byStatus, page, pageSize}`; one `WHERE` built from the shared `ACTIVE` condition; the search folds the term and uses `LIKE` on `SearchKey` (`%` and `_` literal); `byStatus` ignores the status filter so the tiles can toggle it; a bad date, status or a `from` after `to` → 400.
+  - `GET /assets/:id` (archived → 404), `POST /assets` (number from the counter inside the transaction, Riyadh date, `SearchKey`, `createRequestId` makes a re-submit return the first asset), `PATCH` (version-checked, number and date not in the request), `POST /:id/archive`, `POST /assets/nearby-check` (box then haversine ≤ 10.0 m, rounded to 0.1 m, excludes itself).
+  - KSA check on the 7-decimal rounded point, `OUTSIDE_KSA` on `location`; the border (3 MB) is loaded once at start-up. `GET /api/config` (basemaps; satellite only with `ESRI_API_KEY`), `GET /api/dashboard`.
+- Client: `query/assetQuery.ts` + `useAssetQuery` (the address is the only state; one request feeds the list, the map and the tiles; the latest request wins), `map/MapView` (MapLibre, clusters with per-status counts in the accessible label, status pins by shape, basemap gallery with "no basemap" fallback and retry, free-area padding), `Picker` (click, drag, or crosshair + "Set location here" for keyboard), screens `AssetMap`, `AssetList`, `AssetDetails`, `AssetForm` (create / edit, nearby dialog), `Dashboard`, `DateField` + `dates.ts`.
+
+**Evidence**
+| Check | Result |
+|---|---|
+| `npm run check` | tsc + ESLint clean; Vitest **268 passed**. New: `assets.test.ts` (30: create / validation / Riyadh 23:59 and 00:01 / 20 parallel creates → 20 numbers / same `createRequestId` → one asset / edit / stale / archive / nearby 9.9 and 10.1 m N, E, SW / search folding / filters / paging), `nearby.test.ts` (72 shared vectors: 9.9 / 10.0 / 10.1 m × 8 directions × 3 latitudes), `dashboard.test.ts`, `assetQuery.test.ts`, `dates.test.ts`, `basemaps.test.ts`; guard matrix has all new routes. |
+| `npm run test:e2e` | **60 passed**, run 4 times (one timing flake in an older test under 8 workers → workers set to 4; then green twice more). New `assets.spec.ts` (23): every active asset on the map (pins + cluster sums = API total), legend, cluster label with status counts, Admin / Viewer card actions, empty state, no satellite without a key, layers; Arabic folding and diacritics in the UI, list count = map points = tile total for 5 filter combinations, map↔list keep the query and back works, 50 per page with the page in the address, date range (inclusive, bad range not applied, typed mask, invalid text), dates match `DD/MM/YYYY` in AR and EN, details and not-available, show on map, keyboard-only registration, required fields with focus, outside KSA refused with input kept, nearby dialog (cancel keeps input, save anyway), no check on an unrelated edit, archive, dashboard numbers. |
+| Defect found by E2E | MapLibre's stylesheet (loaded after ours) set `position: relative` on the map, which collapsed it to height 0 and hid the pins under the panels. Fixed with a more specific selector. |
+
+**Deviations and choices**
+- **Create and edit send JSON, not multipart:** the image (T-21) needs `@fastify/multipart` and an image library (not approved). The routes keep the same fields; T-21 adds the image part. **T-21 is not started.**
+- **No browser-side border check (turf):** the server is the authority and answers `OUTSIDE_KSA`, shown next to the map. This avoids shipping a polygon to the browser; the instant message is the server's answer on save.
+- `NEARBY` is checked by the form before saving (create, or an edit that changes location or category); FR-035 AC5 is covered.
+- The status tiles' counts ignore the status filter, so a tile can be toggled off (P-10).
+- The E2E tests choose "No basemap" so they do not depend on the tile provider; the real streets basemap loads from OpenFreeMap in the running app.
+- T-28 (states), T-37 (StaleDialog) and the cross-cutting tasks T-29…T-35 follow.
+
 ## Tooling fix — measure-session script renamed to `.cjs` (2026-12-14)
 - `package.json` has `"type": "module"` since T-01 (Node). The CommonJS script `scripts/measure-session.js` then failed with "require is not defined".
 - It is renamed to `scripts/measure-session.cjs`; the content is unchanged. References in CLAUDE.md, methodology, tech spec, tasks, readiness report, the tech-planner skill and the hand-off now use the new name. This is a path change only; no rule or number changed.

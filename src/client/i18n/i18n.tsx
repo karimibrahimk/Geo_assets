@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react';
+import * as assets from './assets.ts';
 import * as categories from './categories.ts';
 import * as shell from './shell.ts';
 import * as signin from './signin.ts';
@@ -11,8 +12,8 @@ import * as users from './users.ts';
 export type Lang = 'ar' | 'en';
 
 export const dictionaries = {
-  ar: { ...shell.ar, ...signin.ar, ...users.ar, ...categories.ar },
-  en: { ...shell.en, ...signin.en, ...users.en, ...categories.en },
+  ar: { ...shell.ar, ...signin.ar, ...users.ar, ...categories.ar, ...assets.ar },
+  en: { ...shell.en, ...signin.en, ...users.en, ...categories.en, ...assets.en },
 } satisfies Record<Lang, Record<string, string>>;
 
 export type TextKey = keyof (typeof dictionaries)['ar'];

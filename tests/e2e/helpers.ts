@@ -45,8 +45,17 @@ export async function createCategory(request: APIRequestContext, names: { nameAr
 }
 
 /** An asset made by the test-only seeding route; archived when asked. */
-export async function createAsset(request: APIRequestContext, categoryId: number, options: { archived?: boolean; name?: string } = {}): Promise<{ id: number; number: string }> {
-  const res = await request.post('/api/_test/assets', { data: { categoryId, archived: options.archived ?? false, ...(options.name ? { name: options.name } : {}) } });
+export async function createAsset(
+  request: APIRequestContext,
+  categoryId: number,
+  options: { archived?: boolean; name?: string; status?: 'GOOD' | 'MAINT' | 'OUT'; lat?: number; lng?: number; registeredOn?: string } = {},
+): Promise<{ id: number; number: string }> {
+  const res = await request.post('/api/_test/assets', { data: { categoryId, ...options, archived: options.archived ?? false } });
   expect(res.status()).toBe(200);
   return (await res.json()) as { id: number; number: string };
+}
+
+/** The tests do not depend on the basemap provider: they choose "No basemap" (a plain background). Markers are DOM, so they still show. */
+export async function noBasemap(page: Page): Promise<void> {
+  await page.addInitScript(() => localStorage.setItem('ga-basemap', 'none'));
 }

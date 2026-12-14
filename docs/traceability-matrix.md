@@ -111,4 +111,19 @@ Statuses per methodology §3.3. Details and evidence: `docs/04-implementation/im
 | T-09 Reset password | M1 | F-01 | Done | T-07…T-09 |
 | T-10 Categories list and add | M2 | F-03 | Done | |
 | T-11 Rename category | M2 | F-03 | Done | |
-| T-12 Delete category only when never used | M2 | F-03 | Done | |
+| T-12 Delete category only when never used | M2 | F-03 | Done | T-10…T-12 |
+| T-13 Map screen, all active assets | M3 | F-04 | Done | |
+| T-14 Summary card | M3 | F-04 | Done | |
+| T-15 Asset details | M3 | F-02 | Done | |
+| T-16 Register an asset | M3 | F-02 | Done | |
+| T-17 Location picker, KSA only | M3 | F-04 | Done | |
+| T-18 Archive an asset | M3 | F-02 | Done | |
+| T-19 Nearby warning | M3 | F-04 | Done | |
+| T-20 Edit an asset | M3 | F-02 | Done | |
+| T-22 Asset list | M4 | F-02 | Done | |
+| T-23 Search with Arabic folding | M4 | F-04 | Done | |
+| T-24 Filters | M4 | F-04 | Done | |
+| T-25 Map and list share the query | M4 | F-04 | Done | |
+| T-26 Dashboard | M5 | F-05 | Done | |
+| T-27 Dates DD/MM/YYYY | M6 | F-06 | Done | |
+| T-21 Asset image | M3 | F-02 | Not started (needs approval: multipart + image library) | |

@@ -15,6 +15,8 @@ const EXPECTED: Record<string, Access> = {
   'POST /api/session': 'public',
   'DELETE /api/session': 'public',
   'GET /api/me': 'user',
+  'GET /api/config': 'public',
+  'GET /api/dashboard': 'user',
   'GET /api/users': 'admin',
   'POST /api/users': 'admin',
   'PATCH /api/users/:id': 'admin',
