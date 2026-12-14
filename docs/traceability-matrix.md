@@ -3,7 +3,7 @@
 > **Single source of truth for status and progress.** How it is used (statuses, done rules, bugs, change requests,
 > release readiness): `docs/methodology.md` §3–§5. Bugs live as GitHub Issues (`bug` label) and are referenced here by `#n`.
 > Updated at every phase gate and whenever a task, test or bug changes state.
-> State: **G3 approved (DEC-53) — Phase 04 Implementation in progress (M0)** (2026-12-14).
+> State: **G3 approved (DEC-53); CR-03 approved (DEC-59): back end Node.js + SQLite — Phase 04 Implementation in progress (M0 rebuild)** (2026-12-14).
 
 ## A. Feature tracker
 
@@ -92,7 +92,7 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 |---|---|---|---|---|---|
 | CR-01 | 2026-12-13 | Category gets a map icon (Admin picks one per category); markers show it (DD-08) | BR-14 (category data), FR-020, FR-022, FR-024, FR-031, FR-033; SCR-03, SCR-08 | **Yes — new data attribute → BO** | **Future Enhancement** (DEC-44) — not in scope |
 | CR-02 | 2026-12-13 | Filters accept several values: several categories and/or several statuses at once (OR inside a filter, AND across filters); KPI status tiles toggle (DD-13). Requested by the user | FR-034 (AC5, new AC if approved), FR-016, NFR-014; SCR-03, SCR-04; UF-04 | **Yes — filter behaviour not stated in spec v1.2 → BO** | **Future Enhancement** (DEC-45) — FR-034 unchanged |
-| CR-03 | 2026-12-14 | Back end changes from ASP.NET Core + SQL Server (ADR-0016, ADR-0017, approved by DEC-54) to **Node.js + SQLite**. Requested by the user; reason given: "we are experimenting". Proposed new ADR-0019 (supersedes 0016 and 0017; 0003 and 0004 stay superseded, as the earlier studies) | ADR-0016, ADR-0017 → superseded; decision text changes in ADR-0006, 0007, 0009, 0011, 0013, 0014; technical-spec §2, §3, §4a P-01…P-14 (≈ 35 places); 17 of 39 tasks (How / Files); T-01, T-02 back to `To do` (`shared/`, `data/`, client and Playwright setup kept); NFR-012 (atomic concurrency, last-Admin guard: single-writer locking), NFR-015 (growth, DEC-54 principle); estimates re-forecast (DEC-57); Node 24 LTS install and every new npm package need approval | **Yes — reverses an approved engineering decision (DEC-54) → manager (DEC-58)**. No business behaviour change | **Proposed** — waiting for the manager's decision; nothing changed in specs or code |
+| CR-03 | 2026-12-14 | Back end changes from ASP.NET Core + SQL Server (ADR-0016, ADR-0017, approved by DEC-54) to **Node.js + SQLite**. Requested by the manager; reason: "we are experimenting". ADR-0019 (supersedes 0016 and 0017; 0003 and 0004 stay superseded, as the earlier studies) | ADR-0016, ADR-0017 → superseded; implementation changes for ADR-0001, 0002, 0006, 0007, 0008 (sequence → counter row), 0009, 0010, 0011, 0012, 0013, 0014, 0015, 0018 (all listed in ADR-0019); technical-spec §2, §3, §4a P-01…P-14 (≈ 35 places); 17 of 39 tasks (How / Files); T-01, T-02 back to `To do` (`shared/`, `data/`, client and Playwright setup kept); NFR-012 (atomic concurrency, last-Admin guard: single-writer locking), NFR-015 (growth, DEC-54 principle); estimates re-forecast (DEC-57); Node 24 LTS install and every new npm package need approval | **Yes — reverses an approved engineering decision (DEC-54) → manager (DEC-58)**. No business behaviour change | **Approved** (DEC-59, 2026-12-14). ADR-0019 written; technical-spec v0.3 and tasks v0.3; T-01, T-02 back to `To do` and rebuilt |
 
 ## E. Task tracker (Phase 04)
 
@@ -100,8 +100,8 @@ Statuses per methodology §3.3. Details and evidence: `docs/04-implementation/im
 
 | Task | Milestone | Feature | Status | Commit |
 |---|---|---|---|---|
-| T-01 Runnable skeleton | M0 | — (all) | Done | T-01 |
-| T-02 Database, migrations, seed, builders | M0 | F-02, F-03 | Done | T-02 |
+| T-01 Runnable skeleton | M0 | — (all) | In progress (rebuild on Node, CR-03; the .NET build was Done) | T-01 |
+| T-02 Database, migrations, seed, builders | M0 | F-02, F-03 | To do (rebuild on SQLite, CR-03; the .NET build was Done) | T-02 |
 | T-03 App shell, tokens, language, theme | M0 | F-06, F-07 | To do | |
 | T-04 Sign in and sign out | M0 | F-01 | To do | |
 | T-05 Server guard | M0 | F-01 | To do | |

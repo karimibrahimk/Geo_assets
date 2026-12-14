@@ -119,3 +119,10 @@ Source: `01-business/bo-answers/2026-12-14-g3-approval.md`
 | DEC-56 | Option P | Parallel agents | Allowed **selectively** for independent tasks, after checking real dependencies, the critical path and **shared files**; keep architecture and specs consistent. Measure the value: time, tokens / cost, quality, conflicts and rework, review and merge effort. Choose sequential or parallel per task group | Process | Accepted | tasks.md, ai-log |
 | DEC-57 | G3 review 2 | Estimates | Start on the current plan; **checkpoint after M0 and M1** with measured time and a re-forecast. Document speed is not evidence of build speed. **No quality gate may be skipped** to meet the target | Process | Accepted | tasks.md §Estimates |
 | DEC-58 | G3 review 2 | Implementation rules | Build to the specs and check conformance. An engineering change found during the build → documented with reason and impact on tasks, tests and outputs; a substantial change to business scope or to an approved engineering decision → back to the right approval. Full traceability F ↔ T ↔ FR ↔ TC ↔ bug ↔ fix ↔ retest ↔ release. No task or feature Done without evidence; no bug closed before a passing retest and a check of related functions. Keep measuring skills, task-level specs, context management and parallel execution; at the end report what worked, what needs work and what is reusable | Process | Accepted | developer, qa-tester, methodology, ai-log |
+
+## Change request CR-03 — 2026-12-14
+Source: the manager's approval, relayed by the user in chat on 2026-12-14. The manager's written message is not on file.
+
+| DEC | From | Topic | Decision | Class | Status | Affects |
+|---|---|---|---|---|---|---|
+| DEC-59 | CR-03 | Back-end stack | **Back end moves from ASP.NET Core + SQL Server to Node.js (Fastify, TypeScript) + SQLite.** Reason: the team is experimenting. Replaces the technology part of DEC-54. No business behaviour changes | Engineering | Accepted | ADR-0019 (supersedes 0016, 0017); technical-spec v0.3; tasks v0.3; T-01, T-02 rebuilt |

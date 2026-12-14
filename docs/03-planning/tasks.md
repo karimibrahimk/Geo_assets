@@ -2,10 +2,12 @@
 
 | | |
 |---|---|
-| Version | 0.2: for the **final** Engineering Planning review (G3, review 2) |
+| Version | 0.3: CR-03 (DEC-59), back end Node.js + SQLite. v0.2 was approved at G3 (DEC-53) |
 | Date | 2026-12-14 |
 | Inputs | approved-business-spec v1.3 · design v1.0.1 (G2) · ADR-0001…0018 · technical-spec v0.2 (patterns P-01…P-14) · G3 review 1 (DEC-48…52) |
 | Skill | `tech-planner` v2 (task-level engineering checklist) |
+
+**What changed in v0.3 (CR-03, DEC-59):** the tasks, their scope, AC and order are unchanged. Where a **How** or **Files** line names a .NET or SQL Server element, the ADR-0019 table gives what is built instead (for example `Endpoints/*.cs` → `src/server/routes/*.ts`, xUnit → Vitest). T-01 and T-02 were built on .NET and are rebuilt. "`dotnet test` green" in the Done rule now reads "`npm run check` green".
 
 **What changed from v0.1 (DEC-52):**
 - Every task now has a **How** line that names the patterns and ADRs it follows, plus the details specific to that task.

@@ -2,11 +2,16 @@
 
 | | |
 |---|---|
-| Version | 0.2: for the **final** Engineering Planning review (G3, review 2) |
+| Version | 0.3: CR-03 (DEC-59), back end Node.js + SQLite. v0.2 was approved at G3 (DEC-53) |
 | Date | 2026-12-14 |
 | Inputs | approved-business-spec v1.3 (DEC-48…51) · design v1.0.1 (G2) · DEC-01…DEC-52 · G3 review 1 (`../01-business/bo-answers/2026-12-14-g3-review-1.md`) |
-| Decisions | ADR-0001…0018 (`docs/adr/`) · Tasks: `tasks.md` v0.2 · Design check: `../02-design/design-verification.md` |
+| Decisions | ADR-0001…0019 (`docs/adr/`) · Tasks: `tasks.md` v0.2 · Design check: `../02-design/design-verification.md` |
 | Skill | `tech-planner` (v2: task-level engineering checklist) |
+
+**What changed in v0.3 (CR-03, DEC-59, 2026-12-14):**
+- The back end is **Node.js + Fastify + TypeScript** and the database is **SQLite** (`node:sqlite`), by ADR-0019, which supersedes ADR-0016 and ADR-0017.
+- The patterns P-01…P-14 keep their rules, guarantees and tests. Only the tool that implements them changes. **Where a section below still names a .NET or SQL Server element (EF Core, `DbUpdateConcurrencyException`, `UPDLOCK`, `SEQUENCE`, `TimeProvider`, Serilog, xUnit, `WebApplicationFactory`, LocalDB, `dotnet …`), the ADR-0019 table gives the Node / SQLite equivalent, and that equivalent is what is built.** §2, §9, §10 and §12 are updated below.
+- Shared rules (P-14): one language, so the fold and the rule checks are written once in `src/common/`.
 
 **What changed from v0.1 (G3 review 1, DEC-52):**
 - **Stack:** the company stack, ASP.NET Core + SQL Server + React (ADR-0016, ADR-0017).
@@ -26,11 +31,11 @@ No paid service is used unless the BO approves it (NFR-010).
 
 ## 2. Architecture (as decided in the ADRs)
 ```
-Browser: React SPA + MapLibre ──HTTPS/JSON──► ASP.NET Core 10 (Kestrel, one process) ──EF Core──► SQL Server
-      │ basemap tiles                          │ static SPA files (wwwroot)                (LocalDB 2019 in dev;
-      ▼                                        │ KSA border polygon (in memory)             Express 2025 / company
-OpenFreeMap (streets, dark) ·                  │ DATA_DIR/images/ (asset photos)            server in delivery)
-Esri World Imagery (only with the approved     │ LOG_DIR/ (Serilog JSON)
+Browser: React SPA + MapLibre ──HTTPS/JSON──► Node.js + Fastify (one process) ──node:sqlite──► SQLite file
+      │ basemap tiles                          │ static SPA files (dist/client)             (DATA_DIR/geoassets.db)
+      ▼                                        │ KSA border polygon (in memory)
+OpenFreeMap (streets, dark) ·                  │ DATA_DIR/images/ (asset photos)
+Esri World Imagery (only with the approved     │ LOG_DIR/ (pino JSON)
 key, ADR-0005)
 ```
 | Component | Responsibility | ADR |
@@ -38,9 +43,9 @@ key, ADR-0005)
 | SPA (`src/client`) | Screens SCR-01…09; design-system CSS; AR/EN; map; forms; repeats rule checks for instant messages (P-02) | 0002, 0015 |
 | API (`src/GeoAssets.Api`) | Sessions; current-user check on every request (BR-02); every business rule; transactions; images; logs | 0016, 0007, 0011 |
 | Shared rule data (`shared/`) | `rules.json` (limits, patterns) and test vectors (`fold-cases.json`, `ksa-points.json`, `nearby-cases.json`), read by both C# and TypeScript (P-14) | 0012, 0018 |
-| Database | SQL Server; EF Core migrations; compatibility level 150 | 0017 |
+| Database | SQLite (`node:sqlite`); numbered SQL migrations | 0019 |
 | Map | MapLibre GL JS; streets and dark streets (OpenFreeMap); satellite only through the approved Esri key; "no basemap" fallback | 0005 |
-| Border check | geoBoundaries SAU ADM0. NetTopologySuite on the server; turf in the UI for the instant message | 0006 |
+| Border check | geoBoundaries SAU ADM0. turf on the server and in the UI (same code) | 0006, 0019 |
 | Nearby check | Box computed from latitude and distance, then haversine | 0018 |
 
 **Scalability (NFR-015):** the same design serves 250 accounts and 50,000 assets. Only the row counts grow; the process and the queries stay the same. Measured in T-34. No component exists only for scale.
@@ -335,11 +340,10 @@ Both test suites read the same files. A change in one language without the other
 - **Security headers:** CSP listing our origin plus the map sources (OpenFreeMap, and Esri only if approved), `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors 'none'`.
 - **Images:** signature check, 5,242,880 bytes, decode limit, hidden data removed, served only to signed-in users (ADR-0009).
 - **Secrets:**
-  - only in environment variables or user secrets (`dotnet user-secrets` in dev);
+  - only in environment variables (a git-ignored `.env.local` in dev);
   - nothing in git;
   - no default password. The first Admin comes from `setup-admin` (ADR-0014).
 - **Dependencies:** before release, both checks report 0 high or critical issues:
-  - `dotnet list package --vulnerable --include-transitive`;
   - `npm audit --omit=dev --audit-level=high`.
 - **Release build:** the test-only seeding endpoint is not compiled into it (P-13).
 
@@ -371,28 +375,27 @@ The script is in `tests/perf/` (T-34). The report is kept as Phase 05 evidence.
 ## 9. Commands
 | Command | What it does |
 |---|---|
-| `dotnet restore` · `npm ci` | Install exact dependency versions (NuGet lock file and `package-lock.json`) |
-| `dotnet watch --project src/GeoAssets.Api` + `npm run dev` | API with reload, plus Vite with a proxy for `/api` (development) |
-| `dotnet test` | C# unit + API tests (LocalDB) |
-| `npm run check` | TypeScript, ESLint, Vitest |
+| `npm ci` | Install exact dependency versions (`package-lock.json`) |
+| `npm run dev:server` + `npm run dev` | API with reload (`node --watch`), plus Vite with a proxy for `/api` (development) |
+| `npm run check` | TypeScript, ESLint, Vitest: client and server unit + API tests (temporary SQLite files) |
 | `npm run test:e2e` | Playwright end-to-end (all browser projects) |
-| `npm run build` then `dotnet publish -c Release` | Build the SPA into `wwwroot`, then publish the app |
-| `GeoAssets migrate` · `GeoAssets seed [--assets N]` · `GeoAssets setup-admin <user>` | Database migrations · demo data (NFR-009) · first Admin (ADR-0014) |
+| `npm run build` | Build the SPA and compile the server into `dist/` |
+| `npm run cli -- migrate` · `-- seed [--assets N] [--users N]` · `-- setup-admin <user>` | Database migrations · demo data (NFR-009) · first Admin (ADR-0014) |
 
 ## 10. Project structure
 ```
-src/GeoAssets.Api/   Program.cs · Endpoints/ (Auth, Users, Categories, Assets, Images, Dashboard, Config)
-                     Auth/ (session handler, password policy, throttle) · Domain/ (rules, fold, distance, KSA, numbers)
-                     Data/ (DbContext, entities, migrations) · Images/ (pipeline, sweeper) · Cli/ (migrate, seed,
-                     setup-admin) · wwwroot/ (built SPA, git-ignored)
+src/server/          main.ts · app.ts · routes/ (auth, users, categories, assets, images, dashboard, config)
+                     auth/ (sessions, passwords, throttle) · domain/ (KSA, numbers, Riyadh date) · db/ (connection,
+                     migrations/*.sql) · errors/ · logging/ · cli/ (migrate, seed, setup-admin) · testing/ (test-only)
+src/common/          rules, search fold, field checks: used by server and client (P-14)
 src/client/          screens/ components/ map/ i18n/ styles/ query/ (P-10) api.ts (P-09)
 shared/              rules.json · fold-cases.json · ksa-points.json · nearby-cases.json (P-14)
 data/                ksa-adm0.geojson (committed) · images/ (git-ignored)
-tests/GeoAssets.Tests/  Unit/ · Api/ (WebApplicationFactory + LocalDB, builders P-13)
+tests/server/        unit/ · api/ (Fastify inject + temporary SQLite, builders P-13)
 tests/e2e/ · tests/perf/  Playwright (Node)
 scripts/             package.ps1 · measure-session.js
 ```
-There is one API project, with folders as the layers. The data access is all in `Data/`, which keeps a future database change contained (ADR-0017).
+There is one server, with folders as the layers. The data access is all in `db/` and the repositories, which keeps a future database change contained (ADR-0019).
 
 ## 11. Code style
 **C#:**
@@ -411,8 +414,8 @@ There is one API project, with folders as the layers. The data access is all in 
 ## 12. Testing strategy, done conditions and delivery
 | Level | Tool | Covers |
 |---|---|---|
-| Unit (server) | xUnit | Rules, fold, distance and box (ADR-0018), KSA points, number format, Riyadh date, image signature |
-| API | xUnit + WebApplicationFactory + LocalDB | Every "UI or server" AC, the permission matrix, BR checks, **concurrency (P-04, P-05, P-06)**, file ↔ database failures (P-07) |
+| Unit (server) | Vitest | Rules, fold, distance and box (ADR-0018), KSA points, number format, Riyadh date, image signature |
+| API | Vitest + Fastify `inject()` + temporary SQLite file | Every "UI or server" AC, the permission matrix, BR checks, **concurrency (P-04, P-05, P-06)**, file ↔ database failures (P-07) |
 | Unit (client) | Vitest | Shared vectors, `parseQuery` / `serializeQuery`, the date field |
 | End-to-end | Playwright (Chromium, Firefox, WebKit, Chrome, Edge; 390 px and 1440 px) | User flows UF-01…UF-10, screen ACs |
 | Accessibility | axe-core + keyboard tests | NFR-013 |
@@ -420,7 +423,7 @@ There is one API project, with folders as the layers. The data access is all in 
 
 - **Task done:**
   - its AC tests pass;
-  - `dotnet test`, `npm run check` and the E2E tests of the screens it touches are green;
+  - `npm run check` and the E2E tests of the screens it touches are green;
   - commit `T-xx`;
   - the traceability matrix is updated (methodology §3.3).
 - **Implementation done (G4):** all core tasks are Done and the full suite is green.
@@ -445,7 +448,7 @@ There is one API project, with folders as the layers. The data access is all in 
   - any new dependency or external service not listed in the ADRs;
   - any change to behaviour (→ CR / Q to the BO);
   - any cost (NFR-010);
-  - installing the .NET 10 SDK on the dev machine (T-01).
+  - installing a newer Node runtime on the dev machine (ADR-0019).
 - **Never:**
   - commit secrets, keys, passwords or real personal data;
   - use the keyless Esri source in the product (ADR-0005);

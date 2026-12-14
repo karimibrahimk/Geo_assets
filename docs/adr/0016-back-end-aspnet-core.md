@@ -1,6 +1,6 @@
 # 0016. Back end: ASP.NET Core on .NET 10 LTS + EF Core (supersedes ADR-0003)
 
-Status: **accepted 2026-12-14 (G3, DEC-53)**. History: proposed (G3, review 2)      Date: 2026-12-14      Supersedes: ADR-0003
+Status: **superseded by ADR-0019** (2026-12-14, CR-03 / DEC-59: Node.js + SQLite). Was accepted 2026-12-14 (G3, DEC-53). History: proposed (G3, review 2)      Date: 2026-12-14      Supersedes: ADR-0003
 Related: NFR-003, NFR-004, NFR-008, NFR-011, NFR-012, BR-02, DEC-52 (3)
 
 ## Context

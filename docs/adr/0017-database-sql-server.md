@@ -1,6 +1,6 @@
 # 0017. Database: SQL Server (LocalDB in development, Express or company server in delivery); supersedes ADR-0004
 
-Status: **accepted 2026-12-14 (G3, DEC-53)**. History: proposed (G3, review 2)      Date: 2026-12-14      Supersedes: ADR-0004 (database choice; the spatial part moves to ADR-0018)
+Status: **superseded by ADR-0019** (2026-12-14, CR-03 / DEC-59: SQLite). Was accepted 2026-12-14 (G3, DEC-53). History: proposed (G3, review 2)      Date: 2026-12-14      Supersedes: ADR-0004 (database choice; the spatial part moves to ADR-0018)
 Related: NFR-001, NFR-011, NFR-012, NFR-014, NFR-015, BR-03, BR-06, BR-14, DEC-52 (4)
 
 ## Context
