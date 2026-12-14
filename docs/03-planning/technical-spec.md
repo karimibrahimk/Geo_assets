@@ -393,7 +393,7 @@ shared/              rules.json · fold-cases.json · ksa-points.json · nearby-
 data/                ksa-adm0.geojson (committed) · images/ (git-ignored)
 tests/server/        unit/ · api/ (Fastify inject + temporary SQLite, builders P-13)
 tests/e2e/ · tests/perf/  Playwright (Node)
-scripts/             package.ps1 · measure-session.js
+scripts/             package.ps1 · measure-session.cjs
 ```
 There is one server, with folders as the layers. The data access is all in `db/` and the repositories, which keeps a future database change contained (ADR-0019).
 

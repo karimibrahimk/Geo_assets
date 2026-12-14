@@ -21,7 +21,7 @@
 | 9 | The tech spec sections that apply are filled, with no TODO | PASS | technical-spec v0.2 §1–14 + §4a. No TODO / TBD |
 | 10 | The tech spec has the shared implementation patterns, and every pattern is used by a task | PASS | P-01…P-14 defined. Script: 14 / 14 referenced by tasks |
 | 11 | Every task's **How** answers E1–E8 where they apply | PASS | All 39 have a How. Reviewed one by one: every data-writing task (T-02, T-04, T-06…T-12, T-16…T-21, T-37) names its transaction, constraint guard, concurrency rule (P-03 / P-04 / P-05 / P-06), error codes (P-08) and a parallel test where a race exists (T-06, T-08, T-12, T-16, T-37). Files: T-21 (P-07). Shared UI state: T-22…T-25 (P-10) |
-| 12 | Build / test dependencies split, critical path stated, whole-cycle estimate from measured data | PASS | tasks.md: the build / test table; critical path 7.5 h of 13.5 h; whole cycle 20.5 h (range 16.3–26.2 h) based on `measure-session.js` data, with a re-forecast checkpoint after M0 + M1 |
+| 12 | Build / test dependencies split, critical path stated, whole-cycle estimate from measured data | PASS | tasks.md: the build / test table; critical path 7.5 h of 13.5 h; whole cycle 20.5 h (range 16.3–26.2 h) based on `measure-session.cjs` data, with a re-forecast checkpoint after M0 + M1 |
 
 ## G3 review 1 follow-ups (DEC-52) → where each one is answered
 | # | Request | Answer |

@@ -80,7 +80,7 @@ For each task, answer every row that applies. "n/a" is allowed only with a reaso
 | E6 | State: where does UI state live (URL, server, component), and how do views stay in sync? |
 | E7 | Security: who may call it, what is validated on the server, and what is never logged? |
 | E8 | Tests: the unit / API / E2E split; boundary values; a real database where needed; build deps vs test deps |
-- Sizes XS–L, each with a wall-time estimate based on **measured** throughput (`scripts/measure-session.js`), not on guesses.
+- Sizes XS–L, each with a wall-time estimate based on **measured** throughput (`scripts/measure-session.cjs`), not on guesses.
 - Split any task larger than L, or with "and" in its title.
 - Separate **build** dependencies from **test** dependencies.
 - Give the critical path.

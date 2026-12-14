@@ -176,6 +176,11 @@ stays in git history (`cbfbbe0`, `bee29ab`). Kept unchanged: `src/client`, `shar
 - Policies are declared per route (`config.access`) rather than once per route group. The start-up check makes a missing policy impossible, and the matrix test makes every route's policy a reviewed line.
 - Deleting all sessions when an Admin deactivates a user (in the same transaction, tech spec Sessions table) belongs to the deactivate service (T-07). The guard also deletes them at the user's next request, so FR-006 AC2 holds either way.
 
+## Tooling fix — measure-session script renamed to `.cjs` (2026-12-14)
+- `package.json` has `"type": "module"` since T-01 (Node). The CommonJS script `scripts/measure-session.js` then failed with "require is not defined".
+- It is renamed to `scripts/measure-session.cjs`; the content is unchanged. References in CLAUDE.md, methodology, tech spec, tasks, readiness report, the tech-planner skill and the hand-off now use the new name. This is a path change only; no rule or number changed.
+- Evidence: `node scripts/measure-session.cjs <transcript>` prints the per-message table and totals.
+
 ## T-01 (.NET, superseded by CR-03) — Runnable project skeleton (2026-12-14)
 
 **Built**

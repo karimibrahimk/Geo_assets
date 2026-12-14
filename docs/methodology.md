@@ -184,7 +184,7 @@ sentence in the existing steps — no new step, no new rule set.
 | Measure | How | Now |
 |---|---|---|
 | Quality | Skill §7 checklist turned into browser checks (`docs/02-design/prototype/review-check.js`); review rounds until accepted | 11 house-style checks PASS; 0 rejections after the house style vs. 2 before |
-| Time | Transcript timestamps per iteration (`scripts/measure-session.js`) | ai-log "Phase 02 — measured" |
+| Time | Transcript timestamps per iteration (`scripts/measure-session.cjs`) | ai-log "Phase 02 — measured" |
 | Tokens | Same transcript: output, new input, cache read | same table |
 | Controlled test | Blind A/B: two fresh agents, same spec + screen brief, with / without the skill; blind reviewer picks; compare checklist score, time, tokens | **Not run yet** — proposed; the single-project numbers are not proof (later iterations also learned from earlier ones) |
 
@@ -215,7 +215,7 @@ need no redistribution. **Rule for any external material:** used only if its lic
 we own it or the licence permits redistribution; otherwise referenced by name only.
 
 ### 6.7 Measuring the value of skills, automation and reviews (DEC-52 item 9)
-Source: `scripts/measure-session.js` on the session transcript. It reports wall time, AI time and tokens per request.
+Source: `scripts/measure-session.cjs` on the session transcript. It reports wall time, AI time and tokens per request.
 **Single-project data; not a controlled test.**
 
 | Item | Measured cost | Measured value | Reuse |
@@ -224,7 +224,7 @@ Source: `scripts/measure-session.js` on the session transcript. It reports wall 
 | Independent design check (agent) | ~164k tokens | Found 12 real defects (5 fixed in the prototype, 7 became tasks), and 1 gap (FR-032 AC2) | Any project with a prototype + AC |
 | Coverage script (readiness checks 6, 10–12) | < 1 min per run | Found 2 gaps in v0.1 (FR-003 AC1, NFR-005). Proved 119 / 119 AC and 14 / 14 patterns in v0.2 | Any project with these ID conventions |
 | `readiness-check` v1 | — | Gave **PASS**, but the manager still found that the *how* of the tasks was missing (G3 review 1) → checks 10–12 added. Lesson: a check only finds what it is told to look for | Improved skill |
-| `measure-session.js` | Written once | Replaced estimates that were ~4× too high with measured times. It is the basis of the v0.2 estimates | Any Claude Code project |
+| `measure-session.cjs` | Written once | Replaced estimates that were ~4× too high with measured times. It is the basis of the v0.2 estimates | Any Claude Code project |
 
 **How it continues:**
 - One `ai-log.md` row per gate, with the same columns.

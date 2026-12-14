@@ -659,7 +659,7 @@ T-01 → T-02 → T-03 → T-04 → T-05 → T-13 → T-16 → T-17 → T-19 →
 
 **Basis: measured data, not guesses.**
 - The v0.1 figure (≈ 50.5 h) was a person-time guess. It is withdrawn.
-- **Measured AI throughput** (`scripts/measure-session.js`, ai-log):
+- **Measured AI throughput** (`scripts/measure-session.cjs`, ai-log):
   - Phase 02: 310k output tokens in 1 h 30 min AI time (≈ 3.4k / min);
   - Phase 03 v0.1: ≈ 67k in 15 min (≈ 4.5k / min).
 - The wall-clock / AI-time ratio was 1.5 in Phase 02. The gap is user review and waits.
@@ -700,7 +700,7 @@ T-01 → T-02 → T-03 → T-04 → T-05 → T-13 → T-16 → T-17 → T-19 →
   - Cost: about 20–30% more tokens, plus merge reviews.
   - It is offered to the BO. It is not decided here.
 - **Checkpoint re-forecast after M0 + M1:**
-  - measure the actual time per task with `measure-session.js`;
+  - measure the actual time per task with `measure-session.cjs`;
   - if actual / estimate > 1.2, re-plan, and tell the BO before continuing.
 - **Early QA:** each task already lands with its AC tests. So Phase 05 mostly confirms and maps; it does not write tests from zero.
 
