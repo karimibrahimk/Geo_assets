@@ -114,9 +114,15 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView({ points, l
     map.addLayer({ id: 'assets-hit', type: 'circle', source: SOURCE, paint: { 'circle-radius': 1, 'circle-opacity': 0 } });
   };
 
+  // BUG-02: until the user (or a "show on map" call) moves the map, a change of the free area refits the Kingdom into it.
+  const moved = useRef(false);
+
   useImperativeHandle(ref, () => ({
     home: (animate = false) => mapRef.current?.fitBounds(KSA_BOUNDS, { padding: 24, animate, duration: 600 }),
-    focus: (lng, lat, zoom = 17) => mapRef.current?.jumpTo({ center: [lng, lat], zoom }),
+    focus: (lng, lat, zoom = 17) => {
+      moved.current = true;
+      mapRef.current?.jumpTo({ center: [lng, lat], zoom });
+    },
   }));
 
   // Create the map once.
@@ -150,6 +156,9 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView({ points, l
     map.on('idle', updateMarkers);
     map.on('sourcedata', (e) => {
       if (e.sourceId === SOURCE && e.isSourceLoaded) updateMarkers();
+    });
+    map.on('movestart', (e) => {
+      if ((e as { originalEvent?: unknown }).originalEvent) moved.current = true;
     });
     map.on('zoom', () => container.current?.classList.toggle('near', map.getZoom() >= 15));
     map.on('moveend', () => {
@@ -204,7 +213,10 @@ export const MapView = forwardRef<MapHandle, Props>(function MapView({ points, l
 
   // The free area of the map (house style §2).
   useEffect(() => {
-    mapRef.current?.setPadding(padding);
+    const m = mapRef.current;
+    if (!m) return;
+    m.setPadding(padding);
+    if (!moved.current) m.fitBounds(KSA_BOUNDS, { padding: 24, animate: false });
   }, [padding]);
 
   return <div ref={container} className="map-root" role="region" aria-label={t('map')} data-testid="map" data-point-count={points.length} />;

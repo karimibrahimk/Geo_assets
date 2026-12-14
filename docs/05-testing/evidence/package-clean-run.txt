@@ -1,0 +1,45 @@
+# Clean-folder run of the release package (2026-12-14T23:36:56.912Z)
+commit: 873f5db   node: v22.23.3   platform: win32-x64
+package built: D:\work apps\GeoAssets\release\geoassets-0.1.0.zip
+unzipped to a clean folder: C:\Users\LENOVO\AppData\Local\Temp\claude\s\773902906763\scratchpad\pkgrun\clean\geoassets-0.1.0
+files at the top: data, dist, node_modules, package-lock.json, package.json, RUN-GUIDE.md, start.cmd, start.sh
+test-only code in the package: none
+
+$ main.js migrate
+Applied 1 migration(s): 0001_initial
+$ main.js setup-admin qa.admin
+Admin 'qa.admin' created. One-time password (shown once, change it by asking another Admin to reset it): <password hidden>
+$ main.js seed --assets 200
+Category added: Light poles / أعمدة الإنارة
+Category added: Trees / الأشجار
+Category added: Guide signs / اللوحات الإرشادية
+Demo ADMIN account: admin / <password hidden>   (shown once; not stored anywhere else)
+Demo VIEWER account: viewer / <password hidden>   (shown once; not stored anywhere else)
+Added 200 active and 10 archived sample assets in 0.3 s.
+
+## Checks against the running package
+PASS  GET /api/health → 200
+PASS  GET / serves the SPA
+PASS  a deep link serves the SPA
+PASS  security headers present
+PASS  test-only routes absent: GET /api/_test/users → 404
+PASS  without a session: GET /api/assets → 401
+PASS  sign-in with the printed one-time password → 200
+
+## Demo categories (FR-024 AC1)
+  اللوحات الإرشادية  /  Guide signs   (active assets: 56)
+  أعمدة الإنارة  /  Light poles   (active assets: 68)
+  الأشجار  /  Trees   (active assets: 76)
+PASS  three demo categories exist with an Arabic and an English name — 3 categories
+PASS  they are the light poles, trees and guide signs
+
+## Demo assets (NFR-009)
+PASS  about 200 active assets are seeded — total 200
+PASS  every seeded point is within the Kingdom's extent
+PASS  all three statuses are present — {"GOOD":162,"MAINT":30,"OUT":8}
+PASS  an asset with an image is created through the package (sharp works) — /api/images/adb38e729646077cc54f859f56c8de93.png
+PASS  the image is served to a signed-in user as image/png, private cache
+
+## Map opens on Saudi Arabia (NFR-006)
+PASS  desktop 1440×900: the first view is the whole Kingdom (zoom 5.2, expected 3–6.5) — screenshot docs/05-testing/evidence/map-opens-on-ksa-desktop.png
+PASS  phone 390×844: the first view is the whole Kingdom (zoom 3.7, expected 3–6.5) — screenshot docs/05-testing/evidence/map-opens-on-ksa-phone.png

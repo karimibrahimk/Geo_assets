@@ -4,6 +4,7 @@ This repository has no GitHub remote, so issues cannot be opened here. Each bug 
 
 | ID | Severity | Title | Feature / Task / TC | State |
 |---|---|---|---|---|
+| BUG-02 | P2 | On a phone the map is hidden under the panels; on a desktop the first view ignores the free area (north under the figures, south edge cut) | F-04 · T-13, T-29 · NFR-006, FR-031 | **Closed** (retest in `test-report.md`) |
 | BUG-01 | P1 | Sign-in accepts a username or password of any size, and keeps every failed username in memory for ever | F-01 · T-04 · NFR-003, SEC-01 | **Closed** (retest in `test-report.md`) |
 
 ## BUG-01 — Sign-in input is unbounded (P1)
@@ -14,6 +15,16 @@ This repository has no GitHub remote, so issues cannot be opened here. Each bug 
 - **Actual:** every request ran a PBKDF2 verification against a dummy hash and stored `USERNAME|ip` in the in-memory throttle table, which was emptied only when the same key was looked up again. Failed usernames were also logged whole.
 - **Fix:** length check before any work (`routes/auth.ts`; the password is counted in characters as at creation); throttle table capped at `MAX_KEYS = 10,000` (expired keys first, then the oldest); JSON body limit 256 KiB (`app.ts`). Test first (it failed before the fix): `tests/server/api/signin-limits.test.ts`.
 - **Retest:** `signin-limits.test.ts` (6 tests) and the other mandatory TCs of the touched FRs (FR-001 AC1–AC5, SEC-01) — see `test-report.md`.
+
+## BUG-02 — The first map view does not show the Kingdom (P2)
+- **Found by:** QA, while taking the NFR-006 screenshots (a human look at the picture; no automated test looked at it).
+- **Why P2:** the map still works and the Admin can collapse the filter panel, but FR-031 / NFR-006 ("the map opens on Saudi Arabia and covers it well") is not met on a phone, and only just on a desktop.
+- **Steps:** open `/assets` at 390 × 844 (phone) and at 1440 × 900.
+- **Expected:** phone: the map above the panels (design rule below 1024 px: "map on top, panels stack under it"); desktop: the Kingdom fitted into the area not covered by the floating panels (house style §2).
+- **Actual:** phone: the map was only 240 px tall and lay under the stacked panels, so almost nothing of it was visible; desktop: first zoom 5.2 ignored the padding, the north was under the figures and the south edge was cut.
+- **Cause:** (1) my own earlier fix `.stage .map-root{position:absolute;inset:0}` (made so MapLibre's stylesheet could not collapse the map) also beat the phone rule `.map-root{position:relative;height:58vh}`; (2) the free-area padding was applied after the map had already fitted the bounds, and never refitted.
+- **Fix:** a phone rule after the general one (`styles/app.css`); `MapView` refits the Kingdom when the free area changes, until the user or a "show on map" call has moved the map. Tests first (both failed before): `tests/e2e/qa-gaps.spec.ts` (BUG-02, two tests).
+- **Retest:** the two tests, `responsive.spec`, and the screenshots `evidence/map-opens-on-ksa-*.png` retaken on the fixed build.
 
 ## Findings that are not bugs of this release (known issues, P3)
 - **KI-01 (P3):** sessions have an 8-hour idle limit (ADR-0007) but no absolute lifetime, and rows of sessions that are never presented again are not swept. A token stolen and used at least every 8 hours stays valid until sign-out or deactivation. Not exploitable on its own; a design choice of ADR-0007. To be accepted by the BO or turned into a change request.

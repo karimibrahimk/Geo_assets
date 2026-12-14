@@ -86,3 +86,26 @@ test('FR-032 AC2: the three statuses have three different shapes (not colour alo
   await expect(page.getByLabel('دليل الحالات')).toContainText('يحتاج إلى صيانة');
   await expect(page.getByLabel('دليل الحالات')).toContainText('خارج الخدمة');
 });
+
+// BUG-02 (found by QA while taking the NFR-006 screenshots): the first view must show the Kingdom.
+test('BUG-02 / NFR-006: on a phone the map is above the panels, not hidden under them', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await noBasemap(page);
+  await signedInAs(page, 'VIEWER');
+  await page.goto('/assets');
+  const map = await page.getByTestId('map').boundingBox();
+  const panel = await page.getByTestId('filter-panel').boundingBox();
+  if (!map || !panel) throw new Error('map or panel not found');
+  expect(map.height).toBeGreaterThanOrEqual(300);
+  expect(panel.y).toBeGreaterThanOrEqual(map.y + map.height - 1); // the filter panel starts where the map ends
+});
+
+test('BUG-02 / NFR-006: on a desktop the first view fits the Kingdom in the free area between the panels', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await noBasemap(page);
+  await signedInAs(page, 'VIEWER');
+  await page.goto('/assets');
+  await expect(page.getByTestId('map')).toHaveAttribute('data-zoom', /\d/);
+  // Without the free-area padding the first view was 5.2 (the north under the figures, the south edge cut); fitted into the free area it is smaller.
+  await expect.poll(async () => Number(await page.getByTestId('map').getAttribute('data-zoom'))).toBeLessThanOrEqual(4.9);
+});

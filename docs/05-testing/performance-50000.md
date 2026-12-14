@@ -12,10 +12,10 @@
 
 | Measurement (ms) | Runs | Median | Limit |
 |---|---|---|---|
-| Page load: navigation → map has all points and the tiles show the counts (NFR-002, limit 3000) | 3894 / 3973 / 3902 / 3956 / 3903 | **3903** | reported |
-| Search: input change → list count, map and tiles agree (NFR-014, limit 2000) | 1047 / 1189 / 1204 / 1078 / 1169 | **1169** | reported |
-| Filter: status tile click → list count and map agree (NFR-014, limit 2000) | 207 / 299 / 319 / 212 / 297 | **297** | reported |
-| List: first page of rows (FR-016 AC2) | 2601 / 2613 / 2596 / 2592 / 2595 | **2596** | reported |
-| Server alone: GET /api/assets?q= (no network emulation) | 786 / 685 / 692 / 703 / 683 | **692** | reported |
+| Page load: navigation → map has all points and the tiles show the counts (NFR-002, limit 3000) | 3908 / 3857 / 3834 / 3886 / 3862 | **3862** | reported |
+| Search: input change → list count, map and tiles agree (NFR-014, limit 2000) | 1117 / 1134 / 1017 / 1103 / 1178 | **1117** | reported |
+| Filter: status tile click → list count and map agree (NFR-014, limit 2000) | 289 / 291 / 201 / 293 / 185 | **289** | reported |
+| List: first page of rows (FR-016 AC2) | 2591 / 2622 / 2568 / 2561 / 2562 | **2568** | reported |
+| Server alone: GET /api/assets?q= (no network emulation) | 619 / 643 / 621 / 627 / 641 | **627** | reported |
 
 At the larger volume (NFR-015) the numbers are measured and documented; they are not a pass / fail limit.

@@ -12,10 +12,10 @@
 
 | Measurement (ms) | Runs | Median | Limit |
 |---|---|---|---|
-| Page load: navigation → map has all points and the tiles show the counts (NFR-002, limit 3000) | 2235 / 2143 / 2229 / 2135 / 2157 | **2157** | PASS |
-| Search: input change → list count, map and tiles agree (NFR-014, limit 2000) | 414 / 435 / 396 / 451 / 422 | **422** | PASS |
-| Filter: status tile click → list count and map agree (NFR-014, limit 2000) | 174 / 189 / 158 / 154 / 164 | **164** | PASS |
-| List: first page of rows (FR-016 AC2) | 1129 / 1113 / 1069 / 1089 / 1046 | **1089** | PASS |
-| Server alone: GET /api/assets?q= (no network emulation) | 55 / 37 / 43 / 35 / 46 | **43** | reported |
+| Page load: navigation → map has all points and the tiles show the counts (NFR-002, limit 3000) | 2211 / 2215 / 2228 / 2205 / 2162 | **2211** | PASS |
+| Search: input change → list count, map and tiles agree (NFR-014, limit 2000) | 414 / 430 / 421 / 397 / 405 | **414** | PASS |
+| Filter: status tile click → list count and map agree (NFR-014, limit 2000) | 160 / 145 / 152 / 135 / 154 | **152** | PASS |
+| List: first page of rows (FR-016 AC2) | 1062 / 1056 / 1036 / 1065 / 1042 | **1056** | PASS |
+| Server alone: GET /api/assets?q= (no network emulation) | 34 / 37 / 39 / 32 / 45 | **37** | reported |
 
 Pass = median ≤ 3 s (page load) and ≤ 2 s (search / filter) at the initial volume (tech spec §8).
