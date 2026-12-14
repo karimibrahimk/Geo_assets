@@ -1,4 +1,104 @@
-// T-01 skeleton root. The app shell (SCR-02), language and theme arrive in T-03.
+import type { ReactNode } from 'react';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router';
+import { I18nProvider, useI18n, type TextKey } from './i18n/i18n.tsx';
+import { SessionProvider, useSession } from './session.tsx';
+import { AppShell, CanvasShell } from './shell/AppShell.tsx';
+import { ThemeProvider } from './shell/theme.tsx';
+
+/**
+ * Routes and shells (SCR-02). Each screen fills its route in its own task: SCR-03 map (T-22), SCR-04 list (T-23),
+ * SCR-07 dashboard (T-26), SCR-08 categories (T-10…T-12), SCR-09 users (T-06…T-09).
+ */
+function PageTitle({ title }: { title: TextKey }) {
+  const { t } = useI18n();
+  return (
+    <div className="page">
+      <h1>{t(title)}</h1>
+    </div>
+  );
+}
+
+/** FR-003 AC3: a page the role may not open shows "no access" with a link home. The API refuses it anyway. */
+function NoAccess() {
+  const { t } = useI18n();
+  return (
+    <div className="page" data-testid="no-access">
+      <div className="empty">
+        <i className="bi bi-shield-lock" aria-hidden="true" />
+        <p>{t('noAccess')}</p>
+        <Link className="btn" to="/assets">
+          {t('home')}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function AdminOnly({ children }: { children: ReactNode }) {
+  const { me, loading } = useSession();
+  if (loading) return null;
+  return me?.role === 'ADMIN' ? children : <NoAccess />;
+}
+
+function MapPage() {
+  const { t } = useI18n();
+  return (
+    <CanvasShell>
+      {(menuButton) => (
+        <div className="stage">
+          <div className="overlay">
+            <div className="toprow">
+              <div className="titlecard glass pe">
+                <div className="t">
+                  {menuButton}
+                  <h1>{t('assets')}</h1>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </CanvasShell>
+  );
+}
+
+function MorePage() {
+  const { t } = useI18n();
+  return (
+    <div className="page">
+      <h1>{t('more')}</h1>
+      <div className="actions">
+        <Link className="btn" to="/categories">
+          <i className="bi bi-tags" aria-hidden="true" />
+          {t('categories')}
+        </Link>
+        <Link className="btn" to="/users">
+          <i className="bi bi-people" aria-hidden="true" />
+          {t('users')}
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 export function App() {
-  return <main data-testid="app-root">GeoAssets</main>;
+  return (
+    <I18nProvider>
+      <ThemeProvider>
+        <SessionProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Navigate to="/assets" replace />} />
+              <Route path="/assets" element={<MapPage />} />
+              <Route path="/dashboard" element={<AppShell><PageTitle title="dashboard" /></AppShell>} />
+              <Route path="/categories" element={<AppShell><AdminOnly><PageTitle title="categories" /></AdminOnly></AppShell>} />
+              <Route path="/users" element={<AppShell><AdminOnly><PageTitle title="users" /></AdminOnly></AppShell>} />
+              <Route path="/more" element={<AppShell><AdminOnly><MorePage /></AdminOnly></AppShell>} />
+              <Route path="*" element={<Navigate to="/assets" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </SessionProvider>
+      </ThemeProvider>
+    </I18nProvider>
+  );
 }

@@ -82,6 +82,36 @@ stays in git history (`cbfbbe0`, `bee29ab`). Kept unchanged: `src/client`, `shar
   `--disable-warning=ExperimentalWarning`. Vitest still shows it once per worker (no effect on results).
 - Package added (approved 2026-12-14): `@turf/boolean-point-in-polygon` 7.5.1.
 
+## T-03 — App shell, design tokens, language and theme (2026-12-14)
+
+**Built**
+- `src/client/styles/app.css`: the approved prototype CSS ported unchanged (tokens light / dark, logical properties,
+  shell, drawer, responsive rules); only the prototype's review note and control panel are left out.
+- Font and icons bundled (ADR-0020, approved by the user): `@fontsource/tajawal` 5.3.1 (weights 400 / 500 / 700 / 800)
+  and `bootstrap-icons` 1.13.2. `react-router` 8.5.4 (MIT) for routes, as ADR-0002 lists.
+- `i18n/`: typed dictionaries per feature (`shell.ts` with `ar` and `en: typeof ar`), `I18nProvider`, `t()`;
+  `lang` / `dir` on `<html>` before the first paint; choice kept in `localStorage` `ga-lang` (BR-18).
+- `shell/`: `AppShell` (top bar: brand, navigation by role, appearance, language, user; mobile bottom bar
+  Assets · Dashboard · More for Admins) and `CanvasShell` for the map page (no top bar; drawer from the title-card menu
+  button, focus to the first entry, Escape / scrim close and return focus, `inert` while closed). Appearance in
+  `ga-theme`, the device setting first (DD-07).
+- `session.tsx`: the user from `GET /api/me` (T-04 adds the route, sign-in and sign-out); navigation from `navFor(role)`.
+- Routes: `/assets` (map canvas), `/dashboard`, `/categories`, `/users`, `/more` (Admin pages show the FR-003 AC3
+  "no access" page to others), unknown → `/assets`. Each screen's content comes in its own task.
+
+**Evidence**
+| Check | Result |
+|---|---|
+| `npm run check` | Vitest **64 passed** (new: navigation by role Admin / Viewer / none; language default, saved, invalid value; same keys in both dictionaries, no empty text; appearance device then saved; avatar initials) |
+| `npm run test:e2e` | **6 passed**: first visit Arabic RTL; switch → English LTR, labels change; reload → still English; appearance kept after reload; map page has no top bar, drawer opens with focus on the first entry and closes with Escape returning focus; Tajawal loaded and **no request leaves our origin** |
+| Screenshots (scratchpad, compared with the prototype) | dashboard AR light, EN dark, AR mobile 390 px with the bottom bar, map page with the drawer open |
+
+**Deviations and choices**
+- FR-003 AC2 ("a Viewer's navigation has no Categories or Users") is unit-tested through `navFor`; its E2E needs a
+  signed-in Viewer and is added with T-04 (the task's listed test dependency).
+- The no-connection banner of SCR-02 belongs to FR-060 (T-28); it is not built here.
+- `<div id="app">` replaces `#root` so the ported CSS (`#app` flex column) applies unchanged.
+
 ## T-01 (.NET, superseded by CR-03) — Runnable project skeleton (2026-12-14)
 
 **Built**

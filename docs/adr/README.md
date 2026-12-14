@@ -34,3 +34,4 @@ One file per technical decision (`NNNN-title.md`), in MADR-lite format (see the 
 | 0017 | ~~Database: SQL Server~~ | **superseded by 0019** (CR-03, DEC-59) |
 | 0018 | Nearby check: box computed from latitude and distance, then haversine; boundary tests at 9.9 / 10 / 10.1 m | accepted |
 | 0019 | Back end: Node.js + Fastify + TypeScript; database SQLite (`node:sqlite`); the .NET → Node mapping for every pattern | accepted (CR-03, DEC-59) |
+| 0020 | Font and icons: Tajawal (`@fontsource/tajawal`, OFL-1.1) and Bootstrap Icons (MIT) bundled with the app, not from a CDN | accepted (user, T-03) |
