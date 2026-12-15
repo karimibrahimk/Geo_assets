@@ -68,6 +68,13 @@ matrix is updated. A task reopened by a bug goes back to `In progress`.
   decides on scope.
 - A bug on a `Done` feature sets it to `Reopened`; it returns to `Done` only after the issue is closed as above.
 
+### 3.4a "All PASS" is not "usable" (lesson of BUG-03 and BUG-04, 2026-12-15)
+After G5 and the release candidate were all `PASS`, the project owner found two defects in the first minutes of using the app: map buttons drawn over the KPI tiles (BUG-03) and the layers / basemap pop-ups opening outside the screen in Arabic (BUG-04, P1). A TC is only as good as what it asserts, and the tests asserted that a control **exists** and is `visible`, which is also true off-screen or under another element. Rules that follow (the `qa-tester` skill carries the checklist):
+- Acceptance criteria are not enough for the UI. Add geometric checks: every pop-up, drawer and dialog lies inside the viewport once open; no control is covered by or overlaps another; each is used with a real click. Run them for every role, both languages (the default first) and desktop / tablet / phone.
+- Mocked tiles and stubbed network hide real-world defects; before a release run a real-browser walk (`scripts/qa-journey.cjs`) per role and look at its screenshots.
+- A new test of this kind is trusted only after the defect is re-introduced on purpose and the test fails.
+- A defect found by the owner after a green run is a QA miss: it is recorded as such in `bugs.md` and `ai-log.md`, and the whole matrix is re-run.
+
 ### 3.5 Progress
 Two numbers per feature and in total: **Progress** = tasks done ÷ tasks; **Verified** = mandatory TCs passed ÷
 mandatory TCs. A feature at 100 % progress but 70 % verified is not done — this is the number reported to the BO.
