@@ -1,0 +1,8 @@
+{
+  "perf-10000": { "result": "PASS", "evidence": "performance-10000.md (2026-12-15, RC 7f5d880): median page load 2227 ms ≤ 3000, search 427 ms ≤ 2000, filter 155 ms ≤ 2000, first list page 1052 ms; 10,000 active assets, 50 accounts" },
+  "perf-50000": { "result": "PASS", "evidence": "performance-50000.md (2026-12-15, RC 7f5d880): measured and documented at 50,000 assets / 250 accounts: page load 3840 ms, search 1112 ms, filter 300 ms, list 2580 ms; no redesign needed (reported, not a limit: NFR-015)" },
+  "seed-demo": { "result": "PASS", "evidence": "evidence/package-clean-run.txt: seed from the unzipped package → 3 demo categories (Light poles / Trees / Guide signs, AR + EN), 200 active + 10 archived assets, all inside the Kingdom's extent, 3 statuses" },
+  "package-clean-run": { "result": "PASS", "evidence": "evidence/package-clean-run.txt: release zip unzipped into an empty folder, run guide steps migrate → setup-admin → seed → start; health, SPA, deep link, security headers, no test routes (404), 401 without session, sign-in, image upload and serving all PASS" },
+  "map-opens-on-ksa": { "result": "PASS", "evidence": "evidence/map-opens-on-ksa-desktop.png and -phone.png (streets basemap, first view = the whole Kingdom; zoom 4.8 / 3.5); BUG-02 found and fixed on the way" },
+  "security-review": { "result": "PASS", "evidence": "independent read-only review of src/server and client api.ts: one P1 (BUG-01, fixed and retested), P3 known issues KI-01 / KI-02 listed in bugs.md; authorization, sessions, passwords, SQL, path traversal, upload, CSRF, headers, logging checked with nothing else exploitable" }
+}

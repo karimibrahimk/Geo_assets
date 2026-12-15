@@ -1,0 +1,795 @@
+{
+ "summary": {
+  "date": "2026-12-15",
+  "commit": "7f5d880",
+  "unit": {
+   "total": 320,
+   "passed": 320
+  },
+  "e2e": [
+   {
+    "p": "chromium",
+    "total": 103,
+    "passed": 103,
+    "failed": 0,
+    "flaky": 0
+   },
+   {
+    "p": "firefox",
+    "total": 103,
+    "passed": 103,
+    "failed": 0,
+    "flaky": 0
+   },
+   {
+    "p": "webkit",
+    "total": 103,
+    "passed": 103,
+    "failed": 0,
+    "flaky": 0
+   },
+   {
+    "p": "chrome",
+    "total": 103,
+    "passed": 103,
+    "failed": 0,
+    "flaky": 0
+   },
+   {
+    "p": "edge",
+    "total": 103,
+    "passed": 103,
+    "failed": 0,
+    "flaky": 0
+   },
+   {
+    "p": "chromium-phone",
+    "total": 6,
+    "passed": 6,
+    "failed": 0,
+    "flaky": 0
+   }
+  ],
+  "tc": {
+   "total": 146,
+   "mandatory": 143,
+   "mandatoryPass": 143,
+   "pass": 146,
+   "fail": 0,
+   "blocked": 0,
+   "notRun": 0
+  }
+ },
+ "cases": [
+  {
+   "id": "TC-001",
+   "ref": "FR-001 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-002",
+   "ref": "FR-001 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-003",
+   "ref": "FR-001 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-004",
+   "ref": "FR-001 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-005",
+   "ref": "FR-001 AC5",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-006",
+   "ref": "FR-002 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-007",
+   "ref": "FR-003 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-008",
+   "ref": "FR-003 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-009",
+   "ref": "FR-003 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-010",
+   "ref": "FR-003 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-011",
+   "ref": "FR-004 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-012",
+   "ref": "FR-004 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-013",
+   "ref": "FR-004 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-014",
+   "ref": "FR-004 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-015",
+   "ref": "FR-004 AC5",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-016",
+   "ref": "FR-004 AC6",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-017",
+   "ref": "FR-005 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-018",
+   "ref": "FR-005 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-019",
+   "ref": "FR-005 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-020",
+   "ref": "FR-005 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-021",
+   "ref": "FR-005 AC5",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-022",
+   "ref": "FR-006 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-023",
+   "ref": "FR-006 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-024",
+   "ref": "FR-006 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-025",
+   "ref": "FR-006 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-026",
+   "ref": "FR-006 AC5",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-027",
+   "ref": "FR-007 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-028",
+   "ref": "FR-007 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-029",
+   "ref": "FR-007 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-030",
+   "ref": "FR-007 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-031",
+   "ref": "FR-008 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-032",
+   "ref": "FR-009 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-033",
+   "ref": "FR-010 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-034",
+   "ref": "FR-010 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-035",
+   "ref": "FR-010 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-036",
+   "ref": "FR-010 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-037",
+   "ref": "FR-010 AC5",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-038",
+   "ref": "FR-010 AC6",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-039",
+   "ref": "FR-011 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-040",
+   "ref": "FR-011 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-041",
+   "ref": "FR-011 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-042",
+   "ref": "FR-011 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-043",
+   "ref": "FR-012 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-044",
+   "ref": "FR-012 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-045",
+   "ref": "FR-012 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-046",
+   "ref": "FR-012 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-047",
+   "ref": "FR-013 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-048",
+   "ref": "FR-013 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-049",
+   "ref": "FR-014 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-050",
+   "ref": "FR-014 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-051",
+   "ref": "FR-015 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-052",
+   "ref": "FR-015 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-053",
+   "ref": "FR-015 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-054",
+   "ref": "FR-015 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-055",
+   "ref": "FR-016 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-056",
+   "ref": "FR-016 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-057",
+   "ref": "FR-016 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-058",
+   "ref": "FR-016 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-059",
+   "ref": "FR-017 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-060",
+   "ref": "FR-017 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-061",
+   "ref": "FR-018 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-062",
+   "ref": "FR-018 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-063",
+   "ref": "FR-020 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-064",
+   "ref": "FR-020 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-065",
+   "ref": "FR-020 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-066",
+   "ref": "FR-020 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-067",
+   "ref": "FR-020 AC5",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-068",
+   "ref": "FR-020 AC6",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-069",
+   "ref": "FR-021 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-070",
+   "ref": "FR-022 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-071",
+   "ref": "FR-022 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-072",
+   "ref": "FR-022 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-073",
+   "ref": "FR-022 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-074",
+   "ref": "FR-023 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-075",
+   "ref": "FR-023 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-076",
+   "ref": "FR-024 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-077",
+   "ref": "FR-030 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-078",
+   "ref": "FR-030 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-079",
+   "ref": "FR-030 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-080",
+   "ref": "FR-031 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-081",
+   "ref": "FR-031 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-082",
+   "ref": "FR-031 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-083",
+   "ref": "FR-032 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-084",
+   "ref": "FR-032 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-085",
+   "ref": "FR-033 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-086",
+   "ref": "FR-033 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-087",
+   "ref": "FR-034 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-088",
+   "ref": "FR-034 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-089",
+   "ref": "FR-034 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-090",
+   "ref": "FR-034 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-091",
+   "ref": "FR-034 AC5",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-092",
+   "ref": "FR-034 AC6",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-093",
+   "ref": "FR-034 AC7",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-094",
+   "ref": "FR-034 AC8",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-095",
+   "ref": "FR-035 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-096",
+   "ref": "FR-035 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-097",
+   "ref": "FR-035 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-098",
+   "ref": "FR-035 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-099",
+   "ref": "FR-035 AC5",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-100",
+   "ref": "FR-036 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-101",
+   "ref": "FR-036 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-102",
+   "ref": "FR-036 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-103",
+   "ref": "FR-037 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-104",
+   "ref": "FR-037 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-105",
+   "ref": "FR-037 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-106",
+   "ref": "FR-040 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-107",
+   "ref": "FR-040 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-108",
+   "ref": "FR-041 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-109",
+   "ref": "FR-041 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-110",
+   "ref": "FR-042 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-111",
+   "ref": "FR-042 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-112",
+   "ref": "FR-050 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-113",
+   "ref": "FR-050 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-114",
+   "ref": "FR-050 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-115",
+   "ref": "FR-050 AC4",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-116",
+   "ref": "FR-051 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-117",
+   "ref": "FR-060 AC1",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-118",
+   "ref": "FR-060 AC2",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-119",
+   "ref": "FR-060 AC3",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-120",
+   "ref": "NFR-001",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-121",
+   "ref": "NFR-002",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-122",
+   "ref": "NFR-014",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-123",
+   "ref": "NFR-015",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-124",
+   "ref": "NFR-003",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-125",
+   "ref": "NFR-004",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-126",
+   "ref": "NFR-005",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-127",
+   "ref": "NFR-006",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-128",
+   "ref": "NFR-007",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-129",
+   "ref": "NFR-008",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-130",
+   "ref": "NFR-009",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-131",
+   "ref": "NFR-010",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-132",
+   "ref": "NFR-011",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-133",
+   "ref": "NFR-012",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-134",
+   "ref": "NFR-013",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-135",
+   "ref": "SEC-01",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-136",
+   "ref": "SEC-02",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-137",
+   "ref": "SEC-03",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-138",
+   "ref": "SEC-04",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-139",
+   "ref": "BND-01",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-140",
+   "ref": "BND-02",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-141",
+   "ref": "BND-03",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-142",
+   "ref": "BND-04",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-143",
+   "ref": "BND-05",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-144",
+   "ref": "BND-06",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-145",
+   "ref": "STT-01",
+   "status": "PASS"
+  },
+  {
+   "id": "TC-146",
+   "ref": "STT-02",
+   "status": "PASS"
+  }
+ ]
+}
