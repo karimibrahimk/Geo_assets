@@ -44,6 +44,6 @@ describe('avatar initials', () => {
   it('first letters of two words, without "ال"', () => {
     expect(initials('مسؤول تجريبي')).toBe('مت');
     expect(initials('أحمد العتيبي')).toBe('أع');
-    expect(initials('Karim Ibrahim')).toBe('KI');
+    expect(initials('Sara Omar')).toBe('SO');
   });
 });

@@ -11,7 +11,7 @@ describe('shared rules', () => {
 
   it('username pattern accepts the allowed characters only (BR-05)', () => {
     const pattern = new RegExp(rules.username.pattern ?? '');
-    expect(pattern.test('k.ibrahim_2-x')).toBe(true);
+    expect(pattern.test('a.user_2-x')).toBe(true);
     expect(pattern.test('كريم')).toBe(false);
     expect(pattern.test('a b')).toBe(false);
   });

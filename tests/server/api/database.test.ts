@@ -36,7 +36,7 @@ describe('database', () => {
   });
 
   it('username is unique in any letter case (BR-05)', async () => {
-    const name = unique('Karim');
+    const name = unique('Name');
     await t.data.user({ username: name });
     await expect(t.data.user({ username: name.toUpperCase() })).rejects.toMatchObject({ errcode: SqliteCodes.Unique });
   });

@@ -3,7 +3,7 @@
 > **Single source of truth for status and progress.** How it is used (statuses, done rules, bugs, change requests,
 > release readiness): `docs/methodology.md` §3–§5. Bugs live as GitHub Issues (`bug` label) and are referenced here by `#n`.
 > Updated at every phase gate and whenever a task, test or bug changes state.
-> State: **G3 approved (DEC-53); CR-03 approved (DEC-59). Phase 04 done (G4 core PASS; T-39 open). Phase 05 testing done: see `docs/05-testing/test-report.md`** (2026-12-15).
+> State: **G3 approved (DEC-53); CR-03 approved (DEC-59). Phase 04 done (G4 core PASS; T-39 open). Phase 05 testing done (G5 PASS): `docs/05-testing/test-report.md`. Release REL-1 = tag `v1.0.0` (G6): `docs/06-release/release-notes-REL-1.md`** (2026-12-15).
 
 ## A. Feature tracker
 
@@ -27,44 +27,44 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 
 | FR | Class | Rules | DEC | SCR | ADR | Tasks | TC | Result | Bugs | REL |
 |---|---|---|---|---|---|---|---|---|---|---|
-| FR-001 | MUST | BR-02, 05 | DEC-01, 20, 21 | SCR-01 | 0007 | T-04 | TC-001…005 | PASS | BUG-01 (closed) | |
-| FR-002 | MUST | BR-01 | — (brief) | SCR-02 | — | T-03, T-06, T-10 | TC-006 | PASS | | |
-| FR-003 | MUST | BR-01, 02 | DEC-02 | SCR-02, all; AC4 n/a (API test) | 0005, 0007, 0012 | T-03, T-05, T-13 | TC-007…010 | PASS | | |
-| FR-004 | MUST | BR-05, 19 | DEC-01, 20, 21, 41 | SCR-09 | — | T-06 | TC-011…016 | PASS | | |
-| FR-005 | MUST | BR-02, 03, 05, 19 | DEC-20, 22, 41 | SCR-09; AC2 n/a (API test) | 0007 | T-05, T-07 | TC-017…021 | PASS | | |
-| FR-006 | MUST | BR-02, 03, 04 | DEC-01, 22 | SCR-09, SCR-01 | 0007 | T-05, T-08 | TC-022…026 | PASS | | |
-| FR-007 | MUST | BR-03, 05 | DEC-21, 40 | SCR-09, SCR-01 | 0007 | T-04, T-09 | TC-027…030 | PASS | | |
-| FR-008 | MUST | BR-04 | DEC-01 | SCR-01 (absence) | 0007 | T-04 | TC-031 | PASS | | |
-| FR-009 | MUST | BR-04 | DEC-22 | SCR-09 (absence) + API test | — | T-08 | TC-032 | PASS | | |
-| FR-010 | MUST | BR-06, 08, 10, 11, 13, 17, 19 | DEC-03, 06, 30, 31 | SCR-06 | 0008, 0015 | T-16 | TC-033…038 | PASS | | |
-| FR-011 | MUST | BR-06…09, 11, 13, 19 | DEC-11, 30, 31 | SCR-06 | 0010 (pending BO) | T-20 | TC-039…042 | PASS | | |
-| FR-012 | MUST | BR-06, 12 | DEC-12 | SCR-05, SCR-03 | — | T-18 | TC-043…046 | PASS | | |
-| FR-013 | MUST | BR-01, 12 | — (brief) | SCR-05 | — | T-15 | TC-047…048 | PASS | | |
-| FR-014 | MUST | BR-09 | DEC-11 | SCR-06; AC2 n/a (API test) | 0008, 0015 | T-16 | TC-049…050 | PASS | | |
-| FR-015 | MUST | BR-10 | DEC-06 | SCR-06, SCR-05 | 0009 | T-21 | TC-051…054 | PASS | | |
-| FR-016 | MUST | BR-12 | DEC-14 | SCR-04 | 0012, 0013 | T-22, T-34 | TC-055…058 | PASS | | |
-| FR-017 | MUST | BR-06 | DEC-04 | n/a (server; read-only on SCR-05/06) | 0008, 0015 | T-16 | TC-059…060 | PASS | | |
-| FR-018 | MUST | BR-07 | DEC-07, 08 | n/a (server; read-only on SCR-05/06) | 0008, 0015 | T-16, T-27 | TC-061…062 | PASS | | |
-| FR-020 | MUST | BR-14, 19 | DEC-05, 24, 41 | SCR-08 | — | T-10 | TC-063…068 | PASS | | |
-| FR-021 | MUST | BR-08 | DEC-06 | SCR-06 | 0008, 0015 | T-16 | TC-069 | PASS | | |
-| FR-022 | MUST | BR-14, 19 | DEC-13, 24, 41 | SCR-08 | — | T-11 | TC-070…073 | PASS | | |
-| FR-023 | MUST | BR-15 | DEC-13, 29 | SCR-08 | — | T-12 | TC-074…075 | PASS | | |
-| FR-024 | MUST | BR-14 | DEC-13, 16 | n/a (seed; visible on SCR-08) | 0017, 0008 | T-02, T-10 | TC-076 | PASS | | |
-| FR-030 | MUST | BR-11 | DEC-09 | SCR-06 | 0005, 0006 | T-17 | TC-077…079 | PASS | | |
-| FR-031 | MUST | BR-12 | — (brief) | SCR-03 | 0005, 0012, 0013 | T-13, T-34 | TC-080…082 | PASS | BUG-02 (closed) | |
-| FR-032 | MUST | BR-09 | DEC-38 | SCR-03, 04, 05 | 0005, 0012 | T-13, T-30 | TC-083…084 | PASS | | |
-| FR-033 | MUST | BR-01 | — (brief) | SCR-03 | — | T-14 | TC-085…086 | PASS | | |
-| FR-034 | MUST | BR-07, 12, 16 | DEC-14, 25, 39 | SCR-03, SCR-04 | 0012 | T-23, T-24, T-25 | TC-087…094 | PASS | | |
-| FR-035 | MUST | BR-12, 13 | DEC-10, 23 | SCR-06 (dialog) | 0018 | T-19 | TC-095…099 | PASS | | |
-| FR-036 | MUST | BR-11 | DEC-09 | SCR-06; AC3 n/a (API test) | 0006 | T-17 | TC-100…102 | PASS | | |
-| FR-037 | COULD | BR-11 | DEC-26 | SCR-06 | — | T-36 | TC-103…105 | PASS | | |
-| FR-040 | MUST | BR-01, 12 | DEC-02 | SCR-07 | — | T-26 | TC-106…107 | PASS | | |
-| FR-041 | MUST | BR-12 | — (brief) | SCR-07 | — | T-26 | TC-108…109 | PASS | | |
-| FR-042 | MUST | BR-09, 12 | — (brief) | SCR-07 | — | T-26 | TC-110…111 | PASS | | |
+| FR-001 | MUST | BR-02, 05 | DEC-01, 20, 21 | SCR-01 | 0007 | T-04 | TC-001…005 | PASS | BUG-01 (closed) | REL-1 |
+| FR-002 | MUST | BR-01 | — (brief) | SCR-02 | — | T-03, T-06, T-10 | TC-006 | PASS | | REL-1 |
+| FR-003 | MUST | BR-01, 02 | DEC-02 | SCR-02, all; AC4 n/a (API test) | 0005, 0007, 0012 | T-03, T-05, T-13 | TC-007…010 | PASS | | REL-1 |
+| FR-004 | MUST | BR-05, 19 | DEC-01, 20, 21, 41 | SCR-09 | — | T-06 | TC-011…016 | PASS | | REL-1 |
+| FR-005 | MUST | BR-02, 03, 05, 19 | DEC-20, 22, 41 | SCR-09; AC2 n/a (API test) | 0007 | T-05, T-07 | TC-017…021 | PASS | | REL-1 |
+| FR-006 | MUST | BR-02, 03, 04 | DEC-01, 22 | SCR-09, SCR-01 | 0007 | T-05, T-08 | TC-022…026 | PASS | | REL-1 |
+| FR-007 | MUST | BR-03, 05 | DEC-21, 40 | SCR-09, SCR-01 | 0007 | T-04, T-09 | TC-027…030 | PASS | | REL-1 |
+| FR-008 | MUST | BR-04 | DEC-01 | SCR-01 (absence) | 0007 | T-04 | TC-031 | PASS | | REL-1 |
+| FR-009 | MUST | BR-04 | DEC-22 | SCR-09 (absence) + API test | — | T-08 | TC-032 | PASS | | REL-1 |
+| FR-010 | MUST | BR-06, 08, 10, 11, 13, 17, 19 | DEC-03, 06, 30, 31 | SCR-06 | 0008, 0015 | T-16 | TC-033…038 | PASS | | REL-1 |
+| FR-011 | MUST | BR-06…09, 11, 13, 19 | DEC-11, 30, 31 | SCR-06 | 0010 (pending BO) | T-20 | TC-039…042 | PASS | | REL-1 |
+| FR-012 | MUST | BR-06, 12 | DEC-12 | SCR-05, SCR-03 | — | T-18 | TC-043…046 | PASS | | REL-1 |
+| FR-013 | MUST | BR-01, 12 | — (brief) | SCR-05 | — | T-15 | TC-047…048 | PASS | | REL-1 |
+| FR-014 | MUST | BR-09 | DEC-11 | SCR-06; AC2 n/a (API test) | 0008, 0015 | T-16 | TC-049…050 | PASS | | REL-1 |
+| FR-015 | MUST | BR-10 | DEC-06 | SCR-06, SCR-05 | 0009 | T-21 | TC-051…054 | PASS | | REL-1 |
+| FR-016 | MUST | BR-12 | DEC-14 | SCR-04 | 0012, 0013 | T-22, T-34 | TC-055…058 | PASS | | REL-1 |
+| FR-017 | MUST | BR-06 | DEC-04 | n/a (server; read-only on SCR-05/06) | 0008, 0015 | T-16 | TC-059…060 | PASS | | REL-1 |
+| FR-018 | MUST | BR-07 | DEC-07, 08 | n/a (server; read-only on SCR-05/06) | 0008, 0015 | T-16, T-27 | TC-061…062 | PASS | | REL-1 |
+| FR-020 | MUST | BR-14, 19 | DEC-05, 24, 41 | SCR-08 | — | T-10 | TC-063…068 | PASS | | REL-1 |
+| FR-021 | MUST | BR-08 | DEC-06 | SCR-06 | 0008, 0015 | T-16 | TC-069 | PASS | | REL-1 |
+| FR-022 | MUST | BR-14, 19 | DEC-13, 24, 41 | SCR-08 | — | T-11 | TC-070…073 | PASS | | REL-1 |
+| FR-023 | MUST | BR-15 | DEC-13, 29 | SCR-08 | — | T-12 | TC-074…075 | PASS | | REL-1 |
+| FR-024 | MUST | BR-14 | DEC-13, 16 | n/a (seed; visible on SCR-08) | 0017, 0008 | T-02, T-10 | TC-076 | PASS | | REL-1 |
+| FR-030 | MUST | BR-11 | DEC-09 | SCR-06 | 0005, 0006 | T-17 | TC-077…079 | PASS | | REL-1 |
+| FR-031 | MUST | BR-12 | — (brief) | SCR-03 | 0005, 0012, 0013 | T-13, T-34 | TC-080…082 | PASS | BUG-02 (closed) | REL-1 |
+| FR-032 | MUST | BR-09 | DEC-38 | SCR-03, 04, 05 | 0005, 0012 | T-13, T-30 | TC-083…084 | PASS | | REL-1 |
+| FR-033 | MUST | BR-01 | — (brief) | SCR-03 | — | T-14 | TC-085…086 | PASS | | REL-1 |
+| FR-034 | MUST | BR-07, 12, 16 | DEC-14, 25, 39 | SCR-03, SCR-04 | 0012 | T-23, T-24, T-25 | TC-087…094 | PASS | | REL-1 |
+| FR-035 | MUST | BR-12, 13 | DEC-10, 23 | SCR-06 (dialog) | 0018 | T-19 | TC-095…099 | PASS | | REL-1 |
+| FR-036 | MUST | BR-11 | DEC-09 | SCR-06; AC3 n/a (API test) | 0006 | T-17 | TC-100…102 | PASS | | REL-1 |
+| FR-037 | COULD | BR-11 | DEC-26 | SCR-06 | — | T-36 | TC-103…105 | PASS | | REL-1 |
+| FR-040 | MUST | BR-01, 12 | DEC-02 | SCR-07 | — | T-26 | TC-106…107 | PASS | | REL-1 |
+| FR-041 | MUST | BR-12 | — (brief) | SCR-07 | — | T-26 | TC-108…109 | PASS | | REL-1 |
+| FR-042 | MUST | BR-09, 12 | — (brief) | SCR-07 | — | T-26 | TC-110…111 | PASS | | REL-1 |
 | FR-043 | Dropped | — | DEC-27 → FE-14 | | | | | — | | |
-| FR-050 | MUST | BR-17, 18 | DEC-05, 17 | all | 0015 | T-03, T-33 | TC-112…115 | PASS | | |
-| FR-051 | MUST | BR-07 | DEC-08 | SCR-04, SCR-05 | 0015 | T-27 | TC-116 | PASS | | |
-| FR-060 | MUST | — | DEC-18, 35 | all | — | T-28, T-29 | TC-117…119 | PASS | | |
+| FR-050 | MUST | BR-17, 18 | DEC-05, 17 | all | 0015 | T-03, T-33 | TC-112…115 | PASS | | REL-1 |
+| FR-051 | MUST | BR-07 | DEC-08 | SCR-04, SCR-05 | 0015 | T-27 | TC-116 | PASS | | REL-1 |
+| FR-060 | MUST | — | DEC-18, 35 | all | — | T-28, T-29 | TC-117…119 | PASS | | REL-1 |
 
 ## C. Non-functional requirements
 
