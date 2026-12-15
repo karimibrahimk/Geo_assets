@@ -4,6 +4,7 @@ This repository has no GitHub remote, so issues cannot be opened here. Each bug 
 
 | ID | Severity | Title | Feature / Task / TC | State |
 |---|---|---|---|---|
+| BUG-04 | P1 | The layers and basemap pop-ups open outside the screen in Arabic, so the buttons look dead (found by the project owner) | F-04 · T-13 · FR-031 | **Fixed – awaiting retest** |
 | BUG-03 | P2 | On a desktop the zoom and map-tool buttons sit on top of the KPI tiles (found by the project owner when using the app, after the release candidate) | F-04 · T-13 · FR-031, NFR-006 | **Fixed – awaiting retest** |
 | BUG-02 | P2 | On a phone the map is hidden under the panels; on a desktop the first view ignores the free area (north under the figures, south edge cut) | F-04 · T-13, T-29 · NFR-006, FR-031 | **Closed** (retest in `test-report.md`) |
 | BUG-01 | P1 | Sign-in accepts a username or password of any size, and keeps every failed username in memory for ever | F-01 · T-04 · NFR-003, SEC-01 | **Closed** (retest in `test-report.md`) |
@@ -39,3 +40,13 @@ This repository has no GitHub remote, so issues cannot be opened here. Each bug 
 - **Cause:** `AssetMap` computed the free-area padding for the map but never published it as the CSS variables `--map-inset-*` that `app.css` uses to place the controls, so the controls stayed at 0.
 - **Fix:** `AssetMap.tsx` sets (and below 1024 px removes) `--map-inset-top/bottom/left/right` on the stage. Test first (failed before the fix): `qa-gaps.spec.ts` BUG-03.
 - **Retest so far:** BUG-03 test, `npm run check` (320 / 320), Chromium E2E 104 / 104, screenshot at 1440 × 900. The browser matrix has not been re-run; this bug stays `Fixed – awaiting retest` until it is, and the tag `v1.0.0` does not contain the fix.
+
+## BUG-04 — Layers and basemap pop-ups open off-screen in Arabic (P1)
+- **Found by:** the project owner, clicking the map tools ("the buttons do not work"). **Missed by QA:** the tests asserted the pop-up was `visible`, which Playwright also reports for an element outside the viewport, and the Arabic layout was never opened at the pop-up's position.
+- **Why P1:** FR-031 map tools (layers, basemap choice) cannot be used at all in the default language: the main flow of F-04 is blocked.
+- **Steps:** sign in (Arabic is the default), open `/assets`, click the layers or the basemap button.
+- **Expected:** the pop-up opens next to the button, inside the screen.
+- **Actual:** it opened at x = −230 px (−286 px for the gallery); only English (LTR) worked.
+- **Cause:** `.pop{inset-inline-start:39px}` is relative to the writing direction, but the column of buttons is a fixed left-hand column (`.mapcol` is `direction:ltr` and placed with `left`), so in RTL the pop-up was placed 39 px from the column's right edge, to the left of the screen.
+- **Fix:** `.pop{left:39px}` in `styles/app.css`. Tests first (failed before the fix, Arabic only): `qa-gaps.spec.ts` BUG-04 (ar / en × 1440 / 390 px, uses the pop-up with real clicks). New safety net for the whole class of defect: `tests/e2e/usability.spec.ts` (every control of every screen is reachable by a click and does not overlap another control; pop-ups and the drawer open inside the screen; Admin and Viewer, ar and en, 1440 / 1024 / 390 px). Checked by re-introducing both defects: the tests fail.
+- **Retest so far:** the above on Chromium; the matrix is still to be re-run, and `v1.0.0` does not contain the fix.

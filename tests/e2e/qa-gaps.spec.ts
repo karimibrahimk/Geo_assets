@@ -125,3 +125,37 @@ test('BUG-03: on a desktop the map buttons stay in the free area and do not over
   // and they still work: the zoom-in button is reachable by a real click
   await page.getByRole('button', { name: /zoom in|تكبير/i }).click();
 });
+
+// BUG-04 (reported by the project owner): the layers and basemap pop-ups opened outside the screen, so the buttons seemed dead.
+// "visible" in Playwright is true even off-screen, so these tests check the position and then use the pop-up with a real click.
+for (const lang of ['ar', 'en'] as const) {
+  for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
+    test(`BUG-04: layers and basemap pop-ups open inside the screen and work (${lang}, ${size.width}px)`, async ({ page }) => {
+      await page.addInitScript((l) => localStorage.setItem('ga-lang', l), lang);
+      await page.setViewportSize(size);
+      await noBasemap(page);
+      await signedInAs(page, 'VIEWER');
+      await page.goto('/assets');
+      await expect(page.getByTestId('map')).toHaveAttribute('data-zoom', /\d/);
+      const inside = async (selector: string) => {
+        const box = await page.locator(selector).boundingBox();
+        expect(box).not.toBeNull();
+        expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
+        expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(size.width);
+        expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
+        expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(size.height);
+      };
+      await page.getByTestId('btn-layers').click();
+      await inside('.pop.layers');
+      const layer = page.getByTestId('layer-assets');
+      await layer.uncheck(); // a real click on the checkbox inside the pop-up
+      await expect(layer).not.toBeChecked();
+      await layer.check();
+      await page.getByTestId('btn-layers').click();
+      await page.getByTestId('btn-basemap').click();
+      await inside('.pop.gallery');
+      await page.locator('[data-testid^="basemap-"]').first().click();
+      await expect(page.locator('[data-testid^="basemap-"][aria-pressed="true"]')).toHaveCount(1);
+    });
+  }
+}

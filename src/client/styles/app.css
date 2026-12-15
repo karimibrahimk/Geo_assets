@@ -221,7 +221,7 @@ dd img,.selcard img{max-width:100%;height:auto;border-radius:8px}
 .mbtn{all:unset;cursor:pointer;width:29px;height:29px;border-radius:4px;background:var(--surface);color:var(--text);display:grid;place-items:center;font-size:15px;box-shadow:0 0 0 2px rgb(0 0 0/.1)}
 .mbtn[aria-expanded=true]{color:var(--primary);background:var(--primary-soft)}
 .mbtn:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
-.pop{position:absolute;inset-inline-start:39px;top:0;z-index:7;padding:8px;direction:rtl}
+.pop{position:absolute;left:39px;top:0;z-index:7;padding:8px;direction:rtl}
 [dir=ltr] .pop{direction:ltr}
 .pop h3{font-size:12px;margin:2px 4px 8px;font-weight:700}
 .pop.layers{width:230px}
