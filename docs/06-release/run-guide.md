@@ -1,6 +1,6 @@
 # GeoAssets — Run guide
 
-Version 1.0.0 (REL-1). Verified on 2026-12-15 by unzipping the release package into an empty folder and following this guide (`docs/05-testing/evidence/package-clean-run.txt`).
+Version 1.0.1 (REL-2). Verified on 2026-12-15 by unzipping the release package into an empty folder and following this guide (`docs/05-testing/evidence/package-clean-run.txt`).
 The Node.js version: the package and the whole test suite ran on **Node.js 22.23.3**; `package.json` requires 22 or newer. Newer LTS versions (24, 26) have not been tested; the delivery runtime is the owner's decision.
 
 ## 1. What you need

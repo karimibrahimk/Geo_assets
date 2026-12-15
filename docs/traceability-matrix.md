@@ -51,7 +51,7 @@ ADR + Tasks (Phase 03), Commits (Phase 04), TC + Result (Phase 05), Bugs (#issue
 | FR-023 | MUST | BR-15 | DEC-13, 29 | SCR-08 | — | T-12 | TC-074…075 | PASS | | REL-1 |
 | FR-024 | MUST | BR-14 | DEC-13, 16 | n/a (seed; visible on SCR-08) | 0017, 0008 | T-02, T-10 | TC-076 | PASS | | REL-1 |
 | FR-030 | MUST | BR-11 | DEC-09 | SCR-06 | 0005, 0006 | T-17 | TC-077…079 | PASS | | REL-1 |
-| FR-031 | MUST | BR-12 | — (brief) | SCR-03 | 0005, 0012, 0013 | T-13, T-34 | TC-080…082 | PASS | BUG-02 (closed) | REL-1 |
+| FR-031 | MUST | BR-12 | — (brief) | SCR-03 | 0005, 0012, 0013 | T-13, T-34 | TC-080…082 | PASS | BUG-02, BUG-03, BUG-04 (closed) | REL-1, REL-2 |
 | FR-032 | MUST | BR-09 | DEC-38 | SCR-03, 04, 05 | 0005, 0012 | T-13, T-30 | TC-083…084 | PASS | | REL-1 |
 | FR-033 | MUST | BR-01 | — (brief) | SCR-03 | — | T-14 | TC-085…086 | PASS | | REL-1 |
 | FR-034 | MUST | BR-07, 12, 16 | DEC-14, 25, 39 | SCR-03, SCR-04 | 0012 | T-23, T-24, T-25 | TC-087…094 | PASS | | REL-1 |

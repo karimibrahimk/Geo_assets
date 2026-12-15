@@ -1,7 +1,7 @@
-# Clean-folder run of the release package (2026-12-15T00:11:00.550Z)
-commit: d75f096   node: v22.23.3   platform: win32-x64
-package built: D:\work apps\GeoAssets\release\geoassets-1.0.0.zip
-unzipped to a clean folder: C:\Users\LENOVO\AppData\Local\Temp\claude\s\773902906763\scratchpad\pkgrun\clean\geoassets-1.0.0
+# Clean-folder run of the release package (2026-12-15T04:55:50.276Z)
+commit: bbec5be   node: v22.23.3   platform: win32-x64
+package built: D:\work apps\GeoAssets\release\geoassets-1.0.1.zip
+unzipped to a clean folder: C:\Users\LENOVO\AppData\Local\Temp\claude\s\773902906763\scratchpad\rel101\clean\geoassets-1.0.1
 files at the top: data, dist, node_modules, package-lock.json, package.json, RUN-GUIDE.md, start.cmd, start.sh
 test-only code in the package: none
 
@@ -27,17 +27,17 @@ PASS  without a session: GET /api/assets → 401
 PASS  sign-in with the printed one-time password → 200
 
 ## Demo categories (FR-024 AC1)
-  اللوحات الإرشادية  /  Guide signs   (active assets: 60)
-  أعمدة الإنارة  /  Light poles   (active assets: 67)
-  الأشجار  /  Trees   (active assets: 73)
+  اللوحات الإرشادية  /  Guide signs   (active assets: 67)
+  أعمدة الإنارة  /  Light poles   (active assets: 63)
+  الأشجار  /  Trees   (active assets: 70)
 PASS  three demo categories exist with an Arabic and an English name — 3 categories
 PASS  they are the light poles, trees and guide signs
 
 ## Demo assets (NFR-009)
 PASS  about 200 active assets are seeded — total 200
 PASS  every seeded point is within the Kingdom's extent
-PASS  all three statuses are present — {"GOOD":161,"MAINT":29,"OUT":10}
-PASS  an asset with an image is created through the package (sharp works) — /api/images/2f2882fafda228015748c33435340122.png
+PASS  all three statuses are present — {"GOOD":157,"MAINT":32,"OUT":11}
+PASS  an asset with an image is created through the package (sharp works) — /api/images/4c3582ffbbedbc7d9248e6d00b7755de.png
 PASS  the image is served to a signed-in user as image/png, private cache
 
 ## Map opens on Saudi Arabia (NFR-006)
