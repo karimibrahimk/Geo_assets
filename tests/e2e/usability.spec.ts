@@ -22,6 +22,7 @@ const SCREENS = [
 const SIZES = [
   { width: 1440, height: 900 },
   { width: 1024, height: 768 },
+  { width: 768, height: 1024 },
   { width: 390, height: 844 },
 ];
 
@@ -55,28 +56,34 @@ async function coveredControls(page: Page): Promise<string[]> {
         label: `${el.tagName.toLowerCase()}[${el.getAttribute("data-testid") ?? el.getAttribute("aria-label") ?? el.textContent?.trim().slice(0, 20)}]`,
       });
     }
+    // rule 4: nothing is squeezed so that its icon runs into its text (top bar at tablet width, BUG-05)
+    for (const n of document.querySelectorAll<HTMLElement>(
+      ".nav a, .bottombar a, .drawer nav a",
+    )) {
+      if (
+        n.getBoundingClientRect().width > 0 &&
+        n.scrollWidth > n.clientWidth + 1
+      )
+        bad.push(
+          `nav link ${n.textContent?.trim()} is squeezed (${n.scrollWidth} > ${n.clientWidth})`,
+        );
+    }
     // rule 3 (checked first, before any scrolling): two controls never overlap, e.g. a button drawn over a clickable tile
     const isFixed = (el: HTMLElement) => {
       for (let n: HTMLElement | null = el; n; n = n.parentElement)
         if (getComputedStyle(n).position === "fixed") return true;
       return false;
     };
-    const rects = usable.map((u) => u.el.getBoundingClientRect());
-    for (let i = 0; i < usable.length; i++) {
-      for (let j = i + 1; j < usable.length; j++) {
-        const a = usable[i]!;
-        const b = usable[j]!;
+    // an inline link that wraps has one box per line: compare those boxes, not the outer rectangle that spans both lines
+    const boxed = usable.map((u) => ({ ...u, rs: [...u.el.getClientRects()].filter((r) => r.width >= 2 && r.height >= 2) }));
+    boxed.forEach((a, i) => {
+      for (const b of boxed.slice(i + 1)) {
         if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
         if (isFixed(a.el) || isFixed(b.el)) continue; // a fixed bar passes over content that scrolls; rule 1 checks that after scrolling
-        const w =
-          Math.min(rects[i]!.right, rects[j]!.right) -
-          Math.max(rects[i]!.left, rects[j]!.left);
-        const h =
-          Math.min(rects[i]!.bottom, rects[j]!.bottom) -
-          Math.max(rects[i]!.top, rects[j]!.top);
-        if (w > 3 && h > 3) bad.push(`${a.label} overlaps ${b.label}`);
+        const hit = a.rs.some((x) => b.rs.some((y) => Math.min(x.right, y.right) - Math.max(x.left, y.left) > 3 && Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 3));
+        if (hit) bad.push(`${a.label} overlaps ${b.label}`);
       }
-    }
+    });
     // rule 1: a click at the centre of a control reaches that control
     for (const { el, label } of usable) {
       el.scrollIntoView({ block: "center", inline: "center" });
@@ -132,11 +139,13 @@ for (const role of ["ADMIN", "VIEWER"] as const) {
         await page.setViewportSize(size);
         await noBasemap(page);
         const cat = await createCategory(request);
-        await createAsset(request, cat.id);
+        for (let n = 0; n < 12; n++) await createAsset(request, cat.id, { name: `Long asset name for wrapping ${n} ${'x'.repeat(40)}` });
         await signedInAs(page, role);
         for (const path of SCREENS) {
           await page.goto(path);
           await page.waitForLoadState("networkidle");
+          if (path === "/assets") await expect(page.getByTestId("map")).toHaveAttribute("data-zoom", /\d/); // the layout settles once the map has opened
+          await page.waitForTimeout(500);
           expect(await coveredControls(page), `${path}`).toEqual([]);
         }
       });

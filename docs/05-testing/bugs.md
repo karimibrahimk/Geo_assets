@@ -4,6 +4,7 @@ This repository has no GitHub remote, so issues cannot be opened here. Each bug 
 
 | ID | Severity | Title | Feature / Task / TC | State |
 |---|---|---|---|---|
+| BUG-05 | P2 | On a tablet (768–1023 px) the top bar is squeezed: icons run into the labels and "Dashboard" wraps (found by the extra hunt after BUG-04) | F-06 · T-03 · FR-060 | **Closed** (retest below) |
 | BUG-04 | P1 | The layers and basemap pop-ups open outside the screen in Arabic, so the buttons look dead (found by the project owner) | F-04 · T-13 · FR-031 | **Closed** (retest 2026-12-15, below) |
 | BUG-03 | P2 | On a desktop the zoom and map-tool buttons sit on top of the KPI tiles (found by the project owner when using the app, after the release candidate) | F-04 · T-13 · FR-031, NFR-006 | **Closed** (retest 2026-12-15, below) |
 | BUG-02 | P2 | On a phone the map is hidden under the panels; on a desktop the first view ignores the free area (north under the figures, south edge cut) | F-04 · T-13, T-29 · NFR-006, FR-031 | **Closed** (retest in `test-report.md`) |
@@ -57,3 +58,15 @@ This repository has no GitHub remote, so issues cannot be opened here. Each bug 
 - Real-browser journey (`scripts/qa-journey.cjs`, real map tiles, no mocks), Admin and Viewer: **39 / 39** steps (map, zoom, home, layers, basemap, combined filters, status tiles, date range, list, details, search, drawer, dashboard totals, language / theme, phone size, categories, add asset with the map picker, nearby warning, edit, image upload and removal, archive, users create / reset / deactivate, sign-out, Viewer refused in the UI and by the server). Screenshots and the JSON result are kept outside the repository (scratch folder); rerun the script to regenerate.
 - Both defects were re-introduced on purpose and the new tests failed, so they detect the defects.
 - `v1.0.0` does not contain these fixes. A new build and tag (`v1.0.1`) is needed to ship them.
+
+## BUG-05 — Top bar squeezed at tablet width (P2)
+- **Found by:** an extra hunt the owner asked for after BUG-04: every screen, light and dark, Arabic and English, at 320, 768 and 1920 px (overlap, off-screen, small targets, sideways scroll) and a look at the screenshots.
+- **Steps:** sign in, open `/assets/list` at 768 × 1024.
+- **Actual:** the top-bar links were narrower than their content (icon over the text, "لوحة المؤشرات" on two lines). The matrix had only 1440, 1024 and 390 px, so 768–1023 px was never looked at.
+- **Fix:** `.nav a{white-space:nowrap;flex-shrink:0}` and, for 768–1023 px, smaller gaps and no full user name in the bar (`styles/app.css`). Test first (failed before): `usability.spec.ts` now includes 768 px and a "nav link is squeezed" rule.
+- **Retest (2026-12-15):** full matrix on the fixed build 705 passed, 1 failed: `categories.spec.ts` FR-023 on WebKit (the row was still there after 5 s under load); the same test passed 3 of 3 times alone, so it is recorded as a load flake of an unrelated test, not as a pass. Vitest 320 / 320. Also fixed on the way: row actions in tables no longer break in the middle of a link (`td a{white-space:nowrap}`), and the sweep now compares the line boxes of wrapped links and waits for the map before measuring.
+
+## Known issues found by the same hunt (not fixed, P3)
+- **KI-03:** the "Details / Show on map / Edit" links in the asset list rows are 19 px high (below the 24 px minimum target size of WCAG 2.2, 2.5.8), and wrap onto two lines at tablet width. Usable but small; a button style for row actions would fix it. Needs the owner's decision (visual change).
+- **KI-04:** the breadcrumb link on the Add / Edit asset screens is 19 px high (same reason).
+- Not covered by any test yet: keyboard-only use of each pop-up, 200 % zoom, a very long asset name in the cards and the list, and real Safari.
