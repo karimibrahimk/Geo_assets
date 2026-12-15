@@ -4,6 +4,7 @@ This repository has no GitHub remote, so issues cannot be opened here. Each bug 
 
 | ID | Severity | Title | Feature / Task / TC | State |
 |---|---|---|---|---|
+| BUG-03 | P2 | On a desktop the zoom and map-tool buttons sit on top of the KPI tiles (found by the project owner when using the app, after the release candidate) | F-04 · T-13 · FR-031, NFR-006 | **Fixed – awaiting retest** |
 | BUG-02 | P2 | On a phone the map is hidden under the panels; on a desktop the first view ignores the free area (north under the figures, south edge cut) | F-04 · T-13, T-29 · NFR-006, FR-031 | **Closed** (retest in `test-report.md`) |
 | BUG-01 | P1 | Sign-in accepts a username or password of any size, and keeps every failed username in memory for ever | F-01 · T-04 · NFR-003, SEC-01 | **Closed** (retest in `test-report.md`) |
 
@@ -29,3 +30,12 @@ This repository has no GitHub remote, so issues cannot be opened here. Each bug 
 ## Findings that are not bugs of this release (known issues, P3)
 - **KI-01 (P3):** sessions have an 8-hour idle limit (ADR-0007) but no absolute lifetime, and rows of sessions that are never presented again are not swept. A token stolen and used at least every 8 hours stays valid until sign-out or deactivation. Not exploitable on its own; a design choice of ADR-0007. **Accepted on 2026-12-15** (stated by the project owner on behalf of the BO; no change request).
 - **KI-02 (P3):** an image upload is held in memory (at most 5 MB) and decoded (up to 50 MP). Only Admins can reach it. A burst of simultaneous uploads from several Admins could use a lot of memory. Not changed: within the volumes of the brief (a few Admins). **Accepted on 2026-12-15** (stated by the project owner on behalf of the BO; no change request).
+
+## BUG-03 — Map buttons overlap the floating panels (P2)
+- **Found by:** the project owner, using the running app at desktop width. **Missed by QA:** the tests checked that the buttons exist and work (`hit-test OK`), none checked that they do not sit on the panels, and the screenshots looked at were the opening view of the map, not the controls.
+- **Steps:** sign in, open `/assets` at 1440 × 900 (or 1024).
+- **Expected:** house style §2: the map tools live in the free area, below the top row of KPI tiles.
+- **Actual:** the zoom buttons were drawn over the first KPI tile and the layers / basemap / home buttons under it.
+- **Cause:** `AssetMap` computed the free-area padding for the map but never published it as the CSS variables `--map-inset-*` that `app.css` uses to place the controls, so the controls stayed at 0.
+- **Fix:** `AssetMap.tsx` sets (and below 1024 px removes) `--map-inset-top/bottom/left/right` on the stage. Test first (failed before the fix): `qa-gaps.spec.ts` BUG-03.
+- **Retest so far:** BUG-03 test, `npm run check` (320 / 320), Chromium E2E 104 / 104, screenshot at 1440 × 900. The browser matrix has not been re-run; this bug stays `Fixed – awaiting retest` until it is, and the tag `v1.0.0` does not contain the fix.

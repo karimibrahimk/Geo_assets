@@ -60,7 +60,10 @@ export function AssetMap() {
   useEffect(() => {
     const compute = () => {
       const st = stage.current;
-      if (!st || window.innerWidth < 1024 || !toprow.current || !panel.current || !botrow.current) return setPadding(NO_PADDING);
+      if (!st || window.innerWidth < 1024 || !toprow.current || !panel.current || !botrow.current) {
+        for (const side of ['top', 'bottom', 'left', 'right']) st?.style.removeProperty(`--map-inset-${side}`);
+        return setPadding(NO_PADDING);
+      }
       const s = st.getBoundingClientRect();
       const tr = toprow.current.getBoundingClientRect();
       const fp = panel.current.getBoundingClientRect();
@@ -70,6 +73,7 @@ export function AssetMap() {
       const startWidth = !folded && fp.width ? (rtl ? s.right - fp.left : fp.right - s.left) + gap : 0;
       const top = Math.round(Math.max(tr.bottom, folded ? fp.bottom : tr.bottom) - s.top + gap);
       const next = { top, bottom: Math.round(s.bottom - br.top + gap), right: Math.round(rtl ? startWidth : 0), left: Math.round(rtl ? 0 : startWidth) };
+      for (const side of ['top', 'bottom', 'left', 'right'] as const) st.style.setProperty(`--map-inset-${side}`, `${next[side]}px`);
       setPadding((old) => (old.top === next.top && old.bottom === next.bottom && old.left === next.left && old.right === next.right ? old : next));
     };
     compute();

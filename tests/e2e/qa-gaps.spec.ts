@@ -109,3 +109,19 @@ test('BUG-02 / NFR-006: on a desktop the first view fits the Kingdom in the free
   // Without the free-area padding the first view was 5.2 (the north under the figures, the south edge cut); fitted into the free area it is smaller.
   await expect.poll(async () => Number(await page.getByTestId('map').getAttribute('data-zoom'))).toBeLessThanOrEqual(4.9);
 });
+
+// BUG-03 (reported by the project owner after the release candidate): the zoom and map buttons sat on top of the KPI tiles.
+test('BUG-03: on a desktop the map buttons stay in the free area and do not overlap the floating panels', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await noBasemap(page);
+  await signedInAs(page, 'VIEWER');
+  await page.goto('/assets');
+  await expect(page.getByTestId('map')).toHaveAttribute('data-zoom', /\d/);
+  const panels = await page.locator('.toprow').boundingBox();
+  const tools = await page.locator('.maplibregl-ctrl-top-left, [data-testid="map-tools"]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().top));
+  expect(panels).not.toBeNull();
+  const bottom = (panels?.y ?? 0) + (panels?.height ?? 0);
+  for (const top of tools) expect(top).toBeGreaterThanOrEqual(bottom - 1);
+  // and they still work: the zoom-in button is reachable by a real click
+  await page.getByRole('button', { name: /zoom in|تكبير/i }).click();
+});

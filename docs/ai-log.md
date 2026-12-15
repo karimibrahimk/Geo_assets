@@ -127,3 +127,7 @@ Result: actual / estimate is far below 1.2, so **no re-forecast and nothing to t
 
 ### 2026-12-15, G5 confirmation
 - The project owner accepted KI-01 and KI-02 (P3) on behalf of the BO. G5 rule 3 is now fully met. Recorded in `bugs.md`, `test-report.md` and the release notes. Doc-only change; the package and tag `v1.0.0` are unchanged.
+
+### 2026-12-15, BUG-03 found by the owner
+- While watching the running app, the project owner saw the map buttons overlapping the KPI tiles. Real miss of QA: no test checked the controls' position, and the release claim "all PASS" did not cover it. Fixed test-first (CSS variables never set), see `bugs.md`. The gate G5 statement is therefore **conditional**: the fix is committed after `v1.0.0` and needs the matrix re-run and a new tag (REL-1 rebuild) before the release is clean.
+- The owner also asked why one filter cannot take several values. That is DEC-45 / DD-13 (single value per filter, several values are a Future Enhancement, CR-02); different filters do combine (FR-034 AC5). Not a defect, but the owner's reaction suggests the BO decision should be re-confirmed.
