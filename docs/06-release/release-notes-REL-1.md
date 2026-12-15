@@ -45,8 +45,8 @@ GitHub Issues were not available (the repository has no remote); the bugs are re
 ## Known issues (P3, to be accepted by the Business Owner)
 | ID | Issue |
 |---|---|
-| KI-01 | Sessions end after 8 hours without activity (ADR-0007) but have no absolute lifetime, and abandoned session rows are not removed. A stolen session token that is used at least every 8 hours stays valid until sign-out or deactivation |
-| KI-02 | An image upload is held in memory (up to 5 MB) and decoded (up to 50 megapixels). A burst of simultaneous uploads by several Admins could use a lot of memory |
+| KI-01 (accepted 2026-12-15) | Sessions end after 8 hours without activity (ADR-0007) but have no absolute lifetime, and abandoned session rows are not removed. A stolen session token that is used at least every 8 hours stays valid until sign-out or deactivation |
+| KI-02 (accepted 2026-12-15) | An image upload is held in memory (up to 5 MB) and decoded (up to 50 megapixels). A burst of simultaneous uploads by several Admins could use a lot of memory |
 
 Also stated in the run guide: the sign-in throttle is in memory (a restart clears it); the border follows the coastline, so an offshore point is refused (ADR-0006).
 
@@ -63,4 +63,3 @@ Application packages are listed in `package.json` (Fastify, `@fastify/*`, `pino-
 - The Node.js runtime for delivery (24 or 26 LTS); this release was tested on 22.23.3 and requires 22 or newer.
 - Whether to approve the optional right-to-left text plugin for map labels.
 - The Esri account and key for the satellite basemap.
-- The Business Owner's acceptance of KI-01 and KI-02.

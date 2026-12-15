@@ -70,7 +70,7 @@ Both bugs were retested: the failing tests now pass, and the whole mandatory set
 | KI-01 | P3 | Known issue: sessions have an 8-hour idle limit but no absolute lifetime, and abandoned session rows are not swept (ADR-0007 as designed) |
 | KI-02 | P3 | Known issue: an image upload is held in memory (≤ 5 MB) and decoded (≤ 50 MP); a burst of simultaneous Admin uploads could use a lot of memory |
 
-No P0 or P1 bug is open. KI-01 and KI-02 need the Business Owner's acceptance (G5 rule 3); they are repeated in the release notes.
+No P0 or P1 bug is open. KI-01 and KI-02 were accepted on 2026-12-15 (G5 rule 3); they are repeated in the release notes.
 
 ## 7. What was not tested, and why
 - **Safari** (real): the user left it out. WebKit ran as a stand-in and is reported as WebKit only.
@@ -88,4 +88,4 @@ No P0 or P1 bug is open. KI-01 and KI-02 need the Business Owner's acceptance (G
 | 4 | NFR measurements recorded against targets | **Met** (§4) |
 | 5 | Report and matrix updated; G5 row in `ai-log.md` | **Met** |
 
-**G5: PASS**, with one open confirmation: the BO accepts KI-01 and KI-02.
+**G5: PASS.** KI-01 and KI-02 accepted on 2026-12-15 (stated by the project owner on behalf of the BO).

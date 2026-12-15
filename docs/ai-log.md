@@ -124,3 +124,6 @@ Result: actual / estimate is far below 1.2, so **no re-forecast and nothing to t
 - Whole project session (from the first Phase 04 message of this transcript): about 393 min wall time, **272 min of AI working time**, 341 model calls, 405k output tokens, 790k new input tokens, 97M cache-read tokens.
 - Phase 05 alone: about 68 min of AI working time (81 calls, 86k output tokens), of which a large part was waiting for the browser matrix (about 8 min per run, run four times) and the 50,000-asset measurement.
 - Process quality notes: two real bugs found by QA that the earlier suites had missed (one by an independent review, one by looking at a screenshot); both fixed test-first. One regression came from my own earlier fix. Corrections made along the way are listed in the Phase 04 and Phase 05 entries above.
+
+### 2026-12-15, G5 confirmation
+- The project owner accepted KI-01 and KI-02 (P3) on behalf of the BO. G5 rule 3 is now fully met. Recorded in `bugs.md`, `test-report.md` and the release notes. Doc-only change; the package and tag `v1.0.0` are unchanged.
