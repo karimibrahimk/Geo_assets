@@ -4,8 +4,8 @@ This repository has no GitHub remote, so issues cannot be opened here. Each bug 
 
 | ID | Severity | Title | Feature / Task / TC | State |
 |---|---|---|---|---|
-| BUG-04 | P1 | The layers and basemap pop-ups open outside the screen in Arabic, so the buttons look dead (found by the project owner) | F-04 · T-13 · FR-031 | **Fixed – awaiting retest** |
-| BUG-03 | P2 | On a desktop the zoom and map-tool buttons sit on top of the KPI tiles (found by the project owner when using the app, after the release candidate) | F-04 · T-13 · FR-031, NFR-006 | **Fixed – awaiting retest** |
+| BUG-04 | P1 | The layers and basemap pop-ups open outside the screen in Arabic, so the buttons look dead (found by the project owner) | F-04 · T-13 · FR-031 | **Closed** (retest 2026-12-15, below) |
+| BUG-03 | P2 | On a desktop the zoom and map-tool buttons sit on top of the KPI tiles (found by the project owner when using the app, after the release candidate) | F-04 · T-13 · FR-031, NFR-006 | **Closed** (retest 2026-12-15, below) |
 | BUG-02 | P2 | On a phone the map is hidden under the panels; on a desktop the first view ignores the free area (north under the figures, south edge cut) | F-04 · T-13, T-29 · NFR-006, FR-031 | **Closed** (retest in `test-report.md`) |
 | BUG-01 | P1 | Sign-in accepts a username or password of any size, and keeps every failed username in memory for ever | F-01 · T-04 · NFR-003, SEC-01 | **Closed** (retest in `test-report.md`) |
 
@@ -50,3 +50,10 @@ This repository has no GitHub remote, so issues cannot be opened here. Each bug 
 - **Cause:** `.pop{inset-inline-start:39px}` is relative to the writing direction, but the column of buttons is a fixed left-hand column (`.mapcol` is `direction:ltr` and placed with `left`), so in RTL the pop-up was placed 39 px from the column's right edge, to the left of the screen.
 - **Fix:** `.pop{left:39px}` in `styles/app.css`. Tests first (failed before the fix, Arabic only): `qa-gaps.spec.ts` BUG-04 (ar / en × 1440 / 390 px, uses the pop-up with real clicks). New safety net for the whole class of defect: `tests/e2e/usability.spec.ts` (every control of every screen is reachable by a click and does not overlap another control; pop-ups and the drawer open inside the screen; Admin and Viewer, ar and en, 1440 / 1024 / 390 px). Checked by re-introducing both defects: the tests fail.
 - **Retest so far:** the above on Chromium; the matrix is still to be re-run, and `v1.0.0` does not contain the fix.
+
+## Retest of BUG-03 and BUG-04 (2026-12-15, commit after `13e654e`)
+- Browser matrix on the fixed build: **666 / 666 passed** (Chromium, Firefox, WebKit, Chrome, Edge, phone viewport), including the new BUG-03 / BUG-04 tests and the 24-test usability sweep per browser.
+- Vitest 320 / 320; `tsc` and ESLint clean.
+- Real-browser journey (`scripts/qa-journey.cjs`, real map tiles, no mocks), Admin and Viewer: **39 / 39** steps (map, zoom, home, layers, basemap, combined filters, status tiles, date range, list, details, search, drawer, dashboard totals, language / theme, phone size, categories, add asset with the map picker, nearby warning, edit, image upload and removal, archive, users create / reset / deactivate, sign-out, Viewer refused in the UI and by the server). Screenshots and the JSON result are kept outside the repository (scratch folder); rerun the script to regenerate.
+- Both defects were re-introduced on purpose and the new tests failed, so they detect the defects.
+- `v1.0.0` does not contain these fixes. A new build and tag (`v1.0.1`) is needed to ship them.
