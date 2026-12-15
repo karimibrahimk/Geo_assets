@@ -30,6 +30,16 @@ States: `Open` → `Fixed – awaiting retest` (label `fixed`, fix commit `Refs 
 QA re-runs the failed TC **and** the other mandatory TCs of the touched FRs; all PASS → close with an evidence
 comment; any FAIL → remove `fixed`, keep open. A bug on a `Done` feature sets it to `Reopened` (methodology §3.4).
 
+## Usability rules (learned from BUG-03 and BUG-04: the owner found two dead / misplaced controls after "all PASS")
+A passing acceptance test does not prove a control can be used. Before G5, for **every role, both languages (the default one first), and desktop / tablet / phone widths**:
+1. **Position, not just presence.** `visible` is also true for an element off-screen or under another one. Assert the bounding box lies inside the viewport for every pop-up, drawer, dialog and menu once it is *open and finished animating*, and use it with a real click (pick an option, tick a box).
+2. **Nothing covers or overlaps a control.** For each button / link / input: `elementFromPoint` at its centre reaches it, and no two controls overlap (ignore fixed bars over scrolling content; scroll the control into view first). Keep this as one automated sweep over all screens (`tests/e2e/usability.spec.ts`).
+3. **RTL is a separate layout.** Anything placed with `inset-inline-*`, `margin-inline-*`, `float` or `translateX` next to something with a fixed side or `direction:ltr` must be opened and looked at in Arabic.
+4. **Look at the screenshot of every state, not only the first view**: with each pop-up open, with a selection, on a phone.
+5. **Real-browser walk before release.** Run `scripts/qa-journey.cjs` (real clicks, real map tiles, no mocks) once per role against the running build, and read a few of its screenshots. Mocks and `noBasemap` hide real-world defects.
+6. **Prove the net catches the defect:** for a new geometric test, re-introduce the bug on purpose and see it fail before trusting it.
+7. A defect found by the owner after a green run is a **QA miss**: add the test class above, record it in `bugs.md` and `ai-log.md`, and re-run the whole matrix.
+
 ## Exit gate G5 — all must hold
 1. Every mandatory TC of every in-scope MUST FR is `PASS` on the release-candidate build. `NOT RUN`, `BLOCKED`
    and `FAIL` never count as passed and there are no waivers; an FR that cannot be verified stays incomplete
